@@ -50,6 +50,11 @@ const payload = (oid) => JSON.stringify({ type: 'PAYMENT_SUCCESS_WEBHOOK', data:
   let token, oid;
 
   await test('amounts: 499 + 18% GST = 588.82', () => { assert.strictEqual(I.GST, 89.82); assert.strictEqual(I.TOTAL, 588.82); });
+  await test('test amount: ₹1 override is used and verified, out-of-range is ignored', async () => {
+    process.env.TEST_ORDER_AMOUNT = '1'; assert.strictEqual(I.orderAmount(), 1);
+    process.env.TEST_ORDER_AMOUNT = '500'; assert.strictEqual(I.orderAmount(), 588.82);
+    delete process.env.TEST_ORDER_AMOUNT; assert.strictEqual(I.orderAmount(), 588.82);
+  });
   await test('lead: rejects bad email and unknown path', async () => {
     assert.strictEqual((await run(lead, mk('POST', '/api/lead', Object.assign({}, body, { contact: { ...body.contact, email: 'nope' } })))).code, 400);
     assert.strictEqual((await run(lead, mk('POST', '/api/lead', Object.assign({}, body, { path: 'zzz' })))).code, 400);

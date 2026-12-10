@@ -24,7 +24,7 @@ Rebuild the page after editing `src/`: `python3 build.py`. Run the checks: `node
 6. **Interakt:** create two templates and get them approved: (a) lead: variables `{{1}}` name, `{{2}}` score. (b) paid: `{{1}}` name, `{{2}}` unlock link. Put their names in `INTERAKT_TEMPLATE_LEAD` and `INTERAKT_TEMPLATE_PAID`. Until then, WhatsApp messages are skipped, nothing breaks.
 7. **CRM:** set `CRM_WEBHOOK_URL` (and `CRM_AUTH_HEADER` if needed) to any endpoint that accepts JSON. Once the real CRM API is confirmed, change `crmPush` in `lib/integrations.js`.
 8. **Booking:** set `BOOKING_URL` to your calendar link.
-9. **Production:** swap in the production Cashfree keys, set `CASHFREE_ENV=production`, add the production webhook URL in Cashfree, redeploy, then make one real ₹588.82 payment yourself and refund it.
+9. **Production:** swap in the production Cashfree keys, set `CASHFREE_ENV=production`, add the production webhook URL in Cashfree, redeploy, then set `TEST_ORDER_AMOUNT=1` in Vercel, make one ₹1 payment yourself and check the deck unlocks, refund it in Cashfree, and **delete `TEST_ORDER_AMOUNT`** before running ads. If your Cashfree account has no test mode, this is your test.
 
 ## Before you spend on ads
 - Cashfree will ask for a privacy policy, terms and a refund policy on the site. Add links in the page footer.

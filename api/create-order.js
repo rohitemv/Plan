@@ -21,7 +21,7 @@ module.exports = async (req, res) => {
       notifyUrl: site + '/api/webhook-cashfree',
     });
     await U.patchLead(lead.id, { order_id: orderId });
-    U.send(res, 200, { orderId, paymentSessionId: order.payment_session_id, mode: U.env('CASHFREE_ENV', 'sandbox') === 'production' ? 'production' : 'sandbox', amount: I.TOTAL });
+    U.send(res, 200, { orderId, paymentSessionId: order.payment_session_id, mode: U.env('CASHFREE_ENV', 'sandbox') === 'production' ? 'production' : 'sandbox', amount: I.orderAmount() });
   } catch (e) {
     console.error('create-order', e.message);
     U.send(res, 500, { error: 'Could not start payment. Please try again.' });
