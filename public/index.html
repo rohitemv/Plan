@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brand Growth</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--card:#FAFAFA;--ink:#111;--muted:#5F5B6B;--line:#E8E5F0;--p:#5E17EB;--pd:#14082E;--ps:#F7F5FC;--amber:#D98E1F;--ambs:#FBF0D8;--clay:#B5533C;--green:#1FA463;--f:"Open Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--f);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{margin:0;line-height:1.2;text-wrap:balance}
+p{margin:0 0 10px}
+button{font-family:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.log{display:none}.ai{border:1px solid var(--line);border-left:4px solid var(--p);border-radius:12px;padding:6px 16px 12px;margin:22px 0;background:#faf8ff}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:30}
+.brand{font-weight:800;font-size:20px;color:var(--p);letter-spacing:-.02em}
+.proto{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--ambs);color:#8A5B00;border:1.5px solid var(--amber);border-radius:99px;padding:3px 10px}
+.bar{height:5px;background:var(--line)}
+.bar i{display:block;height:100%;width:0;background:var(--p);transition:width .35s}
+.screen{max-width:620px;margin:0 auto;padding:26px 18px 70px}
+.btn{display:block;width:100%;border:0;border-radius:14px;background:var(--p);color:#fff;font-weight:700;font-size:17px;padding:15px 18px;cursor:pointer;text-align:center}
+.btn:hover{background:#4a0fc4}.btn:focus-visible,.opt:focus-visible,.link:focus-visible,.tab:focus-visible{outline:3px solid #B9A6F2;outline-offset:2px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--p);border:2px solid var(--p)}
+.link{background:none;border:0;color:var(--muted);font-size:14px;text-decoration:underline;cursor:pointer;padding:8px 0}
+.small{font-size:13px;color:var(--muted)}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--p);margin-bottom:8px}
+.hook h1{font-size:clamp(28px,7vw,40px);font-weight:800;color:var(--pd);margin:10px 0 12px}
+.hook .sub{font-size:18px;color:var(--muted);margin-bottom:22px}
+.proof{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 8px}
+.chip{font-size:13px;font-weight:600;background:var(--ps);border:1.5px solid var(--line);border-radius:99px;padding:5px 12px;color:var(--pd)}
+.sample{font-size:12px;color:#8A5B00;background:var(--ambs);border-radius:8px;padding:6px 10px;margin:8px 0}
+.q{font-size:clamp(22px,5.5vw,28px);font-weight:800;color:var(--pd);margin:6px 0 16px}
+.opts{display:grid;gap:10px}
+.opt{width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px 16px;font-size:16px;font-weight:600;color:var(--ink);cursor:pointer;transition:border-color .15s,background .15s}
+.opt:hover{border-color:#B9A6F2}
+.opt.sel{border-color:var(--p);background:var(--ps)}
+.mirror{min-height:48px;margin-top:14px;font-size:15px;color:var(--pd);background:var(--ps);border-left:5px solid var(--p);border-radius:0 12px 12px 0;padding:10px 14px;display:none}
+.mirror.on{display:block}
+.in{width:100%;border:2px solid var(--line);border-radius:14px;padding:14px 16px;font:600 16px var(--f);margin:0 0 10px}
+.in:focus{outline:none;border-color:var(--p)}
+textarea.in{min-height:110px;resize:vertical}
+.lbl{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:10px 0 4px}
+.err{color:var(--clay);font-size:13px;min-height:18px;margin:2px 0}
+.nav2{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.load{text-align:center;padding-top:40px}
+.pb{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin:22px 0}
+.pb i{display:block;height:100%;width:0;background:var(--p);transition:width .2s}
+.ticks{list-style:none;padding:0;margin:0;text-align:left;display:inline-block}
+.ticks li{padding:6px 0;color:var(--muted);font-weight:600}
+.ticks li.done{color:var(--pd)}.ticks li.done::before{content:"✓ ";color:var(--green)}
+.ticks li:not(.done)::before{content:"○ "}
+.ring{display:block;margin:6px auto 0}
+.band{display:inline-block;font-weight:800;font-size:14px;border-radius:99px;padding:4px 14px;margin:4px 0 10px}
+.band.u{background:#F8E4DE;color:#8E3523}.band.l{background:var(--ambs);color:#8A5B00}.band.r{background:#DDF3E8;color:#13693F}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px 18px;margin:0 0 14px}
+.fixrow{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.fixrow:last-child{border-bottom:0}
+.fixn{flex:none;width:28px;height:28px;border-radius:50%;background:var(--p);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}
+.locked{position:relative}
+.locked .blur{filter:blur(6px);user-select:none;pointer-events:none}
+.locked .lk{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--pd);font-size:15px}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mcell{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:10px 8px;font-size:12px;font-weight:700;text-align:center}
+.incl{margin:0;padding-left:20px}.incl li{margin:4px 0}
+.price{font-size:32px;font-weight:800;color:var(--pd)}.price small{font-size:14px;font-weight:600;color:var(--muted)}
+.modal{position:fixed;inset:0;background:rgba(20,8,46,.55);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:0}
+.modal.on{display:flex}
+.sheet{background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:22px 20px 26px}
+@media (min-width:620px){.modal{align-items:center;padding:20px}.sheet{border-radius:22px}}
+.sum{display:flex;justify-content:space-between;padding:6px 0;font-size:15px}.sum.t{border-top:2px solid var(--line);margin-top:6px;padding-top:10px;font-weight:800;font-size:17px}
+.log{margin-top:30px;border-top:1px dashed var(--line);padding-top:10px}
+.log summary{cursor:pointer;font-size:13px;color:var(--muted)}
+.log ol{font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--muted);padding-left:20px;margin:8px 0 0}
+</style>
+
+<div class="top"><span class="brand">Emveto</span></div>
+<div class="bar" id="bar"><i></i></div>
+<div id="root"></div>
+<div id="deckroot" hidden></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Checkout"><div class="sheet" id="sheet"></div></div>
+<div class="screen" style="padding-top:0"><details class="log"><summary>Tracking events this flow would send to Meta (prototype log)</summary><ol id="log"></ol></details></div>
+
+<style>
+/* deck: modelled on the SAMVAD strategy deck */
+.hdr{background:linear-gradient(120deg,#EFE9FD 0%,#F7F5FC 70%);border-bottom:2px solid var(--line)}
+.hdr-in{max-width:1180px;margin:0 auto;padding:20px 18px}
+.hdr h1{font-size:clamp(22px,4vw,34px);color:var(--pd);font-weight:700}
+.hdr p{margin:6px 0 0;color:var(--muted);font-size:15px}
+.navs{position:sticky;top:50px;z-index:20;background:#fff}
+.nav{display:flex;gap:2px;overflow-x:auto;border-bottom:2px solid var(--line);padding:0 12px;scrollbar-width:thin}
+.tab{font:600 14px var(--f);color:var(--muted);background:none;border:0;border-bottom:4px solid transparent;padding:13px 12px 10px;cursor:pointer;white-space:nowrap;margin-bottom:-2px}
+.tab:hover{color:var(--pd)}.tab[aria-selected=true]{color:var(--pd);border-bottom-color:var(--p)}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 18px 60px}
+.wrap h2{font-size:27px;font-weight:600;margin-bottom:8px;color:var(--ink)}
+.wrap h3{font-size:20px;font-weight:600;margin:26px 0 10px}
+.lede{color:var(--muted);max-width:80ch;margin-bottom:16px;font-size:16px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:860px){.g2,.g3{grid-template-columns:1fr}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:8px 0 18px}
+.kpi{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font:600 24px var(--f);color:var(--pd)}.kpi span{font-size:13px;color:var(--muted)}
+.tw{overflow-x:auto;border:1.5px solid var(--line);border-radius:14px;background:var(--card);margin:0 0 10px}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--ps);color:var(--pd);font-weight:700;font-size:13px;border-bottom:2px solid var(--p);white-space:nowrap}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+tr.me td{background:var(--ps);font-weight:600}
+.call{border:1.5px solid var(--line);border-left:6px solid var(--p);background:#fff;border-radius:0 12px 12px 0;padding:12px 16px;margin:14px 0;font-size:15px}
+.call.warn{border-left-color:var(--amber)}
+.notes{margin:6px 0 10px;padding-left:20px}.notes li{margin:6px 0;max-width:100ch}
+.dcard{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px 18px}
+.dcard h4{font-size:16px;margin-bottom:6px}
+.tag{display:inline-block;font:700 12px var(--f);padding:2px 10px;border-radius:99px;background:#fff;border:1.5px solid var(--p);color:var(--pd)}
+.vs{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fff;margin:8px 0 20px}
+.vs-r{display:grid;grid-template-columns:1fr 1.4fr 1.4fr}
+.vs-r>div{padding:13px 15px;font-size:14px;border-top:1px solid var(--line)}
+.vs-r.h>div{border-top:0;font-weight:800}
+.vs-r.h .e{background:linear-gradient(135deg,#5E17EB,#7b2cb5);color:#fff}.vs-r.h .o{background:#F3F1F8;color:var(--muted)}
+.vs-r .k{font-weight:800;background:var(--card)}.vs-r .e{background:#F7F2FF}
+@media (max-width:700px){.vs-r>div{font-size:12px;padding:9px 8px}}
+.xo{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between;color:#fff;background:linear-gradient(120deg,#7f0d12,#d0161f 55%,#ff3b30);border-radius:22px;padding:22px 24px;margin:14px 0 22px}
+.xo p{margin:0;color:#fff;max-width:520px}.xo p b{color:#FFE45C}
+.xo-l{flex:1;min-width:230px}.xo-r{text-align:center;margin:0 auto}
+.xo-tag{display:inline-block;background:#fff;color:#b5121b;font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;border-radius:99px;padding:5px 13px}
+.xo-big{font-size:clamp(28px,5vw,44px);font-weight:800;line-height:1.1;margin:10px 0 8px}
+.xo-lab{font-weight:800;text-transform:uppercase;letter-spacing:.1em;font-size:12px;margin-bottom:8px}
+.xo-clock{display:flex;gap:8px;justify-content:center}
+.xo-u{background:#fff;color:#b5121b;border-radius:14px;width:64px;padding:9px 0 7px}
+.xo-u b{display:block;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}.xo-u span{font-size:11px;font-weight:700;text-transform:uppercase;color:#6b1015}
+.xo-end{margin-top:8px;font-size:12.5px;color:#FFE0DE}
+.xo.over{background:#6b6872}
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-bottom:14px}
+.pbox{display:flex;flex-direction:column;gap:8px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px}
+.bt{font-weight:700;color:var(--muted)}.bp{font:600 28px var(--f);color:var(--pd)}.bp small{font:600 14px var(--f);color:var(--muted)}.bd{flex:1;font-size:15px}
+.of{font-weight:700;color:var(--p);font-size:14px}
+.pill-ok{display:inline-block;background:#DDF3E8;color:#13693F;font-weight:700;font-size:13px;border-radius:99px;padding:3px 12px}
+.foot{max-width:1180px;margin:0 auto;padding:6px 18px 40px;color:var(--muted);font-size:13px}
+
+.nextcta{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:40;background:var(--p);color:#fff;border:0;border-radius:99px;padding:13px 26px;font:700 15px var(--f);box-shadow:0 8px 24px rgba(94,23,235,.38);cursor:pointer;white-space:nowrap;max-width:calc(100% - 28px);overflow:hidden;text-overflow:ellipsis}
+.nextcta:hover{background:#4a0fc4}.nextcta:focus-visible{outline:3px solid #B9A6F2;outline-offset:2px}
+.nextcta[hidden]{display:none}
+.wrap{padding-bottom:110px!important}
+.fld{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:420px){.fld{grid-template-columns:1fr}}
+.sp{margin-top:12px}
+.stage{border-left:5px solid var(--p);background:#fff;border-radius:0 12px 12px 0;padding:10px 14px;margin:8px 0}
+.stage b{color:var(--pd)}
+.mini{font-size:13px;color:var(--muted)}
+.tag.i{border-color:var(--amber);color:#8A5B00}
+.step{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
+.step:last-child{border-bottom:0}
+.step .fixn{width:24px;height:24px;font-size:12px}
+</style>
+
+
+<button class="nextcta" id="nextcta" hidden></button>
+<script>var CRO={"General": [["GEN-13", "The home page promotes site-wide offers at the top of the page (e.g. Free Shipping) with urgency and scarcity triggers (\"Only today\") and a linked CTA (\"Shop best-sellers now\")", 3, 1], ["GEN-14", "The top bar with a site-wide offer is prominent, with a clear CTA", 3, 1], ["GEN-17", "Category labels accurately describe the information in the category", 3, 1], ["GEN-18", "Navigation items are ordered in the most logical or task-oriented manner (with the less important corporate information at the bottom)", 3, 1], ["GEN-37", "A link to both the basket and checkout is clearly visible on the mini-cart widget", 3, 1], ["GEN-21", "The home page contains a prominent search box near the top (or top-right) of the website", 3, 2], ["GEN-35", "Mini cart widget includes the total price, total discount, number of items, all items in the cart (on hover) and it's prominent on every page", 3, 2], ["GEN-39", "Footer highlights benefits of shopping at the store (e.g. free shipping, returns, money back, 19k products shipped this month, contact information)", 3, 2], ["GEN-01", "Main pages (home page, landing page, product page) load quickly (5 seconds or less)", 3, 3], ["GEN-09", "The store offers upsell opportunities between the checkout page and thank you page; if the user decides to add another product to the order, he doesn't need to input all the payment info again", 3, 3]], "Home page": [["HOM-01", "The home page promotes site-wide offers on top of the page (e.g. Free Shipping) with urgency and scarcity triggers", 3, 1], ["HOM-03", "Once you land on the homepage, you know the main products that the store is selling", 3, 1], ["HOM-05", "The value proposition is clearly stated on the home page (e.g. with a tagline or welcome blurb)", 3, 1], ["HOM-07", "The home page contains one or two (e.g. Shop for men, Shop for women) visually prominent CTAs above the fold and it has relevant copy (e.g. Start shopping)", 3, 1], ["HOM-09", "The home page highlights the main benefits of shopping with you (e.g. \"Vegan friendly\", \"We give back to charity\", \"Not tested on animals\", \"19,222 products successfully shipped and delivered this month alone\")", 3, 1], ["HOM-17", "The home page shows overall store ratings from authoritative review sites (e.g. Trustpilot, Reviews.com, Yotpo, Podium)", 3, 1], ["HOM-18", "The home page contains awards, trust-badges, and certificates earned by the store", 3, 1], ["HOM-19", "The home page highlights logos of news sites/blogs/celebrities where the product/brand has had any PR exposure (e.g. \"Used by executives at Fortune 500\")", 3, 1], ["HOM-04", "The home page follows a clear, straightfowrard visual hierarchy", 3, 2], ["HOM-08", "The home page highlights any specific deals, special offers or urgency offers near the top", 3, 2]], "Category page": [["CAT-08", "Relevant (3-4) products are shown per row", 3, 1], ["CAT-01", "Users can sort category page (e.g. ordering by price, \"best-sellers\", \"new items\", \"most popular\", or \"most discounted\")", 3, 2], ["CAT-04", "Category page uses relevant category page design (grid view when images are the main decision factor and list view when product attributes are the main decision factor)", 3, 2], ["CAT-07", "You stay at the same vertical position if you go to product page and then back to category page", 3, 2], ["CAT-09", "Trending, top-rated and best-selling items are shown on top of each category by default", 3, 2], ["CAT-12", "Consistent size of product cards is used for better scannability", 3, 2], ["CAT-13", "The category page clearly shows which product variants (size, color) are available for each specific product", 3, 2], ["CAT-14", "All important information is shown for each product (prominent product title, old price, new price, discount, review count, overall star rating, short description, product variants [size, color], short descriptions, product attributes)", 3, 2], ["CAT-15", "CTA button is shown to motivate users to go look at the product page (ideally on :hover)", 3, 2], ["CAT-16", "Scarcity on products that are limited in stock is shown (\"Only 1 left\")", 3, 2]], "Product page": [["PDP-06", "Product titles are descriptive", 3, 1], ["PDP-07", "The main product title is visually prominent compared to other content", 3, 1], ["PDP-09", "The product subtitle highlight key product benefit and contain power words, e.g. effortless, incredible, absolute, unique, secret, now, new, exclusive, how to, why", 3, 1], ["PDP-10", "Product rating overviews are shown near product titles that are linked (with click & scroll) to product reviews (e.g. 4.6, Read 5 Reviews)", 3, 1], ["PDP-11", "A short list of other key benefits of the product is near the main title and linked to a detailed description (with green check arrows)", 3, 1], ["PDP-20", "The main CTA is the most visible element on the product page and contains the \"cart\" icon", 3, 1], ["PDP-21", "Product variants are easily accessible on mobile and big enough with enough white space around to prevent misclicks", 3, 1], ["PDP-22", "The product variant selection is connected with the product gallery and shows images of chosen product variants", 3, 1], ["PDP-23", "A visible reminder is included to select size/color if a customer forgets and clicks \"add to cart\" too early", 3, 1], ["PDP-24", "Interactive selectors are used for product variants (the gallery image and the price are changed in real-time, without triggering a page reload)", 3, 1]], "Landing page": [["LP-05", "Product titles are descriptive", 3, 1], ["LP-06", "The main product title is visually prominent compared to other content", 3, 1], ["LP-08", "The product subtitles highlight key product benefits and contains power words, e.g. effortless, incredible, absolute, unique, secret, now, new, exclusive, how to, why", 3, 1], ["LP-09", "Product rating overviews are shown near product titles that are linked (with scroll animation) to product reviews (e.g. 4.6, Read 5 Reviews)", 3, 1], ["LP-10", "A short list of key benefits of the product is near the main title and linked to a detailed description (with green check arrows)", 3, 1], ["LP-20", "The main CTA is the most visible element on the product page and contains the \"cart\" icon", 3, 1], ["LP-21", "Product variants are easily accessible on mobile and big enough with enough white space around to prevent misclicks", 3, 1], ["LP-22", "The product variant selection is connected with the product gallery and shows images of chosen product variants", 3, 1], ["LP-23", "A visible reminder is included to select size/color if a customer forgets and clicks \"add to cart\" too early", 3, 1], ["LP-24", "Interactive selectors are used for product variants (the gallery image and the price are changed in real-time, without triggering a page reload)", 3, 1]], "Cart page": [["CRT-12", "The cart offers an easy way to get in touch with the store's help center (e.g. live chat, email, phone number)", 3, 1], ["CRT-19", "The shopper is shown how much they will save on their entire purchase near main CTA", 3, 1], ["CRT-20", "The main CTA includes what will happen next (\"Proceed to a secure checkout\") and is the most prominent element and duplicated at the top and bottom of the page", 3, 1], ["CRT-22", "Below the main CTA is a trust icon / seal badge (e.g. verified by Norton) along with reassuring copy \"Shop with confidence\"", 3, 1], ["CRT-02", "Urgency triggers are used (\"Your items are reserved for 10 minutes\", \"If you order in next 12 minutes, the order will be shipped today\")", 3, 2], ["CRT-04", "If the user already reached the threshold for free shipping, the cart prominently highlights that (e.g. bold, green)", 3, 2], ["CRT-06", "All important product information is shown in the cart (title, image, chosen variant, quantity, price)", 3, 2], ["CRT-07", "The right product image is shown for the chosen product variant (e.g. Red dress)", 3, 2], ["CRT-09", "The user can easily remove an item from the cart", 3, 2], ["CRT-10", "The cart shows the day of expected delivery", 3, 2]], "Checkout page": [["CHK-03", "If there is a multi-step checkout, it's clear what will happen after you click CTA", 3, 1], ["CHK-06", "Below the main CTA is a trust icon / seal badge (e.g. verified by Norton) along with reasurring copy \"Shop with confidence\"", 3, 1], ["CHK-07", "Checkout doesn't contain any outgoing links (e.g. clickable logo, navigation and footer)", 3, 1], ["CHK-09", "Checkout offers an easy way to get in touch with the store's help center (e.g. live chat, email, phone number)", 3, 1], ["CHK-10", "The main CTA is the most prominent element on the checkout page", 3, 1], ["CHK-21", "The input fields contain suggestions (Email: e.g. john.doe@gmail.com) to decrease the user's cognitive load", 3, 1], ["CHK-25", "Credit card input fields are shown on a gray background for higher (perceived) trust", 3, 1], ["CHK-29", "Input-field width indicates the amount and format of data that needs to be entered (e.g. postal code input is smaller than address), including credit card inputs", 3, 1], ["CHK-30", "Optional and mandatory fields are easily distinguishable", 3, 1], ["CHK-31", "If we are asking for the phone number, we must explain beside/below the input that it's only for delivery information", 3, 1]], "Prepaid vs COD": [["PRE-01", "Display benefits of prepaid payments clearly on the homepage and checkout page (e.g., \"Pay online and save ₹100!\")", 3, 1], ["PRE-02", "Highlight trust elements like secure payment badges (e.g., Visa, MasterCard, PayPal).", 3, 1], ["PRE-03", "Set prepaid as the default payment option at checkout, with COD as opt-in.", 3, 1], ["PRE-05", "Offer exclusive discounts (e.g., \"Get 10% off for prepaid payments\")", 3, 1], ["PRE-10", "Add a COD service charge (e.g., \"₹50 extra for COD orders\").", 3, 1], ["PRE-11", "Include FAQs addressing common concerns about prepaid orders (e.g., refund policies, security).", 3, 1], ["PRE-12", "Implement COD confirmation via OTP or SMS to reduce RTO (return to origin).", 3, 1], ["PRE-15", "Send automated follow-up emails/SMS for COD orders, encouraging them to switch to prepaid with discounts or cashback.", 3, 2], ["PRE-08", "Ensure multiple payment options (UPI, credit/debit cards, wallets, etc.) are available.", 3, 3], ["PRE-04", "Hide COD Option For High RTO Pincode & States", 2, 2]], "Thank you page": [["TY-04", "Thank you page offers an easy way for the user to get in touch with the store owner(e.g. live chat, email, phone number)", 3, 1], ["TY-01", "Thank you page clearly states that the user successfully completed the purchase and congratulates them", 3, 2], ["TY-02", "Thank you page clearly sumarizes what was in the order", 3, 2], ["TY-07", "Thank you page offers the user a coupon code that they can use for their next purchase, or give it to their friends", 3, 2], ["TY-03", "Thank you page clearly states when the package will arrive and with what courier / delivery service", 3, 3], ["TY-06", "Thank you page offers the user to buy additional items/quantity of the same product at a lower price, or buy another complementary product, with a clear explanation that these additional items will be combined with their recently made order)", 3, 3], ["TY-08", "The user receives a summary of all information in their confirmation email (product summary, upsells, coupon code that is on the thank you page, etc.)", 3, 3], ["TY-05", "The thank you page explains to the user how they can track their package", 2, 2]]};</script>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var esc=function(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')};
+var V={},L={comps:[]},st={paid:false,deadline:0,interested:false};
+var EVLOG=[];
+function ev(name,note){EVLOG.push(name+(note?' ('+note+')':''));var o=$('#log');if(o){o.innerHTML=EVLOG.map(function(e){return '<li>'+esc(e)+'</li>'}).join('')}}
+
+/* ---------- markets and money ---------- */
+var MARKETS=['India','USA','UK','Australia','UAE','Europe','Other'];
+var MK=[
+ {cc:'IN',mult:1,note:'India is mobile-first and WhatsApp-first. City tier changes both price sensitivity and cost per lead, so test metros and tier-2 cities separately.'},
+ {cc:'US',mult:4,note:'The USA has higher costs per lead and sale. Buyers expect reviews, clear return terms and fast replies by SMS or email.'},
+ {cc:'GB',mult:3.5,note:'The UK sits between the two: strong trust and delivery expectations, and email and SMS consent rules (PECR, GDPR) apply.'},
+ {cc:'AU',mult:3.5,note:'Australia has a smaller audience, so creative fatigue shows up faster. Keep creative fresh and check consumer and privacy rules.'},
+ {cc:'AE',mult:3,note:'The UAE is multilingual and WhatsApp-heavy. Run English first, then test Arabic, and mind the mix of residents and expats.'},
+ {cc:'ALL',mult:3,note:'Europe is many markets, not one. Pick one or two countries first, localise language and check GDPR consent for every channel.'},
+ {cc:'ALL',mult:2.5,note:'Because this is a new market for you, start with one city or country and prove cost and conversion before widening.'}
+];
+function IN(){return V.market===0||V.market==null}
+function inr(n){return '₹'+Math.round(n).toLocaleString('en-IN')}
+function money(n){return IN()?inr(n):'$'+Math.round(n).toLocaleString('en-US')}
+function mkt(){return MK[V.market==null?0:V.market]}
+function mktName(){return V.market===6&&V.marketx?V.marketx:MARKETS[V.market==null?0:V.market]}
+
+/* ---------- category packs (template text; the live version writes these from the site and competitors) ---------- */
+/* per: [label, description, TOF hook]; ang: [name, description]; pil: [name, description] */
+var D2C=[
+{n:'fashion and apparel',gap:'real-body proof and honest sizing',rep:false,
+ per:[['Style-conscious women, 22–35','Discover through reels and creators. Care about fit, fabric and easy returns.','Is this the fit you have been looking for? See it on three body types.'],['Occasion shoppers, 25–40','Buy for weddings, festivals and work. Need confidence about size and delivery dates.','Need it by Friday? Here is what arrives on time.'],['Repeat wardrobe builders','Already bought once. Respond to new drops and styling ideas.','One piece, five ways: the capsule that works.']],
+ ang:[['Fit you can trust','Real-body try-ons with size and fabric details on screen.'],['One piece, five ways','Styling reels that make one purchase feel versatile.'],['Fabric close-up','Texture, stitching and wash tests that prove quality.'],['Easy exchange','The exchange process shown step by step to remove purchase fear.']],
+ pil:[['Styling ideas','Outfit formulas, occasion edits, capsule wardrobes'],['Fit and fabric education','Size guides, fabric care, how to read a size chart'],['Behind the making','Pattern, stitching, the people who make it'],['Customer wardrobes','Real customers wearing the piece, unedited']]},
+{n:'home decor',gap:'room-level proof and real before and after',rep:false,
+ per:[['New homeowners, 27–40','Furnishing a first or second home. Want pieces that suit the room, not just a nice photo.','One corner, one piece, a different room.'],['Renters and apartment dwellers','Small upgrades that do not need drilling or a contractor.','Five upgrades that need no drilling.'],['Gift buyers','Housewarming gifts. Need delivery confidence and good packaging.','The housewarming gift that arrives ready to give.']],
+ ang:[['Before and after','One corner, one piece, a visible change.'],['Sized for your room','Dimensions shown against a sofa, a shelf, a doorway.'],['Unboxing without the fear','Packaging and breakage protection, shown on camera.'],['Style it three ways','The same piece in three real rooms.']],
+ pil:[['Room makeovers','Budget-first before and afters'],['How to choose','Size, colour and material guides'],['Care and craft','Materials, finishes, how pieces are made'],['Customer homes','Real rooms from real customers']]},
+{n:'health and wellness',gap:'plain-language ingredient proof and routine, not claims',rep:true,
+ per:[['Routine builders, 25–40','Already try supplements or healthy swaps. Want something simple they can keep doing.','What is actually inside, ingredient by ingredient.'],['Busy professionals','Want convenience and visible effort from the brand, not a long reading list.','A 2-minute routine that fits a full workday.'],['Family buyers','Buy for parents or children. Read labels and ask for proof.','Read the label with us before you buy.']],
+ ang:[['What is actually inside','A label walk-through that names each ingredient and its job.'],['The 30-day routine','A simple daily routine shown from day one.'],['Made, tested, batch-coded','Testing and batch information shown on camera.'],['Questions we get asked','Short answers to the questions in your comments.']],
+ pil:[['Routine education','Small habits that fit a normal day'],['Ingredient explainers','What it is, why it is there, how much'],['Quality and testing','Sourcing, batches, lab reports'],['Customer routines','How real customers use it']]},
+{n:'skincare and beauty',gap:'skin-type specific proof and routines',rep:true,
+ per:[['Concern-led buyers, 20–35','Search for a fix: dryness, dullness, texture. Trust ingredients and honest proof.','Three steps, morning and night. That is the whole routine.'],['Routine minimalists','Want three steps that work, not a ten-step shelf.','Replace five products with three. Here is how.'],['Gift and trial buyers','Start with a mini or a set before committing to a full routine.','Try the routine for less before you commit.']],
+ ang:[['Skin type first','Content built for one skin type at a time, not everyone.'],['The three-step routine','A short, real routine shown morning and night.'],['Ingredient, explained','Short breakdowns of the hero ingredient and the evidence.'],['Texture and application','Close-ups of texture, absorption and finish.']],
+ pil:[['Skin education','Ingredients, routines, common mistakes'],['Routine demos','Morning and night routines for each skin type'],['Proof','Customer results with honest timelines'],['Founder or expert voice','Why the formula exists and how it is tested']]},
+{n:'food and beverage',gap:'taste proof and ingredient transparency',rep:true,
+ per:[['Health-curious households, 28–45','Swap staples for better options, but need taste and ease to match.','The swap your family will not notice.'],['Snack and gifting buyers','Buy for self and for others. Look for premium packaging and freshness.','Fresh from the batch to your door.'],['Repeat pantry shoppers','Reorder staples on a cycle. Respond to bundles and subscriptions.','Never run out: the monthly pantry bundle.']],
+ ang:[['Taste first','The first bite, honest reactions, no script.'],['Read the label with me','Ingredient list walk-through.'],['Ready in ten minutes','Simple recipes that use the product.'],['Fresh from batch to door','Batch date, packing and dispatch shown on camera.']],
+ pil:[['Recipes and uses','Quick, repeatable meals'],['Label literacy','What the ingredients mean'],['Sourcing and making','Where it comes from, how it is made'],['Customer kitchens','Real customers cooking and eating']]},
+{n:'gifting',gap:'occasion-led proof and delivery certainty',rep:false,
+ per:[['Occasion planners, 25–45','Buy for birthdays, festivals and anniversaries. Need dates, packaging and personalisation to feel safe.','The gift that arrives before the occasion.'],['Corporate gifters','Buy in bulk. Need quality samples, branding options and invoices.','Gifting 50 people? Here is how it works.'],['Last-minute buyers','Need fast delivery and a clear cut-off date.','Order by 4 pm, delivered tomorrow.']],
+ ang:[['The unboxing moment','The reveal, filmed as the receiver sees it.'],['Gift in 3 minutes','Pick, personalise, ship, shown start to finish.'],['Cut-off dates','Clear delivery promises before each occasion.'],['What to gift whom','Simple guides by relationship and budget.']],
+ pil:[['Occasion guides','Festival, birthday and anniversary ideas'],['Unboxings','Receiver reactions and packaging detail'],['Personalisation','What can be customised and how'],['Corporate gifting','Bulk and branding options']]},
+{n:'spiritual and lifestyle',gap:'authentic provenance and gentle usage guidance',rep:false,
+ per:[['Seekers building a practice, 25–45','Want authentic items and clear guidance on how to use them.','Where this comes from and how to use it.'],['Gift buyers for family','Buy for festivals and rituals. Look for provenance and packaging.','A gift with a story you can tell.'],['Home-ritual households','Reorder items for regular practice.','A daily ritual in five minutes.']],
+ ang:[['Where it comes from','Provenance and craft shown plainly.'],['How to use it','Step-by-step guidance without exaggerated claims.'],['A daily ritual','A small routine shown in a real home.'],['What is inside the box','Calm unboxing with item details.']],
+ pil:[['Practice guidance','How to start, how to continue'],['Provenance','Sourcing and craft stories'],['Rituals','Daily and festival routines'],['Community stories','How customers use it at home']]},
+{n:'your category',gap:'proof that competitors skip',rep:false,
+ per:[['Problem-aware buyers','Know the problem and are comparing options. Need proof and a clear offer.','The problem, named clearly, and how we solve it.'],['Referral buyers','Hear about you from friends. Need to see the brand is real before buying.','Why customers recommend us to a friend.'],['Repeat buyers','Already bought once. Respond to new launches and bundles.','New this month for people who already know us.']],
+ ang:[['The problem, named clearly','Open with the exact problem your buyer has.'],['Proof, not promises','Real customers, real results, real numbers.'],['How it works','A simple demo of the product in use.'],['Questions we get asked','Short answers to common objections.']],
+ pil:[['Education','Teach the buyer how to choose'],['Proof','Customer stories and results'],['Behind the brand','Who makes it and why'],['Offers and launches','New drops and bundles']]}
+];
+var SVC=[
+{n:'real estate',cta:'book a site visit',flag:'housing',cpl:[500,1500],conv:[0.5,1.5],gap:'real site footage, total cost and builder track record',
+ per:[['First-time homebuyers, 28–40','Comparing projects and loan options. Worry about overpaying or an unreliable builder.','Buying your first home? Here is the real cost, step by step.'],['Investors and NRIs, 32–55','Look for yield, appreciation and clear paperwork, often from far away.','What does this project actually return? Here are the numbers.'],['Upgraders, 35–50','Moving to a larger home for family. Care about schools, commute and community.','The 3BHK upgrade: what changes for your family and your budget.']],
+ ang:[['Walkthrough, not render','Real site and sample-flat walkthroughs.'],['Total cost, spelled out','Price, payment plan and charges in one clear video.'],['Builder track record','Delivered projects and registration details.'],['Neighbourhood life','Schools, commute and daily routine near the project.']],
+ pil:[['Buyer education','Loan, registration and payment-plan explainers'],['Project proof','Construction updates, site visits, delivered projects'],['Location stories','What living in the area looks like'],['Investor view','Rental yield and appreciation facts with sources']]},
+{n:'schools',cta:'book a campus visit',flag:'',cpl:[250,800],conv:[4,10],gap:'real classroom proof and clear admissions answers',
+ per:[['Parents of nursery to primary, 28–40','Choosing a first school. Care about safety, teachers and distance.','Choosing a school? Here is what a normal school day looks like.'],['Parents moving cities','Need a school fast and want clear fees and admission steps.','New to the city? Admissions explained in two minutes.'],['Parents of middle schoolers','Comparing boards, activities and results.','What the next five years here look like.']],
+ ang:[['A day in school','Unscripted classroom and campus footage.'],['Admissions made simple','Dates, fees and documents in one video.'],['Teacher voices','Teachers explaining how they teach.'],['Parent stories','Real parent experiences, with permission.']],
+ pil:[['Admissions help','Process, dates, documents'],['Learning approach','How classes work'],['Campus life','Activities, safety, facilities'],['Parent voices','Stories and Q&A']]},
+{n:'education institutes',cta:'book a free counselling session',flag:'',cpl:[300,900],conv:[3,8],gap:'outcome proof with real details, and clear fees',
+ per:[['Students after school, 17–22','Choosing a course or career path. Worry about job outcomes and fees.','Which course leads to which job? A clear map.'],['Working professionals, 24–35','Upskilling for a raise or a switch. Short on time.','Upskill without leaving your job: how a week looks.'],['Parents funding the course','Compare institutes on fees, outcomes and safety.','Five questions to ask any institute before you pay.']],
+ ang:[['Course to career map','Shows exactly where a course leads.'],['A week in the course','Real schedule and effort.'],['Alumni outcomes','Real alumni with permission and facts.'],['Fees and EMI, clearly','Costs without surprises.']],
+ pil:[['Career guidance','Roles, salaries, skills'],['Course previews','Sample lessons'],['Alumni stories','Real journeys'],['Admissions help','Eligibility, fees, EMI']]},
+{n:'dental clinics',cta:'book a consultation',flag:'health',cpl:[300,900],conv:[3,8],gap:'transparent treatment steps and price clarity',
+ per:[['Smile-makeover seekers, 24–40','Considering aligners, whitening or veneers. Want to know price and process.','What the first visit actually involves, step by step.'],['Parents booking for the family','Want a clinic that is gentle with children and clear about costs.','Choosing a dentist for your family? What to look for.'],['Maintenance patients','Come for regular check-ups and cleaning. Respond to reminders and packages.','A yearly care plan, explained simply.']],
+ ang:[['What the first visit looks like','Walk-through of a visit, start to finish.'],['Treatment explained','Short clips on common treatments.'],['Meet the doctor','The doctor explains approach and credentials.'],['Price clarity','What affects the cost, without hidden charges.']],
+ pil:[['Treatment education','What it is, how long, how it feels'],['Clinic trust','Doctors, hygiene, technology'],['Patient stories','With written consent'],['Dental care tips','Daily care and simple myths']]},
+{n:'skin clinics',cta:'book a skin consultation',flag:'health',cpl:[400,1200],conv:[3,8],gap:'doctor-led explanation and realistic timelines',
+ per:[['Adults researching treatments, 22–38','Want a doctor, not a salesperson. Compare clinics on credentials and process.','A treatment decision starts with an assessment. Here is how ours works.'],['Pre-event planners, 25–40','Planning for a wedding or event with a deadline.','Planning around an event? A realistic timeline for skin care.'],['Maintenance clients','Return for regular treatments. Respond to packages and reminders.','How a regular plan keeps results on track.']],
+ ang:[['Consultation walk-through','What happens in a first consultation.'],['Doctor explains','The doctor talks about a treatment and who it suits.'],['Realistic timelines','How many sessions, how long, what to expect.'],['Process, not promise','Clean visuals of the process without exaggerated before-and-after claims.']],
+ pil:[['Skin education','Treatments, aftercare, myths'],['Doctor credibility','Qualifications and approach'],['Process and safety','Equipment, hygiene, consent'],['Client stories','Consent-based and realistic']]},
+{n:'salons',cta:'book a visit',flag:'',cpl:[100,350],conv:[8,20],gap:'real transformations and a clear price menu',
+ per:[['Regular groomers, 22–40','Visit monthly. Care about stylist, hygiene and time.','Your monthly visit, done right: what to expect.'],['Occasion bookers, 22–35','Bridal, party, festival. Plan ahead and want portfolios.','Booking for an occasion? Here is how we plan it.'],['Service seekers','Look for hair or skin services. Need price and result clarity.','What each service costs and what you get.']],
+ ang:[['Transformation reel','Real before and after of a service.'],['Meet the stylist','The artist behind the work.'],['Price menu, clearly','Services and prices on screen.'],['Hygiene and products','What products and tools you use.']],
+ pil:[['Style ideas','Looks and trends'],['Service explainers','What each service is'],['Behind the chair','Team and process'],['Client stories','Consent-based']]},
+{n:'gyms',cta:'book a free trial',flag:'health',cpl:[150,450],conv:[6,15],gap:'real member journeys and a clear trial offer',
+ per:[['Beginners, 20–35','Want to start but feel unsure. Need coaching and a friendly environment.','Starting from zero? Your first week at the gym, made simple.'],['Busy professionals, 28–45','Need flexible hours and efficient workouts.','45 minutes, three days a week: a plan that fits work.'],['Goal-driven members, 22–40','Training toward a date. Want structure and tracking.','What a 12-week plan looks like, week by week.']],
+ ang:[['First week, filmed','What a new member does.'],['Trainer explains','Short tips from a trainer.'],['Member journey','Real members with consent.'],['Facility tour','Equipment and timings.']],
+ pil:[['Training basics','Form and routines'],['Member stories','Real progress'],['Trainer voices','Coaching approach'],['Community','Classes and events']]},
+{n:'retreat centers',cta:'book a discovery call',flag:'',cpl:[600,2000],conv:[0.5,2],gap:'real guest experience, daily schedule and total cost',
+ per:[['Professionals needing a break, 28–45','Looking for a real pause and a structured reset.','What five days away actually looks like, hour by hour.'],['Practitioners and seekers, 25–50','Want depth and guidance in a trusted setting.','Who guides the retreat and how they teach.'],['Couples and friends planning together','Want a shared experience with clear logistics.','Planning with someone? Here is the full plan and cost.']],
+ ang:[['Daily schedule','An hour-by-hour day.'],['Meet the hosts','Facilitators and approach.'],['Guest voices','Real guests with consent.'],['Total cost, clearly','What is included and what is not.']],
+ pil:[['Programme detail','Days, sessions, food, rooms'],['Place and people','Location and hosts'],['Guest stories','Consent-based'],['Preparation guide','What to bring, travel']]},
+{n:'your service',cta:'book a consultation',flag:'',cpl:[300,900],conv:[3,8],gap:'proof, process and price clarity that competitors skip',
+ per:[['Researchers comparing options','Know they need the service and are comparing providers.','Five questions to ask before you choose a provider.'],['Referral-led buyers','Hear about you from friends. Need to see you are real.','Why our customers recommend us.'],['Ready-to-book buyers','Need a clear next step and a fast reply.','Book in two minutes. Here is what happens next.']],
+ ang:[['Process, shown','What the first visit or call looks like.'],['Proof, not promises','Real customers and real outcomes.'],['Price clarity','What affects cost.'],['Meet the team','The people behind the work.']],
+ pil:[['Education','How to choose a provider'],['Proof','Customer stories'],['Behind the scenes','Team and process'],['Offers','Current offers and slots']]}
+];
+var COACH=[
+{n:'finance coaches',cta:'book a free strategy call',flag:'finance',cpl:[200,700],conv:[1,4],gap:'plain-language education without return promises',
+ per:[['Salaried professionals, 28–42','Want to organise money and invest with confidence.','Where should your first ₹10,000 a month go? A simple framework.'],['Business owners, 32–50','Mix personal and business money and want structure.','Separate business and personal money in three steps.'],['Pre-retirees, 45–58','Plan the next stage and want clarity.','Five questions to answer before you plan retirement.']],
+ ang:[['Simple framework','One framework explained clearly.'],['Myth vs fact','Common money myths.'],['Case walkthrough','A realistic example with no promises.'],['Ask the coach','Answers to common questions.']],
+ pil:[['Money basics','Frameworks'],['Mistakes to avoid','Common errors'],['Case examples','Illustrative, no promises'],['Coach story','Why you teach this']]},
+{n:'business coaches',cta:'book a strategy call',flag:'',cpl:[250,900],conv:[1,4],gap:'specific frameworks and a clear client process, not income claims',
+ per:[['Founders stuck on growth','Doing everything themselves and plateaued.','The three things that keep a founder at the same revenue.'],['New consultants and freelancers','Want a repeatable way to get clients.','A simple client-getting system you can run in a week.'],['Team leaders, 30–45','Want to lead better and delegate.','How to delegate without losing quality.']],
+ ang:[['Framework teardown','Walk through one framework.'],['Client story','Real client, with consent.'],['Mistake of the week','One common mistake and the fix.'],['Behind the programme','What the work looks like.']],
+ pil:[['Frameworks','Systems and checklists'],['Client case studies','With consent'],['Founder lessons','Honest lessons'],['Programme previews','What happens inside']]},
+{n:'life coaches',cta:'book a discovery call',flag:'health',cpl:[150,600],conv:[1,4],gap:'a clear process and clear boundaries (coaching is not therapy)',
+ per:[['Career changers, 26–40','Exploring a change and want structure.','Considering a career change? Five questions to ask yourself first.'],['New managers and leaders','Adjusting to responsibility.','Your first 90 days as a leader: a simple plan.'],['People in transition, 30–50','New routines after a life change.','A weekly reset routine that takes 20 minutes.']],
+ ang:[['One question, one exercise','A short guided exercise.'],['Client journey','Consent-based story.'],['How sessions work','Process and boundaries.'],['Common myths','What coaching is and is not.']],
+ pil:[['Exercises','Tools to try'],['Client journeys','With consent'],['How coaching works','Process'],['Coach story','Approach']]},
+{n:'fitness coaches',cta:'book a free consultation',flag:'health',cpl:[150,500],conv:[2,6],gap:'a real client process and realistic timelines',
+ per:[['Busy professionals, 26–42','Need efficient plans and accountability.','Three workouts a week, 40 minutes each: the plan.'],['Beginners starting out','Want guidance without pressure.','Your first four weeks: what to do and what to skip.'],['Goal-based clients','Training toward a result with a date.','How a 12-week plan is built.']],
+ ang:[['Plan walkthrough','How a week looks.'],['Form checks','Short coaching clips.'],['Client journey','Consent-based and realistic.'],['Nutrition basics','Simple habits, no extreme claims.']],
+ pil:[['Training basics','Form and plans'],['Habit building','Routines'],['Client journeys','Consent'],['Q&A','Answers to common questions']]},
+{n:'therapists',cta:'book an intro session',flag:'health',cpl:[200,800],conv:[2,6],gap:'calm, ethical clarity about what therapy involves',
+ per:[['Adults researching therapy, 25–45','Comparing therapy options and formats.','What a first therapy session usually involves.'],['Couples researching support','Looking for a neutral, trained professional.','How couples sessions work.'],['Parents looking for guidance','Seeking help for family dynamics.','How to choose a therapist: five questions to ask.']],
+ ang:[['What to expect','First session explained.'],['How to choose a therapist','Education.'],['Approach explained','Method and credentials.'],['Myths about therapy','Facts, no claims.']],
+ pil:[['How therapy works','Education'],['Credentials and approach','Trust'],['Self-care tools','General, no diagnosis'],['FAQs','Answers']]},
+{n:'your coaching practice',cta:'book a discovery call',flag:'',cpl:[200,800],conv:[1,4],gap:'a clear process and proof that others skip',
+ per:[['Researchers comparing coaches','Looking for a fit and a clear process.','Five questions to ask any coach before you start.'],['Referral-led buyers','Hear about you from others. Need proof you are real.','Why clients recommend this work.'],['Ready-to-book buyers','Need a clear next step.','Book a call in two minutes. Here is what happens.']],
+ ang:[['How it works','Process, shown.'],['Client story','Consent-based.'],['Myth vs fact','Common doubts.'],['Meet the coach','Approach and credentials.']],
+ pil:[['Education','How to choose'],['Proof','Client stories'],['Process','How sessions work'],['Coach story','Why you do this']]}
+];
+var FLAGS={
+ housing:'Real estate ads fall under restricted-category rules in several markets. Age, gender and narrow location targeting can be unavailable, so rely on broad targeting and creative to find buyers. Check the current rule for your market.',
+ finance:'Finance and investment ads are restricted in many markets and need disclosures. Do not promise returns, and keep copy educational. Check the current rule and any regulator requirements for your market.',
+ health:'Health and wellness ads must not state or imply a viewer’s health condition or personal attribute. Write about the situation or the service, not the person, and check current policy for your market.'
+};
+function PACK(){var t=V.bt,i=V.cat==null?0:V.cat;var arr=t===0?D2C:t===1?SVC:COACH;
+ var p=arr[Math.min(i,arr.length-1)];if(V.catx&&i===arr.length-1){}return p}
+function catName(){var t=V.bt;var CATS=catOpts();var lbl=CATS[V.cat==null?0:V.cat]||'';return /^Other/.test(lbl)&&V.catx?V.catx:PACK().n}
+
+/* ---------- questions ---------- */
+function catOpts(){return V.bt===0?['Fashion / apparel','Home decor','Health & wellness','Skincare / beauty','Food & beverage','Gifting','Spiritual / lifestyle','Other (please specify)']:
+ V.bt===1?['Real estate','Education: schools','Education: institute','Dental clinic','Skin clinic','Salon','Gym','Retreat center','Other (please specify)']:
+ ['Finance','Business coach','Life coach','Fitness coach','Therapist','Other (please specify)']}
+function bandsBudget(){return IN()?['Under ₹30k','₹30k–60k','₹60k–1.5 lakh','₹1.5 lakh+','Not decided yet']:['Under $700','$700–1,500','$1,500–5,000','$5,000+','Not decided yet']}
+function bandsRev(){return IN()?['Under ₹2 lakh','₹2–5 lakh','₹5–15 lakh','₹15–50 lakh','₹50 lakh+']:['Under $3k','$3k–10k','$10k–30k','$30k–100k','$100k+']}
+function bandsPrice(){return IN()?['Under ₹10k','₹10k–50k','₹50k–2 lakh','₹2 lakh+']:['Under $200','$200–1,000','$1,000–5,000','$5,000+']}
+var SPEND0_IN=[25000,45000,100000,200000,30000],SPEND0_US=[500,1100,3000,7500,700],PRICE_IN=[5000,25000,100000,250000],PRICE_US=[150,600,2500,7500];
+var Q={};
+function def(id,o){o.id=id;Q[id]=o}
+def('bt',{t:'c',q:'What type of business do you run?',o:['D2C / ecommerce brand','Service based business','Coach or consultant'],m:'Thanks. Your plan will be built for this kind of business, not a generic one.'});
+def('cat',{t:'c',q:function(){return V.bt===0?'What does your brand sell?':V.bt===1?'What kind of service business is it?':'What kind of coach or consultant are you?'},o:catOpts,m:'Good. We work with businesses like yours, so your plan will use what works there.'});
+def('offer',{t:'c',q:'What are you actually selling?',o:['Consultation or 1:1 sessions','Courses or cohorts','Digital products (books, templates)','A mix of these'],m:'That decides the funnel and the offer your ads should lead with.'});
+def('site',{t:'t',q:'What is your website or Instagram link?',ph:'yourbrand.com or @yourbrand',m:'Thanks. We read your site and shape the plan around how you present the business.'});
+def('market',{t:'c',q:'Which market do you want to target next?',o:MARKETS.slice(0,6).concat(['Other (please specify)']),m:'Noted. Costs, creative and follow-up all change by market, so the plan will too.'});
+def('ran',{t:'c',q:'Have you run ads before?',o:['Yes, but I did not get the results I wanted','No, I want to get started'],m:'Thanks. That decides which questions come next.'});
+def('aov',{t:'n',q:'What is the average order value (AOV) of your products?',ph:function(){return IN()?'Amount in ₹, for example 1200':'Amount in $, for example 45'},m:'Order value decides how much you can afford to pay for each customer.'});
+def('revenue',{t:'c',q:'What is your monthly revenue right now?',o:bandsRev,m:'Good to know. Your plan is built for this stage, not a generic one.'});
+def('budget',{t:'c',q:function(){return V.ran===0?'How much do you spend on ads per month?':'What monthly ad budget can you commit to?'},o:function(){var b=bandsBudget();return V.ran===0?b.slice(0,4):b},m:'Got it. Budget decides which levers matter most, so we tune your plan to it.'});
+def('runner',{t:'c',q:'Who runs your ads today?',o:['Me / founder','In-house person','Freelancer','Another agency','Nobody yet'],m:'Most owners we talk to are in the same spot. It is fixable.'});
+def('challenge',{t:'c',q:'What is your biggest ad problem right now?',o:function(){return V.bt===0?['ROAS dropped and I do not know why','CAC keeps rising','Creatives stop working fast','Cannot scale past current spend','Ads get clicks but few orders']:['High cost per lead and low quality leads','Not getting any leads','Leads come in but few become clients']},m:'That is the first thing your plan will go after.'});
+def('creatives',{t:'c',q:'How many new ad creatives do you launch?',o:['None right now','1–3 a month','1–3 a week','4–8 a week','9+ a week'],m:'Meta rewards genuinely different creative. How often you refresh decides how long ads keep working.'});
+def('ctypes',{t:'c',q:'What type of creatives do you mostly run?',o:['Mostly reels / video','Mostly single images','Mostly carousels','A mix of formats'],m:'Format variety gives Meta more to match to different people.'});
+def('channels',{t:'c',q:'Which channels do you use today?',o:['Meta ads only','Google ads only','Meta + Google','Meta + Google + retention (WhatsApp / email)','None yet'],m:'Thanks. Your plan will show which channel to add next and when.'});
+def('tracking',{t:'c',q:function(){return V.bt===0?'Can you track orders and revenue from ads properly?':'Can you track leads and sales from ads properly?'},o:function(){return V.bt===0?['Yes, Pixel + Conversions API verified','Partly, numbers do not match','No, or I am not sure']:['Yes, leads and sales are tracked','Only leads are tracked','No, or I am not sure']},m:'Honest answer. If you cannot trust the numbers, every other decision is a guess.'});
+def('repeat',{t:'c',q:'Do you analyse first-time vs repeat customers?',o:['Yes, regularly','Sometimes','No'],m:'This split decides how much you can safely spend to win a new customer.'});
+def('breakeven',{t:'c',q:'Do you know your break-even ROAS and target CAC?',o:['Yes, both','Rough idea','No'],m:'Knowing this number stops you from scaling too early or killing a winner.'});
+def('web',{t:'f',q:'What do your website numbers look like?',fields:[{k:'bounce',l:'Bounce rate (%)',ph:'for example 55'},{k:'atc',l:'Add-to-cart rate (%)',ph:'for example 4'},{k:'dur',l:'Avg session duration (seconds)',ph:'for example 90'},{k:'cr',l:'Conversion rate (%)',ph:'for example 1.5'}],skip:'I do not know these numbers',m:'Thanks. Not knowing them is common, and it is the first thing worth fixing.'});
+def('webopt',{t:'c',q:'Do you optimise your website regularly?',o:['Yes, every month','Sometimes','Rarely or never'],m:'Small, regular fixes to the site often beat bigger ad budgets.'});
+def('webdrop',{t:'c',q:'Where is the biggest drop in your website journey?',o:['Landing / home page','Product page','Add to cart','Checkout','Payment','I do not know'],m:'We will start the website checklist at that step.'});
+def('target',{t:'c',q:function(){return V.bt===0?'What do you want to achieve in 6 months?':'How many new clients or sales do you want each month?'},o:function(){return V.bt===0?['Grow revenue 2x','Grow revenue 3x','Grow revenue 5x','Just get profitable on ads']:['1–5','6–15','16–40','40+']},m:'Your growth numbers will be built toward this target.'});
+def('goal',{t:'c',q:function(){return V.bt===0?'What is your goal for the first 6 months?':'What do you want from ads in the first 6 months?'},o:function(){return V.bt===0?['Get my first sales','Reach steady daily orders','Build a serious revenue brand','Not sure yet']:['Get my first leads','Get 10–20 booked calls or visits a month','Fill my capacity (clients or seats)','Not sure yet']},m:'A clear goal is what turns a budget into a plan.'});
+def('cres',{t:'c',q:'What creative resources do you have?',o:['None yet','I shoot on my phone','A freelancer or in-house designer','A professional shoot or video team'],m:'Creative is the biggest lever in Meta ads. This shapes how we plan it.'});
+def('wres',{t:'c',q:function(){return V.bt===0?'What does your website look like today?':'What do you have to capture leads today?'},o:function(){return V.bt===0?['No website yet','A basic site, not tested','A store that is live and working','A fully optimised store']:['No website or landing page','A basic website','Landing page(s) built for ads','A full funnel: page, form and follow-up']},m:'Traffic is wasted on a page that does not convert, so this matters early.'});
+def('serious',{t:'c',q:'How soon do you want to start?',o:['This week','Within a month','Within 3 months','Just exploring'],m:'Thanks. We will tune the plan to your timeline.'});
+def('funnel',{t:'c',q:function(){return V.ran===0?'Which funnel do you use to get leads?':'How do you plan to capture leads?'},o:function(){var a=['Meta lead form','Website lead form','WhatsApp lead','VSL (video sales letter)'];if(V.bt===2)a.push('Webinar or masterclass');if(V.ran===1)a.push('Not sure yet');return a},m:'The funnel decides your follow-up and what the ad should promise.'});
+def('price',{t:'c',q:'What is the typical price of what you sell?',o:bandsPrice,m:'Price tells us how many leads you need to hit your target.'});
+def('crm',{t:'c',q:function(){return V.ran===0?'Do you use a CRM to manage leads?':'Are you open to using a CRM?'},o:function(){return V.ran===0?['Yes, actively','Yes, but not well used','No']:['I already have one','Yes, open to it','Not sure','No']},m:'Leads that are not tracked in one place get lost. This shapes your follow-up plan.'});
+def('qualify',{t:'c',q:'How do you qualify leads today?',o:['Phone call by my team','WhatsApp chat','Form questions only','I do not qualify them'],m:'Qualifying fast is the difference between cheap leads and real clients.'});
+def('comps',{t:'m',q:function(){return V.bt===0?'Which competitor brands do you look up to?':'Which competitors do you look up to?'},ph:'One per line, up to 3. Names or website links.',m:'Great. We use these to find gaps in their positioning and ideas for your content.'});
+var BR={
+ 'd2c-ran':['aov','revenue','budget','runner','challenge','creatives','ctypes','channels','tracking','repeat','breakeven','web','webopt','webdrop','target','comps'],
+ 'd2c-new':['aov','budget','goal','cres','wres','serious','comps'],
+ 'svc-ran':['funnel','price','crm','runner','budget','challenge','creatives','ctypes','tracking','qualify','target','comps'],
+ 'svc-new':['funnel','price','budget','goal','cres','wres','crm','serious','comps'],
+ 'coach-ran':['funnel','price','crm','runner','budget','challenge','creatives','ctypes','tracking','qualify','target','comps'],
+ 'coach-new':['funnel','price','budget','goal','cres','wres','crm','serious','comps']
+};
+function path(){if(V.bt==null||V.ran==null)return null;return ['d2c','svc','coach'][V.bt]+'-'+(V.ran===0?'ran':'new')}
+function isD2C(){return V.bt===0}
+function isRan(){return V.ran===0}
+function order(){var a=['bt','cat'];if(V.bt===2)a.push('offer');a.push('site','market','ran');var p=path();return p?a.concat(BR[p]):a}
+function lab(k){var q=Q[k];var o=typeof q.o==='function'?q.o():q.o;return V[k]==null||!o?'':o[V[k]]}
+
+</script>
+<script>
+var root=$('#root'),bar=$('#bar').firstElementChild;
+function setBar(p){bar.style.width=Math.max(0,Math.min(100,p))+'%'}
+function num(s){var n=parseFloat(String(s).replace(/[^\d.]/g,''));return isFinite(n)?n:NaN}
+
+/* ---------- screens ---------- */
+function hook(){
+ setBar(0);
+ root.innerHTML='<div class="screen hook"><div class="eyebrow">Brand Growth: get your free score</div>'+
+ '<h1>Is your ad spend actually growing your business?</h1>'+
+ '<p class="sub">Answer a few quick questions. Get your score, then unlock a personalised 6-month growth strategy for your business.</p>'+
+ '<button class="btn" id="go">Start my plan</button>'+
+ '<div class="proof"><span class="chip">Brands across 5 markets: India, UAE, USA, UK, Australia</span><span class="chip">Featured in ANI</span></div>'+
+ '<div class="sample">Sample: client logos, a real result and a brand count go here once you confirm the numbers.</div>'+
+ '<p class="small">Takes 3 to 5 minutes. Your score is free. Pay only if you want the full strategy.</p>'+
+ (false?'<div class="small" style="margin-top:14px">Reviewer shortcuts:</div><div class="opts" style="margin-top:8px">'+DEMOS.map(function(d,i){return '<button class="opt demo" data-i="'+i+'" style="font-size:14px;padding:10px 14px">'+esc(d.name)+'</button>'}).join('')+'</div>':'')+'</div>';
+ $('#go').onclick=function(){ev('QuizStart');question(0)};
+ Array.prototype.forEach.call(document.querySelectorAll('.demo'),function(b){b.onclick=function(){loadDemo(+b.dataset.i)}});
+}
+var DEMOS=[
+ {name:'1. D2C: ran ads, no results',v:{bt:0,cat:3,site:'sampleskincare.in',market:0,ran:0,aov:1200,revenue:2,budget:2,runner:1,challenge:2,creatives:1,ctypes:1,channels:1,tracking:1,repeat:2,breakeven:2,webopt:1,webdrop:3,target:1},web:{bounce:'62',atc:'3.1',dur:'74',cr:'1.2'},comps:['Competitor One','competitortwo.com']},
+ {name:'2. D2C: never ran ads',v:{bt:0,cat:4,site:'samplefoods.in',market:0,ran:1,aov:650,budget:1,goal:1,cres:1,wres:2,serious:1},comps:['Rival Foods']},
+ {name:'3. Coach: ran ads, no results',v:{bt:2,cat:1,offer:1,site:'@samplecoach',market:1,ran:0,funnel:3,price:2,crm:1,runner:2,budget:2,challenge:0,creatives:2,ctypes:0,tracking:1,qualify:2,target:1},comps:['Coach Rival']},
+ {name:'4. Coach: never ran ads',v:{bt:2,cat:0,offer:0,site:'@samplefinance',market:2,ran:1,funnel:0,price:1,budget:1,goal:1,cres:1,wres:1,crm:1,serious:1},comps:['Money Rival One','Money Rival Two']},
+ {name:'5. Service: ran ads, no results',v:{bt:1,cat:3,site:'sampledental.in',market:0,ran:0,funnel:0,price:1,crm:2,runner:3,budget:1,challenge:0,creatives:1,ctypes:1,tracking:1,qualify:1,target:1},comps:['Clinic Rival']},
+ {name:'6. Service: never ran ads',v:{bt:1,cat:0,site:'samplehomes.in',market:4,ran:1,funnel:2,price:3,budget:3,goal:2,cres:2,wres:1,crm:1,serious:0},comps:['Builder Rival']}
+];
+function loadDemo(i){var d=DEMOS[i];V={};L={comps:[]};for(var k in d.v)V[k]=d.v[k];if(d.web)V.web=d.web;L.comps=d.comps.slice();
+ L.name='Asha Rao';L.brand='Sample Business';L.phone='+91 98765 43210';L.email='asha@example.com';ev('QuizStart','sample path '+path());capture()}
+
+function question(i){
+ var ord=order(),id=ord[i];if(!id){return loader()}
+ var q=Q[id],qt=typeof q.q==='function'?q.q():q.q,o=typeof q.o==='function'?q.o():q.o;
+ var total=ord.length+(V.ran==null?9:0);setBar(((i+1)/(total+2))*100);
+ var h='<div class="screen"><div class="nav2"><button class="link" id="back">'+(i?'← Back':'← Start')+'</button><span class="small">'+(V.ran==null?'Question '+(i+1):(i+1)+' of '+ord.length)+'</span></div><h2 class="q">'+esc(qt)+'</h2>';
+ if(q.t==='c'){h+='<div class="opts">'+o.map(function(x,j){return '<button class="opt'+(V[id]===j?' sel':'')+'" data-j="'+j+'">'+esc(x)+'</button>'}).join('')+'</div><div class="sp" id="spx" hidden><input class="in" id="spi" type="text" placeholder="Please specify" autocomplete="off"><button class="btn" id="spb">Continue</button></div>'}
+ else if(q.t==='t'){h+='<input class="in" id="tin" type="text" autocomplete="off" placeholder="'+esc(q.ph)+'" value="'+esc(V[id]||'')+'"><div class="err" id="err"></div><button class="btn" id="next">Continue</button>'}
+ else if(q.t==='n'){var ph=typeof q.ph==='function'?q.ph():q.ph;h+='<input class="in" id="nin" type="text" inputmode="decimal" autocomplete="off" placeholder="'+esc(ph)+'" value="'+esc(V[id]||'')+'"><div class="err" id="err"></div><button class="btn" id="next">Continue</button>'}
+ else if(q.t==='f'){h+='<div class="fld">'+q.fields.map(function(f,j){return '<div><label class="lbl" for="fl'+j+'">'+esc(f.l)+'</label><input class="in" id="fl'+j+'" type="text" inputmode="decimal" placeholder="'+esc(f.ph)+'" value="'+esc((V.web&&V.web[f.k])||'')+'"></div>'}).join('')+'</div><button class="btn" id="next">Continue</button><button class="link" id="skip">'+esc(q.skip)+'</button>'}
+ else{h+='<textarea class="in" id="min" placeholder="'+esc(q.ph)+'">'+esc(L.comps.join('\n'))+'</textarea><button class="btn" id="next">Continue</button><button class="link" id="skip">Skip, I am not sure</button>'}
+ h+='<div class="mirror" id="mir" aria-live="polite"></div></div>';
+ root.innerHTML=h;
+ $('#back').onclick=function(){i?question(i-1):hook()};
+ function advance(){ev('Q'+(i+1)+' '+id);question(i+1)}
+ function mirror(){var m=$('#mir');m.textContent=q.m;m.className='mirror on'}
+ function done(){mirror();setTimeout(advance,1000)}
+ if(q.t==='c'){
+  var btns=document.querySelectorAll('.opt');
+  Array.prototype.forEach.call(btns,function(b){b.onclick=function(){
+   var j=+b.dataset.j;V[id]=j;
+   Array.prototype.forEach.call(btns,function(x){x.classList.remove('sel')});b.classList.add('sel');
+   if(/^Other/.test(o[j])){$('#spx').hidden=false;$('#spi').focus();$('#spb').onclick=function(){var v=$('#spi').value.trim();if(!v){$('#spi').focus();return}V[id+'x']=v;Array.prototype.forEach.call(btns,function(x){x.disabled=true});$('#spb').disabled=true;done()};return}
+   Array.prototype.forEach.call(btns,function(x){x.disabled=true});done();
+  }});
+ }else if(q.t==='t'){
+  $('#next').onclick=function(){var v=$('#tin').value.trim();
+   if(v.length<4||(v.indexOf(' ')>-1&&v.indexOf('.')<0)){$('#err').textContent='Please enter your website (like yourbrand.com) or Instagram handle.';return}
+   V[id]=v;$('#next').disabled=true;done()};
+ }else if(q.t==='n'){
+  $('#next').onclick=function(){var n=num($('#nin').value);if(!(n>0)){$('#err').textContent='Please enter a number greater than zero.';return}V[id]=n;$('#next').disabled=true;done()};
+ }else if(q.t==='f'){
+  $('#next').onclick=function(){var w={};q.fields.forEach(function(f,j){var x=$('#fl'+j).value.trim();if(x)w[f.k]=x});V.web=w;$('#next').disabled=true;done()};
+  $('#skip').onclick=function(){V.web={};$('#skip').disabled=true;done()};
+ }else{
+  function fin(list){L.comps=list;$('#next').disabled=true;if(list.length){done()}else{setTimeout(advance,200)}}
+  $('#next').onclick=function(){fin($('#min').value.split(/\n|,/).map(function(s){return s.trim()}).filter(Boolean).slice(0,3))};
+  $('#skip').onclick=function(){fin([])};
+ }
+}
+function loader(){
+ setBar(94);
+ var steps=['Reading your answers','Scoring your set-up','Matching fixes to your budget','Ranking what matters most','Score ready'];
+ root.innerHTML='<div class="screen load"><h2 class="q">Building your plan…</h2><div class="pb"><i id="pbi"></i></div><ul class="ticks" id="tk">'+steps.map(function(s){return '<li>'+esc(s)+'</li>'}).join('')+'</ul></div>';
+ var p=0,lis=document.querySelectorAll('#tk li');
+ var t=setInterval(function(){p+=5;$('#pbi').style.width=p+'%';
+  for(var n=0;n<lis.length;n++){if(p>=(n+1)*20)lis[n].className='done'}
+  if(p>=100){clearInterval(t);setTimeout(capture,400)}},200);
+}
+function capture(){
+ setBar(97);
+ root.innerHTML='<div class="screen"><h2 class="q">Your score is ready. Where should we send your plan?</h2>'+
+ '<label class="lbl" for="f1">Your name</label><input class="in" id="f1" value="'+esc(L.name||'')+'" autocomplete="name">'+
+ '<label class="lbl" for="f2">Business name</label><input class="in" id="f2" value="'+esc(L.brand||'')+'">'+
+ '<label class="lbl" for="f3">WhatsApp number</label><input class="in" id="f3" value="'+esc(L.phone||(IN()?'+91 ':'+'))+'" inputmode="tel" autocomplete="tel">'+
+ '<label class="lbl" for="f4">Email</label><input class="in" id="f4" value="'+esc(L.email||'')+'" inputmode="email" autocomplete="email">'+
+ '<div class="err" id="err"></div><button class="btn" id="sub">Show my score</button>'+
+ '<p class="small" style="margin-top:10px">We send your score and unlock link on WhatsApp. No spam.</p></div>';
+ $('#sub').onclick=function(){
+  var n=$('#f1').value.trim(),b=$('#f2').value.trim(),p=$('#f3').value.replace(/[^\d+]/g,''),e=$('#f4').value.trim(),m='';
+  if(!n)m='Please add your name.';else if(!b)m='Please add your business name.';else if(p.replace(/\D/g,'').length<10)m='Please add a valid WhatsApp number.';else if(!/^\S+@\S+\.\S+$/.test(e))m='Please add a valid email.';
+  if(m){$('#err').textContent=m;return}
+  L.name=n;L.brand=b;L.phone=$('#f3').value.trim();L.email=e;
+  ev('Lead','path '+path()+'; name, business, WhatsApp, email sent to CRM');if(qualified())ev('QualifiedLead','budget band is qualified');
+  ev('WhatsApp message 1 queued','within 5 min via Interakt if unpaid');
+  preview();
+ };
+}
+
+/* ---------- scoring and rules per path ---------- */
+var FX={
+ creative:['Build a weekly creative testing system','Launch new creatives every week across genuinely different concepts, tag each by angle and hook, and retire any ad whose CTR falls for 5 to 7 days.'],
+ tracking:['Fix measurement first','Set up and verify Pixel and Conversions API with event deduplication, then match ad-platform results to your real orders or leads until they agree within about 10%.'],
+ breakeven:['Set your break-even ROAS and daily CAC cap','Work out break-even ROAS and a daily CAC cap from order value, margin and shipping, and check them every morning.'],
+ repeat:['Split first-time and repeat customers in your reporting','Report new-customer ROAS and repeat revenue separately, so you know what you can afford to pay for a new customer.'],
+ channel:['Add the missing channel','Add Google search, retargeting and WhatsApp or email flows so you stop depending on one platform for every sale.'],
+ webopt:['Optimise the website every month','Pick one fix a month from a conversion checklist and measure it. Small regular fixes compound.'],
+ webdrop:['Find the biggest drop in your website journey','Set up a GA4 funnel from landing page to purchase so you can see exactly where people leave.'],
+ runner:['Give your ads one accountable owner','One person or team should own the account, review it daily and report weekly.'],
+ ctypes:['Mix your creative formats','Run reels, single images and carousels so Meta has different ideas to match to different people.'],
+ structure:['Simplify the account and budget split','Run one scaling campaign and one testing campaign instead of many small ones, with a fixed budget split.'],
+ landing:['Fix the offer and landing page','Put a clear offer, reviews and a single call to action above the fold, and audit checkout drop-offs.'],
+ qualify:['Qualify every lead within 24 hours','Ask 3 or 4 qualifying questions in the form, then call or message within an hour so cost per lead turns into cost per client.'],
+ crm:['Move lead follow-up into a CRM','Keep every lead in one pipeline with stages, an owner and a reply time so none are lost.'],
+ funnel:['Test a second funnel route','Test a second route (for example a WhatsApp lead or a VSL page) against your current one.'],
+ budget:['Match budget to your target','Check that your monthly budget can produce enough leads or orders for your target at a realistic cost.'],
+ goal:['Set a clear 6-month goal','Write one number for month 6 (orders, leads or clients) so every decision is measured against it.'],
+ cres:['Plan your creative production','Decide who makes creative, how many pieces a week, and the first four concepts before you spend.'],
+ wres:['Get the website or landing page ready first','Traffic is wasted on a page that does not convert. Build a clear page with one offer and one call to action.'],
+ serious:['Pick a start date and a weekly review time','Ads work when someone reviews them weekly. Pick a start date and block the time.'],
+ comps:['Name 2 or 3 competitors to learn from','Competitors show you what the market already responds to and what nobody is saying.']
+};
+var SC={
+ 'd2c-ran':[['creatives',[0,5,10,16,20],'creative'],['tracking',[20,8,0],'tracking'],['breakeven',[15,8,0],'breakeven'],['repeat',[10,5,0],'repeat'],['channels',[6,4,8,10,0],'channel'],['webopt',[8,4,0],'webopt'],['webdrop',[7,7,7,7,7,0],'webdrop'],['runner',[3,5,2,4,0],'runner'],['ctypes',[4,2,2,5],'ctypes']],
+ 'd2c-new':[['budget',[8,14,18,20,6],'budget'],['goal',[12,13,15,5],'goal'],['cres',[2,8,14,20],'cres'],['wres',[0,8,16,20],'wres'],['serious',[15,12,6,2],'serious'],['comps',null,'comps']],
+ 'svc-ran':[['tracking',[20,8,0],'tracking'],['qualify',[15,12,6,0],'qualify'],['crm',[15,7,0],'crm'],['creatives',[0,5,10,16,20],'creative'],['ctypes',[4,2,2,5],'ctypes'],['funnel',[7,9,8,10],'funnel'],['runner',[3,5,2,4,0],'runner'],['budget',[3,6,9,10],'budget']],
+ 'coach-ran':null,'svc-new':null,'coach-new':null
+};
+SC['coach-ran']=SC['svc-ran'].map(function(x){return x.slice()});
+SC['coach-ran'][5]=['funnel',[7,9,8,10,9],'funnel'];
+SC['svc-new']=[['budget',[8,14,18,20,6],'budget'],['goal',[12,13,15,5],'goal'],['cres',[2,8,14,20],'cres'],['wres',[0,8,16,20],'wres'],['crm',[10,8,3,0],'crm'],['serious',[15,12,6,2],'serious']];
+SC['coach-new']=SC['svc-new'];
+function ptsOf(it){if(it[0]==='comps')return L.comps.length?10:0;var a=it[1],v=V[it[0]];return (v==null?0:(a[v]||0))}
+function maxOf(it){return it[0]==='comps'?10:Math.max.apply(null,it[1])}
+function score(){var s=0;SC[path()].forEach(function(it){s+=ptsOf(it)});return s}
+function qualified(){return V.budget>=2&&V.budget<=3}
+function isNew(){return V.ran===1}
+function band(s){if(isNew())return s<40?['u','Not ready to spend yet']:s<70?['l','Almost ready']:['r','Ready to launch'];return s<40?['u','Needs urgent fixes']:s<70?['l','Leaking money']:['r','Ready to scale']}
+function scoreName(){return isNew()?'Launch Readiness Score':'Ad Health Score'}
+function fixes(){
+ var g={},items=SC[path()];
+ items.forEach(function(it){g[it[2]]=(g[it[2]]||0)+(maxOf(it)-ptsOf(it))});
+ g.structure=(g.structure||0)+(isNew()?0:4);
+ var c=V.challenge;
+ if(isD2C()&&isRan()){if(c===0){g.tracking+=8;g.breakeven+=6}if(c===1||c===2)g.creative+=8;if(c===3)g.structure+=12;if(c===4){g.landing=(g.landing||0)+22;g.webopt+=6}}
+ if(!isD2C()&&isRan()){if(c===0){g.qualify+=8;g.funnel+=6;g.tracking+=4}if(c===1){g.creative+=10;g.tracking+=6}if(c===2){g.qualify+=10;g.crm+=8}}
+ return Object.keys(g).filter(function(k){return FX[k]}).sort(function(a,b){return g[b]-g[a]}).slice(0,3);
+}
+function spend0(){var i=V.budget==null?0:V.budget;return (IN()?SPEND0_IN:SPEND0_US)[i]}
+function spendAt(m){var mul=[1,1,1.25,1.5,1.75,2];var step=IN()?5000:100;return Math.round(spend0()*mul[m]/step)*step}
+function pathLabel(){return {'d2c-ran':'a D2C brand that has run ads without the results it wanted','d2c-new':'a D2C brand getting started with ads','svc-ran':'a service business that has run ads without the results it wanted','svc-new':'a service business getting started with ads','coach-ran':'a coach or consultant who has run ads without the results wanted','coach-new':'a coach or consultant getting started with ads'}[path()]}
+
+/* ---------- preview (free) ---------- */
+function preview(){
+ setBar(100);ev('ResultViewed');
+ var s=score(),b=band(s),f=fixes(),C=2*Math.PI*52,off=C*(1-s/100);
+ var h='<div class="screen"><div class="eyebrow">Your '+scoreName()+'</div><h2 class="q">'+esc(L.name.split(' ')[0])+', your score is ready.</h2>'+
+ '<svg class="ring" width="150" height="150" viewBox="0 0 120 120" role="img" aria-label="Score '+s+' out of 100"><circle cx="60" cy="60" r="52" fill="none" stroke="#E8E5F0" stroke-width="11"/><circle cx="60" cy="60" r="52" fill="none" stroke="#5E17EB" stroke-width="11" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'" transform="rotate(-90 60 60)"/><text x="60" y="64" text-anchor="middle" font-size="30" font-weight="800" fill="#14082E" font-family="Open Sans,sans-serif">'+s+'</text><text x="60" y="82" text-anchor="middle" font-size="11" fill="#5F5B6B" font-family="Open Sans,sans-serif">out of 100</text></svg>'+
+ '<div style="text-align:center"><span class="band '+b[0]+'">'+b[1]+'</span></div>'+
+ '<p style="text-align:center;color:var(--muted)">'+(isNew()?'You are planning to start in '+esc(mktName())+'. Here is what to get right before you spend.':'Most accounts at your stage have a few fixable leaks. Here is yours.')+'</p>'+
+ '<div class="card"><h4 style="margin-bottom:6px">Fix #1 (free preview)</h4><div class="fixrow"><span class="fixn">1</span><div><b>'+esc(FX[f[0]][0])+'</b><div class="small">The full how-to steps are in your strategy.</div></div></div></div>'+
+ '<div class="card locked"><div class="blur"><div class="fixrow"><span class="fixn">2</span><div><b>'+esc(FX[f[1]][0])+'</b><div class="small">Step-by-step guidance</div></div></div><div class="fixrow"><span class="fixn">3</span><div><b>'+esc(FX[f[2]][0])+'</b><div class="small">Step-by-step guidance</div></div></div></div><div class="lk">🔒 Fixes 2 and 3 are in your strategy</div></div>'+
+ '<div class="card locked"><div class="blur"><div class="mgrid">'+[1,2,3,4,5,6].map(function(m){return '<div class="mcell">Month '+m+'<br>'+money(spendAt(m-1))+'</div>'}).join('')+'</div></div><div class="lk">🔒 Your 6-month roadmap and budget split</div></div>'+
+ '<div class="card"><h4 style="margin-bottom:8px">Your strategy for '+esc(L.brand)+' includes</h4><ul class="incl">'+deckIncludes().map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div>'+
+ '<div class="card" style="text-align:center"><div class="price">₹499 <small>+ 18% GST</small></div><p class="small">One-time payment. Instant access on this page and on WhatsApp.</p><button class="btn" id="pay">Unlock my 6-month strategy</button><p class="small" style="margin-top:10px">UPI, cards and netbanking. [Refund policy wording to be confirmed before launch]</p></div></div>';
+ root.innerHTML=h;
+ $('#pay').onclick=checkout;
+}
+function checkout(){
+ ev('InitiateCheckout','value 499 + GST');
+ var gst=499*0.18,tot=499+gst;
+ $('#sheet').innerHTML='<h3 style="margin-bottom:4px">Checkout</h3><p class="small">Prototype only: no real payment happens. The live version opens Cashfree here.</p>'+
+ '<div class="sum"><span>6-month growth strategy</span><span>₹499.00</span></div><div class="sum"><span>GST (18%)</span><span>₹'+gst.toFixed(2)+'</span></div><div class="sum t"><span>Total</span><span>₹'+tot.toFixed(2)+'</span></div>'+
+ '<button class="btn" id="ok" style="margin-top:14px">Simulate successful payment</button><button class="link" id="cx" style="width:100%">Cancel</button>';
+ $('#modal').classList.add('on');
+ $('#cx').onclick=function(){$('#modal').classList.remove('on')};
+ $('#ok').onclick=function(){
+  $('#modal').classList.remove('on');st.paid=true;
+  if(!st.deadline){try{var d=+localStorage.getItem('emv_offer_deadline');if(d>Date.now())st.deadline=d}catch(e){}}
+  if(!st.deadline){st.deadline=Date.now()+72*3600*1000;try{localStorage.setItem('emv_offer_deadline',String(st.deadline))}catch(e){}}
+  ev('Purchase','value 499, server-side from Cashfree webhook with event_id');ev('Report unlocked + WhatsApp message 2 queued');
+  openDeck();
+ };
+}
+
+</script>
+<script>
+/* ---------- helpers ---------- */
+function tbl(cols,rows){return '<div class="tw"><table><thead><tr>'+cols.map(function(c){return '<th>'+c+'</th>'}).join('')+'</tr></thead><tbody>'+rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+c+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>'}
+function lis(a){return '<ul class="notes">'+a.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>'}
+function call(t,w){return '<div class="call'+(w?' warn':'')+'">'+t+'</div>'}
+function sample(t){return '<div class="sample">'+t+'</div>'}
+function domainOf(s){var m=String(s).match(/(?:https?:\/\/)?(?:www\.)?([a-z0-9\-]+(?:\.[a-z0-9\-]+)+)/i);return m?m[1].toLowerCase():''}
+function adlib(n){var c=mkt().cc;return 'https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country='+c+'&q='+encodeURIComponent(n)+'&search_type=keyword_unordered'}
+function gtc(d){return 'https://adstransparency.google.com/?region=anywhere&domain='+encodeURIComponent(d)}
+function mS(n){return IN()?inr(n):'$'+(n<20?n.toFixed(1):Math.round(n).toLocaleString('en-US'))}
+function cplRange(){var p=PACK().cpl,m=mkt().mult;return IN()?[p[0],p[1]]:[p[0]*m/85,p[1]*m/85]}
+function priceMid(){var i=V.price==null?1:V.price;return (IN()?PRICE_IN:PRICE_US)[i]}
+function healthFlag(){return PACK().flag==='health'||(isD2C()&&(V.cat===2||V.cat===3))}
+function flagText(){var f=PACK().flag;if(isD2C())f=(V.cat===2||V.cat===3)?'health':'';return f?FLAGS[f]:''}
+var TYPEWORD=function(){return isD2C()?'brand':V.bt===1?'business':'practice'};
+function deckIncludes(){var a=['Competition analysis from the competitors you named','Focus groups and ad angles for '+esc(catName())+' in '+esc(mktName()),'Content pillars and a weekly Meta creative plan',isD2C()?'A website conversion checklist (CRO), starting where you lose people':'Your lead funnel, step by step','Retention and follow-up plan','Growth vision: next 30 days, 6-month roadmap and projections','What Emveto would cost, if you want expert help'];return a}
+
+/* ---------- tab 1 and 2: same for everyone ---------- */
+function pAbout(){return '<h2>About Emveto</h2><p class="lede">Emveto is a performance marketing agency for ambitious D2C brands, service businesses and coaches, with work across India, the UAE, the USA, the UK and Australia. Founders Dharmik Shah and Rohit Mukherjee stay close to every project.</p>'+
+ '<div class="g3"><div class="dcard"><h4>Meta and Google ads</h4><p>Strategy, creative direction and daily optimisation.</p></div><div class="dcard"><h4>Creatives and UGC</h4><p>An in-house creative team with a weekly testing rhythm.</p></div><div class="dcard"><h4>Website and retention</h4><p>Shopify development, conversion work, WhatsApp and email flows.</p></div></div>'+
+ sample('Sample: the live version reuses the full "About Emveto" tab here: publications, client logos, testimonials, founders and case-study reels.')}
+function pVs(){var r=[['Team','Dedicated ads and creative POCs for your business','Shared account managers across many clients'],['Starting fee','₹25,000 a month to begin','Often higher fees, or hidden add-ons'],['Communication','WhatsApp group with the founders','Ticket or weekly email updates'],['Creatives','In-house creative team','Creatives outsourced or extra cost'],['Oversight','Dedicated strategy supervisor per project','One person does strategy and execution'],['Before launch','Audit of user journey, website and creatives first','Campaigns launched straight away'],['Reporting','Daily reporting, weekly review, monthly analysis meetings','Monthly report only']];
+ return '<h2>Emveto vs another agency</h2><div class="vs"><div class="vs-r h"><div></div><div class="e">Emveto</div><div class="o">Typical agency</div></div>'+r.map(function(x){return '<div class="vs-r"><div class="k">'+x[0]+'</div><div class="e">'+x[1]+'</div><div>'+x[2]+'</div></div>'}).join('')+'</div>'}
+
+/* ---------- competition analysis (competitor-analyzer method) ---------- */
+function pComp(){
+ var c=L.comps,h='<h2>Competition analysis</h2><p class="lede">Based on the competitors you named, for the '+esc(mktName())+' market. Open each brand’s live ads in the ad libraries and compare them with the notes below.</p>';
+ if(!c.length)h+=call('You did not name competitors. Add two or three and we will cover them in a refreshed plan.',true);
+ else h+=tbl(['Competitor','Meta Ad Library','Google Ads Transparency','Website'],c.map(function(n){var d=domainOf(n);return ['<b>'+esc(n)+'</b>','<a href="'+adlib(n)+'" target="_blank" rel="noopener">Open ads</a>',d?'<a href="'+gtc(d)+'" target="_blank" rel="noopener">Open ads</a>':'Search by their website domain',d?esc(d):'Add their website to review it']}));
+ h+=call('<b>Not collected in this report:</b> both ad libraries need a live browser session, and Meta does not show spend or performance outside the EU and UK. We show no ad counts or rates from memory. Use the links above, and the table below as your checklist.',true);
+ h+='<h3>What to compare, brand by brand</h3>'+tbl(['Question','What to look for','What it tells you'],[
+  ['Creative frequency','How many new ads launched in the last 7, 30 and 90 days, and any launch bursts','How fast competitors refresh creative. Your minimum pace.'],
+  ['Media types','Share of reels, single images, carousels and creator ads','Which formats are worth testing first'],
+  ['Hooks and angles','Price, problem-solution, proof, founder story, gifting or urgency','Angles that are crowded, and gaps you can own'],
+  ['Offers','Discount, bundle, free trial, consultation, deadline','Whether you must match an offer or beat it with proof'],
+  ['CTAs and landing pages',isD2C()?'Shop Now vs Learn More. Home, collection, product or offer page':'Book Now vs Learn More. Lead form, WhatsApp, VSL or landing page','How close the ad promise is to the page it opens'],
+  ['Longest-running ads','Active ads running for months, or many versions of one idea','Likely winners. A signal, not proof.']]);
+ h+='<h3>Website comparison checklist</h3>'+tbl(['Area','Check on their site and on yours'],[['First screen','Is the offer clear within five seconds?'],['Trust','Reviews, press, certifications, guarantee, real photos'],[isD2C()?'Policies':'Next step',isD2C()?'Shipping, returns and COD clarity':'Is there one clear way to book, and how long does it take?'],['Mobile','Does it load fast and read well on a phone?'],['Pop-ups and capture','Does lead capture help or get in the way?']]);
+ h+='<h3>The gap to own</h3>'+call('In '+esc(catName())+', the opening is usually <b>'+esc(PACK().gap)+'</b>. Build ads and pages around what the competitors you named do not show.');
+ h+=sample('Sample: in the live version, a summary of each competitor’s homepage positioning, offer and proof is written into this tab from their website.');
+ return h}
+
+/* ---------- focus groups and ad angles (persona-builder method) ---------- */
+function stageRow(p,k){
+ var pk=PACK(),cta=isD2C()?'shop now':pk.cta;
+ var tof=['<b>Hook:</b> '+esc(p[2]),'Formats: a reel and a single image','Goal: attention from people who do not know you'];
+ var mof=['Education and proof: '+esc(pk.pil[0][0].toLowerCase())+' and '+esc(pk.pil[1][0].toLowerCase()),'Answer the main doubt before they ask','Retarget people who watched or visited'];
+ var bof=[isD2C()?'A real offer you already run, plus returns or COD reassurance':'A clear next step: '+esc(cta)+', with what happens next','Urgency only if it is true','CTA: '+esc(cta)];
+ return [tof,mof,bof]}
+function pFocus(){
+ var pk=PACK(),h='<h2>Focus groups and ad angles</h2><p class="lede">Built for <b>'+esc(catName())+'</b> in <b>'+esc(mktName())+'</b>'+(isD2C()?', at an average order value of <b>'+money(V.aov)+'</b>':V.bt===2?', selling <b>'+esc(lab('offer').toLowerCase())+'</b>':'')+', and for the gap found in your competitor review.</p>';
+ h+=call('<b>Market note:</b> '+esc(mkt().note));
+ var fl=flagText();if(fl)h+=call('<b>Ad policy note:</b> '+esc(fl),true);
+ h+='<div class="g3">'+pk.per.map(function(p,i){return '<div class="dcard"><span class="tag">Group '+(i+1)+(i===0?': test first':'')+'</span> <span class="tag i">Inferred</span><h4 style="margin-top:8px">'+esc(p[0])+'</h4><p>'+esc(p[1])+'</p></div>'}).join('')+'</div>';
+ h+='<h3>How to reach each group, by funnel stage</h3>'+tbl(['Group','Top of funnel: get attention','Middle of funnel: build trust','Bottom of funnel: convert'],pk.per.map(function(p){var s=stageRow(p);return ['<b>'+esc(p[0])+'</b>',lis(s[0]),lis(s[1]),lis(s[2])]}));
+ h+='<h3>Ad angles to test first</h3>'+tbl(['Angle','What it looks like','Reaches'],pk.ang.map(function(a,i){return ['<b>'+esc(a[0])+'</b>',esc(a[1]),esc(pk.per[i%3][0])]}));
+ var nm=catName();
+ h+='<h3>How to find them in ads</h3>'+lis(['<b>Meta:</b> start with broad targeting in '+esc(mktName())+' and let the creative do the finding. Each hook above calls out one group. Test a few interest ideas for '+esc(nm)+' inside Ads Manager, and build custom audiences from video viewers, site visitors and past customers or leads.','<b>Google:</b> '+(isD2C()?'search for people already looking to buy: "buy '+esc(nm)+' online", "'+esc(nm)+' reviews", "best '+esc(nm)+' brand", plus YouTube for demand.':'search intent such as "'+esc(nm)+' near me", "'+esc(nm)+' cost" and "best '+esc(nm)+'", plus YouTube for demand.')].concat(isD2C()?[]:['<b>Lead form questions:</b> ask 3 or 4: what they need, their timeline, their budget range, and the best time to call. This keeps cost per lead honest.']));
+ h+=sample('Sample: groups and hooks come from category templates. The live version writes them from your website, your market, your competitors and your offer. Marked "Inferred" until confirmed with your ads data, calls or past orders.');
+ return h}
+
+/* ---------- content pillars (content-builder method) ---------- */
+function weekAssets(){var v=V.creatives!=null&&isRan()?V.creatives:null;if(v!=null)return [0,0.25,2,6,10][v];return [0.5,1,2,4][V.cres==null?1:V.cres]}
+function volume(){
+ var monthly=spendAt(0),cpr,cprTxt;
+ if(isD2C()){var mid=(RLO()[2]+RHI()[2])/2;cpr=V.aov/mid;cprTxt='AOV '+money(V.aov)+' ÷ planning ROAS '+mid.toFixed(1)+'x = '+mS(cpr)+' per order'}
+ else{var r=cplRange();cpr=(r[0]+r[1])/2;cprTxt='mid cost per lead '+mS(cpr)}
+ var weekly=monthly/4.3,test=weekly*0.2,raw=test/(cpr*2.5),cap=weekAssets(),n=Math.min(raw,cap);
+ return {monthly:monthly,weekly:weekly,test:test,cpr:cpr,cprTxt:cprTxt,raw:raw,cap:cap,n:n}}
+function pPillars(){
+ var pk=PACK(),v=volume(),h='<h2>Content pillars</h2><p class="lede">Four themes to repeat across ads and your page, and a Meta creative plan sized to your budget.</p>';
+ h+=tbl(['Pillar','What it covers'],pk.pil.map(function(p){return ['<b>'+esc(p[0])+'</b>',esc(p[1])]}));
+ if(L.comps.length)h+='<h3>Ideas drawn from your competitors</h3>'+lis(L.comps.map(function(c){return '<b>Against '+esc(c)+':</b> make content about '+esc(pk.gap)+', as a short video and a carousel.'}));
+ h+='<h3>How this fits Meta’s current direction</h3>'+lis(['“Andromeda 2.0” is an industry nickname for the next-generation retrieval system Meta described on 28 October 2026 (checked as of December 2026).','Meta picks which ads are considered for each person, so genuinely different themes, messages and visuals give it more to match.','Ads that look or feel alike are treated as variations of one creative. A new colour or headline is not a new concept.','Meta publishes no required number of ads or weekly quota. The volumes below are planning estimates.']);
+ var c=v.cap,pace=isRan()?lab('creatives'):lab('cres'),fm=isRan()?lab('ctypes'):'To be decided';
+ var ok=c>=v.n&&v.n>0,fmOk=isRan()?V.ctypes===3:false;
+ h+='<h3>Your creative refresh check</h3>'+tbl(['Area','Your answer','Planning level','Read'],[
+  ['Pace',esc(pace),(v.n<1?'1 new concept every two weeks':Math.floor(v.n)+' new concept'+(Math.floor(v.n)>1?'s':'')+' a week'),isRan()?(weekAssets()>=Math.max(v.n,0.5)?'On pace for your budget':'Below the pace your budget supports'):'Set a production rhythm before launch'],
+  ['Formats',esc(fm),'A mix of reels, images and carousels',isRan()?(fmOk?'Good variety':'Add formats so Meta has more to match'):'Plan a mix from the start']]);
+ h+='<h3>Weekly volume, with the arithmetic</h3>'+lis(['Weekly spend = '+mS(v.monthly)+' ÷ 4.3 = <b>'+mS(v.weekly)+'</b>','Test budget = 20% of weekly spend = <b>'+mS(v.test)+'</b>','Spend to judge one concept = '+v.cprTxt+' × 2.5 = <b>'+mS(v.cpr*2.5)+'</b>','New concepts per week = '+mS(v.test)+' ÷ '+mS(v.cpr*2.5)+' = <b>'+v.raw.toFixed(1)+'</b>','Capped at your production capacity ('+(c<1?'about 1 every '+Math.round(1/c)+' weeks':c+' a week')+') = <b>'+(v.n<1?'1 concept every two weeks':Math.floor(v.n)+' a week')+'</b>']);
+ var t=Math.max(v.n,0.5),tof=Math.round(t*0.5*10)/10,mof=Math.round(t*0.3*10)/10,bof=Math.round(t*0.2*10)/10;
+ h+=call('Starting split of new concepts: 50% top of funnel ('+tof+'), 30% middle ('+mof+'), 20% bottom ('+bof+') per week. Change it when your data points elsewhere.');
+ h+='<h3>Concepts to produce first</h3>'+tbl(['#','Concept','Group','Stage','Format','Effort'],pk.ang.map(function(a,i){var st=['Top','Top','Middle','Bottom'][i],f=['Reel','Reel','Carousel','Single image or reel'][i];return [i+1,'<b>'+esc(a[0])+'</b><br><span class="mini">'+esc(a[1])+'</span>',esc(pk.per[i%3][0]),st,f,['Medium','Low','Medium','Low'][i]]}));
+ h+='<h3>4-week production calendar</h3>'+tbl(['Week','Produce','Review'],[['Week 1','Concepts 1 and 2, '+(isD2C()?'each with 2 hooks, 2 primary texts and 2 headlines':'each with 2 hooks and 2 headlines'),'Check hook rate and CTR after 3 days'],['Week 2','Concept 3 and variations of the best early signal','Pause clear losers. Keep spend steady.'],['Week 3','Concept 4 and a new top-of-funnel concept','Compare angles by '+(isD2C()?'cost per order':'cost per lead')],['Week 4','Variations of the winner only','Plan next month from the winners']]);
+ h+='<h3>Rules for keep, iterate, stop</h3>'+lis(['<b>Keep:</b> cost per '+(isD2C()?'order':'lead')+' is under your target after enough spend to judge it (about 2.5 times the target cost).','<b>Iterate:</b> good hook rate and CTR but weak conversion. Change the page or offer before the ad.','<b>Stop:</b> above target after enough spend, or CTR falls for 5 to 7 days (fatigue).']);
+ h+=sample('Sample: concept names come from category templates. The live version writes concepts, scripts and copy for each group using your website and competitor review.');
+ return h}
+
+/* ---------- funnels (service and coaches) ---------- */
+function funnelKey(){var l=lab('funnel');return /Meta lead/.test(l)?0:/Website/.test(l)?1:/WhatsApp/.test(l)?2:/VSL/.test(l)?3:/Webinar/.test(l)?4:-1}
+var FUN=[
+ ['Meta lead form',[['Ad','Reel or static that makes one promise','Hook rate, CTR'],['Instant form','3 to 4 qualifying questions, higher-intent setting','Cost per lead, lead quality'],['First contact','WhatsApp or call within 1 hour','Contact rate'],['Booking','Calendar link or call slot','Booking rate'],['Reminder','WhatsApp reminder the day before and 2 hours before','Show-up rate'],['Sales call or visit','A clear next step and price','Close rate']]],
+ ['Website lead form',[['Ad','Promise that matches the page','CTR, landing page view rate'],['Landing page','One offer, one call to action, proof above the fold','Page conversion rate'],['Form and calendar','Short form, then booking on the next screen','Form completion'],['Thank-you page','What happens next, with a short video','Booking rate'],['Confirmation','WhatsApp and email within 5 minutes','Show-up rate'],['Sales call or visit','Clear next step and price','Close rate']]],
+ ['WhatsApp lead',[['Ad','Click-to-WhatsApp with one clear question','Cost per conversation'],['Auto-reply','Greeting and 2 qualifying questions','Reply rate'],['Qualified chat','A person takes over within minutes','Qualified rate'],['Booking','Calendar link sent in chat','Booking rate'],['Reminder','Reminder messages','Show-up rate'],['Close','Clear next step and price','Close rate']]],
+ ['VSL (video sales letter)',[['Ad','Reel that sells the problem and the video','Hook rate, CTR'],['VSL page','5 to 12 minute video with one call to action','Video watch rate'],['Application form','Short form that screens fit','Application rate'],['Booking','Calendar after the form','Booking rate'],['Reminder','Reminder with a short prep video','Show-up rate'],['Sales call','Fit check and offer','Close rate']]],
+ ['Webinar or masterclass',[['Ad','Promise of one useful outcome','Cost per registration'],['Registration page','Topic, time and speaker','Registration rate'],['Reminders','Email and WhatsApp before the session','Attendance rate'],['Session','Teach, then make a clear offer','Offer click rate'],['Replay and follow-up','Replay with a deadline that is real','Booking rate'],['Call or checkout','Book a call or buy','Close rate']]]
+];
+function pFunnels(){
+ var k=funnelKey(),rec=k<0,kk=rec?(V.bt===1?2:1):k,f=FUN[kk],h='<h2>Funnels</h2><p class="lede">'+(rec?'You were not sure which funnel to use, so we recommend <b>'+esc(f[0])+'</b> for '+esc(catName())+'.':isRan()?'You use <b>'+esc(f[0])+'</b> today. Here is the funnel with the numbers to watch at each step.':'You plan to use <b>'+esc(f[0])+'</b>. Here is how to build it.')+'</p>';
+ h+=tbl(['Step','What happens','Metric to watch'],f[1].map(function(r,i){return ['<b>'+(i+1)+'. '+r[0]+'</b>',r[1],r[2]]}));
+ if(isRan()){var c=V.challenge,msg=[ 'High cost per lead with low quality usually means the form or offer attracts the wrong people. Add 3 to 4 qualifying questions, and state price or a minimum commitment in the ad.','No leads usually means the ad or offer is not getting attention. Test three new concepts, check tracking is firing, and confirm the page loads fast on mobile.','Leads that do not become clients usually point to slow follow-up or no qualification. Reply within an hour and score leads before booking calls.'][c];
+  if(msg)h+=call('<b>For your biggest problem:</b> '+msg)}
+ h+='<h3>Qualifying questions to add</h3>'+lis(['What do you need help with right now?','When do you want to start?','What is your budget range?','Best time to reach you?']);
+ var q=qualified()?'':'With a smaller budget, run one funnel well before testing a second.';
+ h+='<h3>Second route to test later</h3><p>'+esc(q||'Once the first funnel is steady, test one other route, for example '+(kk===2?'a website lead form':kk===1?'a click-to-WhatsApp ad':'a VSL page')+', against it for 4 weeks.')+'</p>';
+ return h}
+
+/* ---------- website CRO (D2C, ecom-website-cro checklist) ---------- */
+function pCro(){
+ var rn=isRan(),h='<h2>Website CRO</h2><p class="lede">'+(rn?'A conversion checklist for your store, starting where you lose people.':'Get your website ready before you spend. Start with these checks.')+'</p>';
+ var w=V.web||{};
+ if(rn){var has=w.bounce||w.atc||w.dur||w.cr;
+  h+='<h3>Your numbers</h3>'+(has?tbl(['Bounce rate','Add-to-cart rate','Avg session duration','Conversion rate'],[[w.bounce?esc(w.bounce)+'%':'Not shared',w.atc?esc(w.atc)+'%':'Not shared',w.dur?esc(w.dur)+' sec':'Not shared',w.cr?esc(w.cr)+'%':'Not shared']]):call('You did not share these numbers. Set up GA4 reports for each one first. Without them, fixes are guesses.',true));
+  h+=call('<b>Optimising regularly:</b> '+esc(lab('webopt'))+'. <b>Biggest drop:</b> '+esc(lab('webdrop'))+'.')}
+ var FOC=rn?[['Landing page','Home page'],['Product page'],['Cart page','Product page'],['Checkout page','Cart page'],['Checkout page','Prepaid vs COD'],['Product page','Home page']][V.webdrop==null?5:V.webdrop]:(V.wres===0?['Landing page','Home page']:['Landing page','Product page']);
+ h+='<h3>Where to start</h3><p>Start with the <b>'+FOC.join(' and ')+'</b> checks below, then work outward.</p>';
+ FOC.concat(['General']).forEach(function(pg){var it=CRO[pg];if(!it)return;h+='<h3>'+esc(pg)+(pg==='General'?' (quick wins)':'')+'</h3>'+tbl(['ID','Check','Impact','Effort'],it.slice(0,pg==='General'?5:8).map(function(r){return [r[0],esc(r[1]),r[2]+' of 3',r[3]+' of 3']}))});
+ h+='<h3>The six goals this work moves</h3>'+tbl(['Goal','Usual levers'],[['Conversion rate','Checkout friction, trust, payment options, delivery and returns clarity'],['Add-to-cart rate','Product page above the fold, price, variants, CTA, reviews'],['Engagement rate','Home and category clarity, search, filters, media'],['Average session duration','Related products, content, navigation'],['Bounce rate','Speed, ad-to-page match, first screen, pop-ups'],['Average order value','Bundles, quantity breaks, free-shipping threshold, cross-sell']]);
+ h+=call('Measure each change before and after. We do not promise a specific uplift.');
+ h+=sample('Sample: this tab shows the highest-priority checks from Emveto’s 319-point checklist. The live version audits your pages against it.');
+ return h}
+
+/* ---------- retention ---------- */
+function pRet(){
+ var h='<h2>Retention marketing</h2>';
+ if(isD2C()){
+  var rows=[['Browse abandonment','Viewed a product, no cart','WhatsApp + email','1 to 2 hours, then day 2'],['Abandoned cart','Added to cart, no checkout','WhatsApp + email','1 hour, 24 hours, 3 days'],['Abandoned checkout','Started checkout, no order','WhatsApp + email','30 minutes, 12 hours, 2 days'],['Order confirmation','Order placed','WhatsApp (utility)','Instant'],['COD confirmation','COD order placed','WhatsApp (utility)','Within 10 minutes, reminder at 6 hours'],['Review request','Order delivered','WhatsApp + email','Day 5 to 7 after delivery']];
+  if(PACK().rep)rows.push(['Replenishment reminder','Product is about to run out','WhatsApp','Day 25 to 35, set by how long one pack lasts']);
+  h+='<p class="lede">Retention is the cheapest growth you are not using yet. These flows recover lost sales, confirm orders and bring buyers back.</p>'+tbl(['Flow','Trigger','Channel','Timing'],rows);
+  h+='<h3>Sample message (cart recovery)</h3>'+call('Hi {name}, you left {product} in your cart. It is still available. Complete your order here: {link}. Reply here if you have a question.');
+  h+='<h3>Rules</h3>'+lis(['Stop every flow the moment the person buys.','Do not lead every message with a discount. Try reminders, usage tips and proof first to protect margin.','Cap total messages per person across channels each week.','Use true urgency only.'])}
+ else{
+  var fk=funnelKey();var fn=fk<0?'your funnel':FUN[fk][0];
+  h+='<p class="lede">For a '+esc(TYPEWORD())+' like yours, retention means nurturing each lead at the right stage until they decide. Built for '+esc(fn)+'.</p>';
+  var r=[['New lead','Just submitted or messaged','WhatsApp, instantly, then a call within 1 hour','Reply speed'],['Not yet reached','No reply after 24 hours','Two WhatsApp nudges and one email over 3 days','Contact rate'],['Qualified, not booked','Answered, no booking','A short story from a past client and the booking link','Booking rate'],['Booked','Has a slot','Reminders the day before and 2 hours before, plus what to bring','Show-up rate'],['No-show','Missed the call or visit','Message within 15 minutes with a new slot','Reschedule rate'],['Spoke, not closed','Call done, no decision','Answers to the top objections on day 1, 3 and 7','Close rate'],['Client','Became a client','Thank-you, an onboarding message and a referral ask at day 30','Referral rate']];
+  h+=tbl(['Stage','Entry rule','Follow-up','Metric'],r);
+  var cr=isRan()?lab('crm'):lab('crm');
+  h+='<h3>Your set-up</h3>'+lis([isRan()?'<b>CRM:</b> '+esc(cr)+'. '+(V.crm===0?'Keep stages and owners clean.':'Move every lead into one pipeline with these stages and an owner.'):'<b>CRM:</b> '+esc(cr)+'. Start with a simple pipeline using the stages above.',isRan()?'<b>Qualification:</b> '+esc(lab('qualify'))+'. Score each lead against your qualifying questions before booking.':'<b>Qualification:</b> add 3 to 4 questions to your form and score each lead.','Reply to every new lead within an hour during working hours.'])}
+ h+='<h3>Consent and channel rules</h3>'+lis(['<b>WhatsApp:</b> business-initiated messages need opt-in and an approved template, and are billed by category and country.',IN()?'<b>SMS in India:</b> needs DLT registration and an opt-out. India’s data protection consent duties start in May 2027, so keep consent records from now.':'<b>Elsewhere:</b> check local law for your market, such as GDPR and PECR, or TCPA and CAN-SPAM.','Never message bought or scraped lists.']);
+ h+=sample('Sample: the live version writes the full message copy for each flow, in your language, and a tool stack and monthly cost estimate.');
+ return h}
+
+/* ---------- growth vision ---------- */
+function RLO(){return isRan()?[1.5,1.8,2.2,2.5,2.8,3.0]:[0.8,1.2,1.6,2.0,2.3,2.5]}
+function RHI(){return isRan()?[2.0,2.4,2.8,3.2,3.5,3.8]:[1.4,1.8,2.2,2.6,3.0,3.2]}
+function LF(){return isRan()?[0.8,1,1,1,1,1]:[0.5,0.75,1,1,1,1]}
+var MONTHS=['Month 1','Month 2','Month 3','Month 4','Month 5','Month 6'];
+function chalAction(){if(!isRan())return 'Write down your target cost per '+(isD2C()?'order':'lead')+' before launch.';return isD2C()?['Run a one-week diagnosis of the ROAS drop: compare creative, audience, offer and tracking changes day by day.','Check frequency and audience overlap, then replace the weakest creatives to bring CAC under your cap.','Set up a creative refresh calendar so no ad runs past its fatigue point.','Use a budget ladder: raise spend about 20% every 3 to 4 days only while CAC stays under your cap.','Audit the landing page and checkout. Compare add-to-cart, checkout and purchase rates by device.'][V.challenge]:['Add qualifying questions to the form and reply to leads within an hour.','Check tracking is firing, then test three new concepts and a new offer.','Score leads before booking calls and fix follow-up speed.'][V.challenge]}
+function roadmap(){
+ var p=path(),pk=PACK(),ang=pk.ang.map(function(a){return a[0]}).join(', '),cad=['3 to 4','5 to 6','8 to 10','10 to 12','3 to 4'][V.budget==null?0:V.budget];
+ var pl=function(a){return a};
+ if(p==='d2c-ran')return [['Fix the foundation',[V.tracking>0?'Set up and verify Pixel and Conversions API with deduplication. Match ad-platform orders to store orders within about 10%.':'Audit your Pixel and Conversions API once and note the match rate as your baseline.',V.breakeven>0?'Work out break-even ROAS and a daily CAC cap from order value, margin and shipping.':'Turn your break-even ROAS into a daily CAC cap and review it every morning.','Rebuild the account into one scaling and one testing campaign.',chalAction()]],
+  ['Build the creative system',['Launch '+cad+' new creatives a week across different concepts ('+esc(ang)+').','Tag every creative by angle and hook.','Retire any ad whose CTR falls for 5 to 7 days.',V.creatives<3?'Move to a steady weekly rhythm.':'Keep the rhythm and add hook variations on the winners.']],
+  ['Find and scale winners',['Scale winners with budget steps of about 20% every 3 to 4 days.','Add three-tier retargeting at 10 to 20% of budget.','Pause anything above your CAC cap after enough spend.','Review winners and losers by angle at month end.']],
+  ['Lift conversion on the site',['Work through the website checklist starting at '+esc(lab('webdrop').toLowerCase())+'.','Test bundles and a free-shipping threshold to raise order value.','Fix checkout drop-offs found in the funnel report.','Re-test the best two hooks on the improved page.']],
+  ['Add the second engine',[(V.channels===1||V.channels===2||V.channels===3)?'Expand Google: brand search plus Performance Max fed by winning creatives.':'Start Google: brand search plus Shopping or Performance Max, once tracking is clean.','Test one creator or UGC partnership with a clear brief.',V.repeat>0?'Report first-time and repeat customers weekly.':'Keep first-time vs repeat reporting weekly and set a repeat-rate target.','Check new channels do not push blended CAC above your cap.']],
+  ['Retention and six-month review',[V.channels===3?'Improve existing WhatsApp and email flows using cohort data.':'Launch WhatsApp and email flows: cart, checkout, COD confirmation, review and win-back.','Review six months of cohorts: new vs repeat revenue and CAC.','Decide the next six months: channels, budget and creative themes.','Present results and reset targets.']]];
+ if(p==='d2c-new')return [['Get launch-ready',[V.wres<2?'Build or fix the store: clear offer, reviews, one call to action, fast mobile load.':'Run the website checklist and fix the top 5 items.','Install Pixel and Conversions API and test a purchase end to end.','Work out break-even ROAS and a CAC cap from order value ('+money(V.aov)+') and margin.','Produce the first batch of creatives ('+esc(ang)+').']],
+  ['Launch and learn',['Launch one testing campaign with a small budget.','Test 3 to 4 concepts and watch hook rate, CTR and cost per order.','Review daily. Change one thing at a time.','Keep tracking clean.']],
+  ['Find the first winners',['Keep concepts under your CAC cap and retire the rest.','Add variations of the best concept only.','Add retargeting at 10 to 20% of budget.','Fix the page where people drop off.']],
+  ['Scale carefully',['Raise budget about 20% every 3 to 4 days while CAC holds.','Add the next 2 concepts a week.','Add a scaling campaign with proven creatives.','Review stock and delivery before scaling spend.']],
+  ['Add the second engine',['Start Google brand search and Shopping or Performance Max.','Test a creator or UGC partnership.','Start the first retention flows: cart, checkout and order confirmation.','Test bundles to raise order value.']],
+  ['Retention and review',['Launch the full set of flows: browse, cart, checkout, COD, review'+(PACK().rep?', replenishment':'')+'.','Review six months of data against your goal.','Plan the next six months.','Present results and reset targets.']]];
+ if(p==='svc-ran'||p==='coach-ran')return [['Fix tracking and lead quality',[V.tracking>0?'Set up Pixel and Conversions API so leads and sales are tracked, not just form fills.':'Audit tracking once and note your lead-to-sale match rate.','Add 3 to 4 qualifying questions to the form.','Move every lead into one pipeline with stages and an owner.',chalAction()]],
+  ['Rebuild the creative system',['Launch '+cad+' new creatives a week across different concepts ('+esc(ang)+').','Mix reels, images and carousels.','Retire any ad whose CTR falls for 5 to 7 days.','Track cost per qualified lead, not just cost per lead.']],
+  ['Scale winners',['Scale winners with budget steps of about 20% every 3 to 4 days.','Add retargeting for people who viewed but did not enquire.','Pause concepts above your target cost per qualified lead.','Review by angle at month end.']],
+  ['Add a second funnel route',['Test one other route against your current one.','Keep the better route and retire the weaker one.','Add Google search for people already looking.','Keep follow-up under one hour.']],
+  ['Lift your close rate',['Script the first call and the follow-up.','Send proof and answers to top objections after the call.','Review no-shows and add reminders.','Train anyone who takes calls.']],
+  ['Review and plan',['Review six months: cost per qualified lead, cost per client and close rate.','Decide the next six months.','Build a referral step into the client journey.','Present results and reset targets.']]];
+ return [['Set up the foundation',[V.wres<2?'Build a landing page with one offer, proof and one call to action.':'Check your page: offer, proof, one call to action, fast on mobile.','Set up the lead path: '+esc((lab('funnel')||'form').toLowerCase())+' with qualifying questions.','Set up a simple CRM pipeline with stages and an owner.','Install Pixel and Conversions API and test a lead end to end.']],
+  ['Launch and learn',['Produce the first batch of creatives ('+esc(ang)+').','Launch one testing campaign with a small budget.','Watch cost per lead and lead quality.','Reply to every lead within an hour.']],
+  ['Find winners and fix lead quality',['Keep concepts under your target cost per qualified lead.','Add form questions if lead quality is low.','Add variations of the best concept only.','Add retargeting.']],
+  ['Scale carefully',['Raise budget about 20% every 3 to 4 days while cost holds.','Add the next 2 concepts a week.','Add Google search for people already looking.','Check you can serve the extra leads.']],
+  ['Build the follow-up system',['Add stage-based follow-up messages.','Add reminders and no-show recovery.','Script the first call.','Collect proof from early clients with consent.']],
+  ['Review and plan',['Review six months against your goal.','Test a second funnel route.','Plan the next six months.','Present results and reset targets.']]];
+}
+function wk30(){var p=path();if(isD2C()&&isRan())return [['Week 1','Measurement','Verify tracking, set break-even ROAS and CAC cap, audit the account.'],['Week 2','Structure','Rebuild into one scaling and one testing campaign. Brief the first creatives.'],['Week 3','Launch tests','Launch the first concepts. Check CTR and CPA daily.'],['Week 4','Review','Keep winners, retire losers, plan Month 2 creatives.']];
+ if(isD2C())return [['Week 1','Site and tracking','Fix the store, install tracking, set the CAC cap.'],['Week 2','Creative','Produce and approve the first batch of concepts.'],['Week 3','Launch','Launch a small testing campaign. Watch daily.'],['Week 4','Review','Keep what works and plan Month 2.']];
+ if(isRan())return [['Week 1','Tracking and form','Fix tracking, add qualifying questions, set up the pipeline.'],['Week 2','Creative','Brief and produce new concepts across formats.'],['Week 3','Launch tests','Launch concepts. Reply to leads within an hour.'],['Week 4','Review','Cost per qualified lead, keep winners, plan Month 2.']];
+ return [['Week 1','Page and pipeline','Build the page, lead path and CRM stages.'],['Week 2','Creative and tracking','Produce the first concepts and test tracking.'],['Week 3','Launch','Launch a small testing campaign.'],['Week 4','Review','Review lead quality and plan Month 2.']]}
+function projRows(){
+ var rows=[],mo=0;
+ for(var m=0;m<6;m++){var s=spendAt(m);
+  if(isD2C()){var lo=s*RLO()[m],hi=s*RHI()[m];rows.push([MONTHS[m],money(s),RLO()[m].toFixed(1)+'x to '+RHI()[m].toFixed(1)+'x',money(lo)+' to '+money(hi),Math.round(lo/V.aov)+' to '+Math.round(hi/V.aov)])}
+  else{var r=cplRange(),pk=PACK(),lf=LF()[m],lLo=s/r[1]*lf,lHi=s/r[0]*lf,cLo=lLo*pk.conv[0]/100,cHi=lHi*pk.conv[1]/100;rows.push([MONTHS[m],money(s),Math.round(lLo)+' to '+Math.round(lHi),(cLo<1?'under 1':cLo.toFixed(0))+' to '+Math.max(1,Math.round(cHi))])}}
+ return rows}
+function targetNote(){
+ if(isD2C()){
+  if(!isRan())return '';
+  var base=(IN()?[100000,350000,1000000,3200000,7500000]:[2000,6500,20000,65000,150000])[V.revenue==null?1:V.revenue],mult=[2,3,5,0][V.target==null?0:V.target];
+  var m6=spendAt(5),lo=m6*RLO()[5],hi=m6*RHI()[5];
+  if(!mult)return 'Your target is to be profitable on ads. The plan holds spend back until tracking is clean and CAC sits under your cap, so profit comes before growth.';
+  return 'Your target is '+mult+'x your current revenue of about '+money(base)+', which is about '+money(base*mult)+' a month. Month 6 in this plan reaches '+money(lo)+' to '+money(hi)+' in ad-driven revenue. '+(hi>=base*mult?'That is within reach if tracking, creative and the site all improve.':'That is a stretch at this budget. Raising budget or order value would close the gap.')}
+ var pk=PACK(),r=cplRange(),mid=(r[0]+r[1])/2,cm=(pk.conv[0]+pk.conv[1])/2,tgt=isRan()?[3,10,28,50][V.target==null?1:V.target]:[3,10,20,5][V.goal==null?1:V.goal];
+ var need=tgt/(cm/100)*mid;
+ return 'To win about '+tgt+' new clients a month, the model suggests around '+money(need)+' a month in ads at mid cost per lead ('+mS(mid)+') and a lead-to-client rate of about '+cm.toFixed(1)+'%. Replace these with your real numbers on the strategy call.'}
+function pGrowth(){
+ var mo=roadmap(),rows=projRows(),k='<h2>Growth vision</h2>';
+ var kp=isD2C()?[[money(spendAt(0)),'Month 1 ad budget'],[money(spendAt(5)),'Month 6 budget, if targets hold'],[money(V.aov),'Average order value'],[money(volume().cpr),'Target cost per order (planning)']]:[[money(spendAt(0)),'Month 1 ad budget'],[money(spendAt(5)),'Month 6 budget, if targets hold'],[mS(cplRange()[0])+' to '+mS(cplRange()[1]),'Planning cost per lead'],[PACK().conv[0]+'% to '+PACK().conv[1]+'%','Planning lead-to-client rate']];
+ k+='<div class="kpis">'+kp.map(function(x){return '<div class="kpi"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join('')+'</div>';
+ var tn=targetNote();if(tn)k+=call('<b>Against your target:</b> '+esc(tn));
+ k+='<h3>Campaign structure</h3>'+(isD2C()?tbl(['Campaign','Share of budget','Job'],qualified()?[['Scaling (broad, proven creatives)','70%','Spend where results are proven'],['Creative testing','20%','Find new winning concepts'],['Retargeting','10%','Bring back viewers, cart and checkout abandoners']]:[['Creative testing','60%','Find the first winning concepts'],['Retargeting','30%','Bring back viewers, cart and checkout abandoners'],['Reserve','10%','Hold until orders arrive at a steady weekly rhythm']]):tbl(['Campaign','Share of budget','Job'],[['Lead generation (broad, proven creatives)','70%','Generate leads at your target cost'],['Creative testing','20%','Find new winning concepts'],['Retargeting','10%','Bring back viewers and past enquirers']]));
+ k+='<h3>Next 30 days</h3>'+tbl(['Week','Focus','What happens'],wk30());
+ k+='<h3>6-month roadmap</h3><div class="g2">'+mo.map(function(x,i){return '<div class="dcard"><span class="tag">'+MONTHS[i]+'</span><h4 style="margin-top:8px">'+x[0]+'</h4><ul class="notes" style="margin:6px 0 0">'+x[1].map(function(a){return '<li>'+a+'</li>'}).join('')+'</ul></div>'}).join('')+'</div>';
+ k+='<h3>Budget and planning range</h3>'+(isD2C()?tbl(['Month','Ad budget','Planning ROAS','Planning revenue','Planning orders'],rows):tbl(['Month','Ad budget','Planning leads','Planning clients'],rows));
+ k+=call('These are planning estimates, not guarantees. Budget only rises when tracking is clean and cost stays under your cap. '+(isD2C()?'':'Cost per lead and lead-to-client rates are category assumptions for '+esc(mktName())+'. ')+'Actual results depend on your '+(isD2C()?'product, price, offer and website.':'offer, follow-up speed and sales process.'),true);
+ k+='<div style="max-width:520px;margin-top:20px"><button class="btn" id="bookx">Book a strategy meeting with an expert</button><p class="small" style="margin-top:8px">See Emveto’s commercials first on the next page, then book your call.</p></div>';
+ return k}
+
+/* ---------- commercials ---------- */
+function pComm(){
+ var q=qualified(),h='<h2>Commercials</h2><p class="lede">If you would like Emveto to run this plan with you, here is how the work and fees are structured. Look through the commercials, then book your strategy call at the end.</p>';
+ h+='<div class="xo" id="xo"><div class="xo-l"><span class="xo-tag">Limited time offer</span><div class="xo-big">1 MONTH FREE</div><p>Commit for 2 months and get the third month free. Confirm before the timer ends: we bill the retainer for 2 months and the third month is on us.</p></div><div class="xo-r"><div class="xo-lab">Offer ends in</div><div class="xo-clock">'+['Hours','Mins','Secs'].map(function(u){return '<div class="xo-u"><b>--</b><span>'+u+'</span></div>'}).join('')+'</div><div class="xo-end" id="xoend"></div></div></div>';
+ if(IN()){
+  h+='<h3>Performance marketing: ₹0 to 3 lakh ad budget</h3><div class="pg">'+[['Package 1','₹25,000','Meta and Google Ads management, reporting, campaign execution and optimisation, dedicated POC and supervisor. Creatives are not included.',25000],['Package 2','₹40,000','Everything in Package 1, plus unlimited creatives.',40000],['Package 3','₹50,000','Everything in Package 1, plus unlimited creatives, retention marketing and unlimited website management.',50000]].map(function(p){return '<div class="pbox"><span class="bt">'+p[0]+'</span><span class="bp">'+p[1]+'<small>/mo</small></span><span class="bd">'+p[2]+'</span><span class="of">Pay for 2 months: '+inr(p[3]*2)+' for 3 months of work</span></div>'}).join('')+'</div>';
+  h+='<p class="small">The offer applies to the monthly retainer only. Ad spend is paid to Meta and Google; WhatsApp tool and message charges are separate. GST extra.</p>'+sample('Sample: package prices follow the SAMVAD deck. Confirm the final prices before launch.');
+  h+='<h3>Higher ad budget slabs</h3><div class="pg">'+[['₹3 to 7 lakh','₹60,000'],['₹7 to 10 lakh','₹78,000'],['₹10 to 15 lakh','₹95,000'],['₹15 to 25 lakh','₹1,20,000']].map(function(p){return '<div class="pbox"><span class="bt">'+p[0]+'</span><span class="bp">'+p[1]+'<small>/mo</small></span><span class="bd">All base services, creatives, retention marketing and website management.</span></div>'}).join('')+'</div>';
+ }else{
+  h+='<h3>Performance marketing by monthly ad budget</h3><div class="pg">'+[['$0 to 6,000','$599','Includes everything in the ₹50k package.',599],['$6,000 to 15,000','$899','Everything above, scaled to your budget.',899],['$15,000 to 30,000','$1,499','Everything above, scaled to your budget.',1499],['$30,000 to 50,000','$2,499','Everything above, scaled to your budget.',2499],['$50,000 to 100,000','$4,999','Everything above, scaled to your budget.',4999],['$100,000+','Custom','Scoped individually.',0]].map(function(p){return '<div class="pbox"><span class="bt">'+p[0]+'</span><span class="bp">'+p[1]+(p[3]?'<small>/mo</small>':'')+'</span><span class="bd">'+p[2]+'</span>'+(p[3]?'<span class="of">Pay for 2 months: $'+(p[3]*2).toLocaleString('en-US')+' for 3 months of work</span>':'')+'</div>'}).join('')+'</div>';
+  h+='<h3>Other services</h3>'+tbl(['Service','From'],[['Shopify development','$999'],['Social media management','$499 and $649 a month']]);
+  h+='<p class="small">The offer applies to the monthly retainer only. Ad spend is paid to Meta and Google; tool and message charges are separate. Taxes extra.</p>'+sample('Sample: international prices follow the Portfolio International deck. Confirm the offer terms for international clients before launch.');
+ }
+ h+='<h3>Next steps</h3>'+tbl(['Step','What happens'],[['1','Book a strategy call with an expert to go through this plan with your real numbers.'],['2','If you decide to go ahead, we send an agreement.'],['3','Once it is signed, we raise an invoice.'],['4','Once the invoice is cleared, we add our team and run an onboarding meeting.'],['5','Within 3 days, we share the campaign plan, creative plan, website docs and retention plan, and start after you approve.']]);
+ h+='<div id="cta" style="max-width:520px;margin-top:18px">'+(st.interested?ctaDone():'<button class="btn" id="int">Book a free strategy call with an expert</button>'+(q?'':'<p class="small" style="margin-top:8px">Spending under '+(IN()?'₹60k':'$1,500')+' a month? You can still talk to us.</p>'))+'</div>';
+ return h}
+function ctaDone(){return '<div class="call"><span class="pill-ok">Request received</span><p style="margin:8px 0 0">An expert will message you on WhatsApp at '+esc(L.phone)+' to confirm a time for your free 20-minute strategy call.</p></div>'+sample('Sample: a Calendly or Cal.com booking embed goes here.')+''}
+
+/* ---------- deck shell with sticky next CTA ---------- */
+function panes(){var a=[['about','About Emveto',pAbout],['vs','Emveto vs another agency',pVs],['comp','Competition analysis',pComp],['focus','Focus groups and ad angles',pFocus],['pillars','Content pillars',pPillars]];
+ a.push(isD2C()?['cro','Website CRO',pCro]:['funnels','Funnels',pFunnels]);
+ a.push(['ret','Retention marketing',pRet],['growth','Growth vision',pGrowth],['comm','Commercials',pComm]);return a}
+var PANES=[],timer=null;
+function openDeck(){
+ root.hidden=true;$('#bar').hidden=true;var d=$('#deckroot');d.hidden=false;PANES=panes();
+ var s=score();
+ d.innerHTML='<div class="hdr"><div class="hdr-in"><h1>Marketing Strategy deck by Emveto: '+esc(L.brand)+'</h1><p>A Meta-led, 6-month growth plan for '+esc(pathLabel())+', targeting '+esc(mktName())+'. '+scoreName()+': '+s+'/100. Prepared for '+esc(L.name)+'. <span class="pill-ok">Payment received</span></p></div></div>'+
+ '<div class="navs"><div class="nav" role="tablist" id="nav"></div></div><main class="wrap" id="app"></main>'+
+ '<div class="foot">Prepared by Emveto for '+esc(L.brand)+'. Details were read from '+esc(V.site)+' and competitors were named by you. Projections are planning estimates, not guarantees.</div>';
+ var nav=$('#nav'),app=$('#app');
+ PANES.forEach(function(p,i){
+  var b=document.createElement('button');b.className='tab';b.type='button';b.setAttribute('role','tab');b.id='t-'+p[0];b.textContent=(i+1)+'. '+p[1];nav.appendChild(b);
+  var s2=document.createElement('section');s2.id='p-'+p[0];s2.hidden=true;s2.innerHTML=p[2]();app.appendChild(s2);
+  b.onclick=function(){showPane(p[0])};
+ });
+ $('#nextcta').onclick=function(){var i=curPane();if(i<PANES.length-1)showPane(PANES[i+1][0])};
+ var bx=$('#bookx');if(bx)bx.onclick=function(){showPane('comm')};
+ var it=$('#int');if(it)it.onclick=function(){st.interested=true;ev('Lead intent','asked to book a strategy call');$('#cta').innerHTML=ctaDone()};
+ showPane('about');startClock();
+}
+var CUR='about';
+function curPane(){for(var i=0;i<PANES.length;i++)if(PANES[i][0]===CUR)return i;return 0}
+function showPane(id){CUR=id;PANES.forEach(function(p){$('#p-'+p[0]).hidden=p[0]!==id;$('#t-'+p[0]).setAttribute('aria-selected',p[0]===id)});
+ var i=curPane(),nb=$('#nextcta');if(i<PANES.length-1){nb.hidden=false;nb.textContent=PANES[i+1][1]+' →'}else nb.hidden=true;
+ window.scrollTo(0,0);if(id==='comm')ev('CommercialsViewed');var t=$('#t-'+id);if(t&&t.scrollIntoView)t.scrollIntoView({block:'nearest',inline:'center'})}
+function startClock(){
+ function tick(){
+  var box=$('#xo');if(!box)return;var ms=st.deadline-Date.now();var u=box.querySelectorAll('.xo-u b');
+  if(ms<=0){box.classList.add('over');box.querySelector('.xo-lab').textContent='Offer ended';u.forEach(function(x){x.textContent='00'});return}
+  var h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000);
+  [h,m,s].forEach(function(v,i){u[i].textContent=String(v).padStart(2,'0')});
+  var e=$('#xoend');if(e)e.textContent='72 hours from when your strategy was generated';
+ }
+ tick();if(timer)clearInterval(timer);timer=setInterval(tick,1000);
+}
+hook();
+
+</script>
+<script>
+/* ---------- live mode: replaces the prototype's mock capture and checkout ---------- */
+var CFG={pixelId:'',cashfreeMode:'sandbox',bookingUrl:''},AI=null,TOKEN=null,LEAD_EVT=null;
+sample=function(){return ''};
+
+function getCookie(n){var m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)'));return m?decodeURIComponent(m[1]):''}
+function utm(){var o={},p=new URLSearchParams(location.search);['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid'].forEach(function(k){if(p.get(k))o[k]=p.get(k)});return o}
+function tracking(){return {fbp:getCookie('_fbp'),fbc:getCookie('_fbc'),url:location.href.split('#')[0],utm:utm()}}
+function api(path,opt){return fetch(path,opt).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Request failed');return j})})}
+function post(path,body){return api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}
+function track(name,data,id){try{if(window.fbq)fbq('track',name,data||{},id?{eventID:id}:undefined)}catch(e){}}
+function saveToken(t){TOKEN=t;try{localStorage.setItem('bg_token',t)}catch(e){}}
+
+function initPixel(id){
+ if(!id||window.fbq)return;
+ !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+ fbq('init',id);fbq('track','PageView');
+}
+
+function answersPayload(){
+ var labels={};try{order().forEach(function(k){labels[k]=lab(k)})}catch(e){}
+ return {site:V.site||'',comps:L.comps||[],labels:labels,marketLabel:mktName(),catLabel:catName(),offerLabel:V.bt===2?lab('offer'):'',raw:V};
+}
+
+/* lead capture: save on the server, then show the score */
+var _capture=capture;
+capture=function(){
+ _capture();
+ var err=$('#err');err.insertAdjacentHTML('beforebegin','<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:10px 0"><input type="checkbox" id="cns" style="margin-top:3px"><span>I agree to receive my score, plan and follow-up from Emveto on WhatsApp and email. I can opt out any time.</span></label>');
+ $('#sub').onclick=function(){
+  var n=$('#f1').value.trim(),b=$('#f2').value.trim(),p=$('#f3').value.replace(/[^\d+]/g,''),e=$('#f4').value.trim(),m='';
+  if(!n)m='Please add your name.';else if(!b)m='Please add your business name.';else if(p.replace(/\D/g,'').length<10)m='Please add a valid WhatsApp number.';else if(!/^\S+@\S+\.\S+$/.test(e))m='Please add a valid email.';else if(!$('#cns').checked)m='Please tick the box to continue.';
+  if(m){$('#err').textContent=m;return}
+  L.name=n;L.brand=b;L.phone=$('#f3').value.trim();L.email=e;
+  var btn=$('#sub');btn.disabled=true;btn.textContent='Saving...';
+  post('/api/lead',{consent:true,contact:{name:L.name,brand:L.brand,phone:L.phone,email:L.email},path:path(),score:score(),qualified:qualified(),answers:answersPayload(),tracking:tracking()})
+   .then(function(r){saveToken(r.token);LEAD_EVT=r.eventId;track('Lead',{},r.eventId);preview()})
+   .catch(function(err){btn.disabled=false;btn.textContent='Show my score';$('#err').textContent=err.message||'Could not save. Please try again.'});
+ };
+};
+
+/* checkout: Cashfree */
+function loadCashfree(){return new Promise(function(ok,no){if(window.Cashfree)return ok();var s=document.createElement('script');s.src='https://sdk.cashfree.com/js/v3/cashfree.js';s.onload=ok;s.onerror=function(){no(new Error('Could not load the payment window. Please try again.'))};document.head.appendChild(s)})}
+checkout=function(){
+ track('InitiateCheckout',{value:588.82,currency:'INR'});
+ var gst=499*0.18,tot=499+gst;
+ $('#sheet').innerHTML='<h3 style="margin-bottom:4px">Checkout</h3><p class="small">Secure payment by Cashfree. Your strategy unlocks as soon as the payment is confirmed.</p>'+
+ '<div class="sum"><span>6-month growth strategy</span><span>₹499.00</span></div><div class="sum"><span>GST (18%)</span><span>₹'+gst.toFixed(2)+'</span></div><div class="sum t"><span>Total</span><span>₹'+tot.toFixed(2)+'</span></div>'+
+ '<div class="err" id="perr"></div><button class="btn" id="ok" style="margin-top:14px">Pay ₹'+tot.toFixed(2)+'</button><button class="link" id="cx" style="width:100%">Cancel</button>';
+ $('#modal').classList.add('on');
+ $('#cx').onclick=function(){$('#modal').classList.remove('on')};
+ $('#ok').onclick=function(){
+  var b=$('#ok');b.disabled=true;b.textContent='Opening payment...';
+  Promise.all([post('/api/create-order',{token:TOKEN}),loadCashfree()]).then(function(a){
+   var o=a[0];if(o.paid){$('#modal').classList.remove('on');return waitPaid()}
+   var cf=Cashfree({mode:o.mode});
+   $('#modal').classList.remove('on');
+   return cf.checkout({paymentSessionId:o.paymentSessionId,redirectTarget:'_modal'}).then(function(res){
+    if(res&&res.error&&!res.paymentDetails){$('#modal').classList.add('on');b.disabled=false;b.textContent='Try again';$('#perr').textContent=(res.error.message||'Payment did not go through')+'. You have not been charged unless your bank confirms it.';return}
+    waitPaid(o.orderId);
+   });
+  }).catch(function(err){b.disabled=false;b.textContent='Pay ₹'+tot.toFixed(2);$('#perr').textContent=err.message||'Could not start payment.'});
+ };
+};
+
+/* after payment: wait for the server to confirm, then open the deck */
+function waitPaid(orderId){
+ $('#modal').classList.remove('on');
+ root.hidden=false;$('#deckroot').hidden=true;
+ root.innerHTML='<div class="screen load"><h2 class="q" id="lt">Confirming your payment...</h2><p class="small" id="ls">This usually takes a few seconds. Please do not close this page.</p></div>';
+ var tries=0;
+ (function poll(){
+  api('/api/report?token='+encodeURIComponent(TOKEN)+(orderId?'&o='+encodeURIComponent(orderId):'')).then(function(r){
+   if(r.status==='paid'){
+    var lt=$('#lt');if(lt)lt.textContent='Building your strategy...';
+    return applyReport(r,orderId);
+   }
+   if(++tries>45){var ls=$('#ls');if(ls)ls.innerHTML='We have not received confirmation yet. If money was deducted, your strategy will unlock on this link within a few minutes: <a href="'+esc(location.pathname+'?t='+TOKEN)+'">open it again</a>. Message us on WhatsApp if it does not.';return}
+   setTimeout(poll,2000);
+  }).catch(function(){if(++tries>45)return;setTimeout(poll,3000)});
+ })();
+}
+function applyReport(r,orderId){
+ var a=r.answers||{};V=a.raw||{};
+ L.name=r.contact.name;L.brand=r.contact.brand;L.phone=r.contact.phone;L.email=r.contact.email;L.comps=a.comps||[];
+ AI=r.ai||null;st.paid=true;st.deadline=r.deadline?new Date(r.deadline).getTime():Date.now()+72*3600*1000;
+ if(orderId)track('Purchase',{value:588.82,currency:'INR'},orderId);
+ openDeck();
+}
+
+/* AI-written sections, shown only when the report is ready */
+function aiBox(title,inner){return '<div class="ai"><h3>'+title+'</h3>'+inner+'<p class="small">Written from your website and the competitors you named. Review before you act on it.</p></div>'}
+function aiUnavailable(){return AI?'':call('Your personalised notes are still being written. Refresh this page in a minute.',true)}
+var _pComp=pComp;pComp=function(){
+ var h=_pComp();if(!AI)return h+aiUnavailable();
+ var rows=AI.competitors.map(function(c){return [ '<b>'+esc(c.name)+'</b>'+(c.seen?'':'<br><span class="mini">website not readable</span>'),esc(c.positioning),esc(c.offer),esc(c.proof),esc(c.how_to_differ)]});
+ var own=AI.site;
+ return h+aiBox('What we read on your site and theirs',
+  '<p><b>Your positioning:</b> '+esc(own.positioning)+'</p><p><b>Your offer:</b> '+esc(own.offer)+'</p>'+
+  (own.proof_seen.length?'<p><b>Proof we saw:</b></p>'+lis(own.proof_seen.map(esc)):'')+(own.proof_missing.length?'<p><b>Proof we did not see:</b></p>'+lis(own.proof_missing.map(esc)):'')+
+  (rows.length?tbl(['Competitor','Positioning','Offer','Proof','How to stand apart'],rows):''))};
+var _pFocus=pFocus;pFocus=function(){
+ var h=_pFocus();if(!AI)return h;
+ return h+aiBox('Groups and hooks for your business',tbl(['Group','Why them','Hooks to test'],AI.groups.map(function(g){return ['<b>'+esc(g.name)+'</b>',esc(g.why),lis(g.hooks.map(esc))]})))};
+var _pPillars=pPillars;pPillars=function(){
+ var h=_pPillars();if(!AI)return h;
+ return h+aiBox('Concepts written for you',tbl(['Concept','Group','Stage','Format','Hook','Script'],AI.concepts.map(function(c){return ['<b>'+esc(c.name)+'</b>',esc(c.group),esc(c.stage),esc(c.format),esc(c.hook),esc(c.script)]})))};
+var _pRet=pRet;pRet=function(){
+ var h=_pRet();if(!AI)return h;
+ return h+aiBox('Message drafts',tbl(['Flow','Channel','Draft'],AI.retention.map(function(m){return [esc(m.flow),esc(m.channel),esc(m.copy)]}))+'<p class="small">WhatsApp marketing messages need opt-in and an approved template before sending.</p>')};
+
+/* booking */
+ctaDone=function(){return '<div class="call"><span class="pill-ok">Request received</span><p style="margin:8px 0 0">An expert from Emveto will message you on WhatsApp at '+esc(L.phone)+' to confirm a time.</p></div>'+(CFG.bookingUrl?'<p style="margin-top:10px"><a class="btn" style="display:inline-block;text-decoration:none" href="'+esc(CFG.bookingUrl)+'" target="_blank" rel="noopener">Pick a time now</a></p>':'')};
+var _openDeck=openDeck;openDeck=function(){
+ _openDeck();
+ var it=$('#int');if(it)it.onclick=function(){st.interested=true;post('/api/intent',{token:TOKEN}).catch(function(){});track('Schedule');$('#cta').innerHTML=ctaDone()};
+};
+
+/* start: resume after a payment redirect or a returning visit */
+(function init(){
+ api('/api/config').then(function(c){CFG=c;initPixel(c.pixelId)}).catch(function(){});
+ var p=new URLSearchParams(location.search),t=p.get('t'),o=p.get('o');
+ if(!t){try{t=localStorage.getItem('bg_token')}catch(e){}if(t&&!p.get('resume')){t=null}}
+ if(t){saveToken(t);waitPaid(o||null)}
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+var root=$('#root'),bar=$('#bar').firstElementChild;
+function setBar(p){bar.style.width=Math.max(0,Math.min(100,p))+'%'}
+function num(s){var n=parseFloat(String(s).replace(/[^\d.]/g,''));return isFinite(n)?n:NaN}
+
+/* ---------- screens ---------- */
+function hook(){
+ setBar(0);
+ root.innerHTML='<div class="screen hook"><div class="eyebrow">Brand Growth: get your free score</div>'+
+ '<h1>Is your ad spend actually growing your business?</h1>'+
+ '<p class="sub">Answer a few quick questions. Get your score, then unlock a personalised 6-month growth strategy for your business.</p>'+
+ '<button class="btn" id="go">Start my plan</button>'+
+ '<div class="proof"><span class="chip">Brands across 5 markets: India, UAE, USA, UK, Australia</span><span class="chip">Featured in ANI</span></div>'+
+ '<div class="sample">Sample: client logos, a real result and a brand count go here once you confirm the numbers.</div>'+
+ '<p class="small">Takes 3 to 5 minutes. Your score is free. Pay only if you want the full strategy.</p>'+
+ (location.hash==='#demo'?'<div class="small" style="margin-top:14px">Reviewer shortcuts:</div><div class="opts" style="margin-top:8px">'+DEMOS.map(function(d,i){return '<button class="opt demo" data-i="'+i+'" style="font-size:14px;padding:10px 14px">'+esc(d.name)+'</button>'}).join('')+'</div>':'')+'</div>';
+ $('#go').onclick=function(){ev('QuizStart');question(0)};
+ Array.prototype.forEach.call(document.querySelectorAll('.demo'),function(b){b.onclick=function(){loadDemo(+b.dataset.i)}});
+}
+var DEMOS=[
+ {name:'1. D2C: ran ads, no results',v:{bt:0,cat:3,site:'sampleskincare.in',market:0,ran:0,aov:1200,revenue:2,budget:2,runner:1,challenge:2,creatives:1,ctypes:1,channels:1,tracking:1,repeat:2,breakeven:2,webopt:1,webdrop:3,target:1},web:{bounce:'62',atc:'3.1',dur:'74',cr:'1.2'},comps:['Competitor One','competitortwo.com']},
+ {name:'2. D2C: never ran ads',v:{bt:0,cat:4,site:'samplefoods.in',market:0,ran:1,aov:650,budget:1,goal:1,cres:1,wres:2,serious:1},comps:['Rival Foods']},
+ {name:'3. Coach: ran ads, no results',v:{bt:2,cat:1,offer:1,site:'@samplecoach',market:1,ran:0,funnel:3,price:2,crm:1,runner:2,budget:2,challenge:0,creatives:2,ctypes:0,tracking:1,qualify:2,target:1},comps:['Coach Rival']},
+ {name:'4. Coach: never ran ads',v:{bt:2,cat:0,offer:0,site:'@samplefinance',market:2,ran:1,funnel:0,price:1,budget:1,goal:1,cres:1,wres:1,crm:1,serious:1},comps:['Money Rival One','Money Rival Two']},
+ {name:'5. Service: ran ads, no results',v:{bt:1,cat:3,site:'sampledental.in',market:0,ran:0,funnel:0,price:1,crm:2,runner:3,budget:1,challenge:0,creatives:1,ctypes:1,tracking:1,qualify:1,target:1},comps:['Clinic Rival']},
+ {name:'6. Service: never ran ads',v:{bt:1,cat:0,site:'samplehomes.in',market:4,ran:1,funnel:2,price:3,budget:3,goal:2,cres:2,wres:1,crm:1,serious:0},comps:['Builder Rival']}
+];
+function loadDemo(i){var d=DEMOS[i];V={};L={comps:[]};for(var k in d.v)V[k]=d.v[k];if(d.web)V.web=d.web;L.comps=d.comps.slice();
+ L.name='Asha Rao';L.brand='Sample Business';L.phone='+91 98765 43210';L.email='asha@example.com';ev('QuizStart','sample path '+path());capture()}
+
+function question(i){
+ var ord=order(),id=ord[i];if(!id){return loader()}
+ var q=Q[id],qt=typeof q.q==='function'?q.q():q.q,o=typeof q.o==='function'?q.o():q.o;
+ var total=ord.length+(V.ran==null?9:0);setBar(((i+1)/(total+2))*100);
+ var h='<div class="screen"><div class="nav2"><button class="link" id="back">'+(i?'← Back':'← Start')+'</button><span class="small">'+(V.ran==null?'Question '+(i+1):(i+1)+' of '+ord.length)+'</span></div><h2 class="q">'+esc(qt)+'</h2>';
+ if(q.t==='c'){h+='<div class="opts">'+o.map(function(x,j){return '<button class="opt'+(V[id]===j?' sel':'')+'" data-j="'+j+'">'+esc(x)+'</button>'}).join('')+'</div><div class="sp" id="spx" hidden><input class="in" id="spi" type="text" placeholder="Please specify" autocomplete="off"><button class="btn" id="spb">Continue</button></div>'}
+ else if(q.t==='t'){h+='<input class="in" id="tin" type="text" autocomplete="off" placeholder="'+esc(q.ph)+'" value="'+esc(V[id]||'')+'"><div class="err" id="err"></div><button class="btn" id="next">Continue</button>'}
+ else if(q.t==='n'){var ph=typeof q.ph==='function'?q.ph():q.ph;h+='<input class="in" id="nin" type="text" inputmode="decimal" autocomplete="off" placeholder="'+esc(ph)+'" value="'+esc(V[id]||'')+'"><div class="err" id="err"></div><button class="btn" id="next">Continue</button>'}
+ else if(q.t==='f'){h+='<div class="fld">'+q.fields.map(function(f,j){return '<div><label class="lbl" for="fl'+j+'">'+esc(f.l)+'</label><input class="in" id="fl'+j+'" type="text" inputmode="decimal" placeholder="'+esc(f.ph)+'" value="'+esc((V.web&&V.web[f.k])||'')+'"></div>'}).join('')+'</div><button class="btn" id="next">Continue</button><button class="link" id="skip">'+esc(q.skip)+'</button>'}
+ else{h+='<textarea class="in" id="min" placeholder="'+esc(q.ph)+'">'+esc(L.comps.join('\n'))+'</textarea><button class="btn" id="next">Continue</button><button class="link" id="skip">Skip, I am not sure</button>'}
+ h+='<div class="mirror" id="mir" aria-live="polite"></div></div>';
+ root.innerHTML=h;
+ $('#back').onclick=function(){i?question(i-1):hook()};
+ function advance(){ev('Q'+(i+1)+' '+id);question(i+1)}
+ function mirror(){var m=$('#mir');m.textContent=q.m;m.className='mirror on'}
+ function done(){mirror();setTimeout(advance,1000)}
+ if(q.t==='c'){
+  var btns=document.querySelectorAll('.opt');
+  Array.prototype.forEach.call(btns,function(b){b.onclick=function(){
+   var j=+b.dataset.j;V[id]=j;
+   Array.prototype.forEach.call(btns,function(x){x.classList.remove('sel')});b.classList.add('sel');
+   if(/^Other/.test(o[j])){$('#spx').hidden=false;$('#spi').focus();$('#spb').onclick=function(){var v=$('#spi').value.trim();if(!v){$('#spi').focus();return}V[id+'x']=v;Array.prototype.forEach.call(btns,function(x){x.disabled=true});$('#spb').disabled=true;done()};return}
+   Array.prototype.forEach.call(btns,function(x){x.disabled=true});done();
+  }});
+ }else if(q.t==='t'){
+  $('#next').onclick=function(){var v=$('#tin').value.trim();
+   if(v.length<4||(v.indexOf(' ')>-1&&v.indexOf('.')<0)){$('#err').textContent='Please enter your website (like yourbrand.com) or Instagram handle.';return}
+   V[id]=v;$('#next').disabled=true;done()};
+ }else if(q.t==='n'){
+  $('#next').onclick=function(){var n=num($('#nin').value);if(!(n>0)){$('#err').textContent='Please enter a number greater than zero.';return}V[id]=n;$('#next').disabled=true;done()};
+ }else if(q.t==='f'){
+  $('#next').onclick=function(){var w={};q.fields.forEach(function(f,j){var x=$('#fl'+j).value.trim();if(x)w[f.k]=x});V.web=w;$('#next').disabled=true;done()};
+  $('#skip').onclick=function(){V.web={};$('#skip').disabled=true;done()};
+ }else{
+  function fin(list){L.comps=list;$('#next').disabled=true;if(list.length){done()}else{setTimeout(advance,200)}}
+  $('#next').onclick=function(){fin($('#min').value.split(/\n|,/).map(function(s){return s.trim()}).filter(Boolean).slice(0,3))};
+  $('#skip').onclick=function(){fin([])};
+ }
+}
+function loader(){
+ setBar(94);
+ var steps=['Reading your answers','Reading your website','Mapping audiences and creative angles','Building your funnel and budget split','Plan ready'];
+ root.innerHTML='<div class="screen load"><h2 class="q">Building your plan…</h2><div class="pb"><i id="pbi"></i></div><ul class="ticks" id="tk">'+steps.map(function(s){return '<li>'+esc(s)+'</li>'}).join('')+'</ul></div>';
+ var p=0,lis=document.querySelectorAll('#tk li');
+ var t=setInterval(function(){p+=5;$('#pbi').style.width=p+'%';
+  for(var n=0;n<lis.length;n++){if(p>=(n+1)*20)lis[n].className='done'}
+  if(p>=100){clearInterval(t);setTimeout(capture,400)}},200);
+}
+function capture(){
+ setBar(97);
+ root.innerHTML='<div class="screen"><h2 class="q">Your score is ready. Where should we send your plan?</h2>'+
+ '<label class="lbl" for="f1">Your name</label><input class="in" id="f1" value="'+esc(L.name||'')+'" autocomplete="name">'+
+ '<label class="lbl" for="f2">Business name</label><input class="in" id="f2" value="'+esc(L.brand||'')+'">'+
+ '<label class="lbl" for="f3">WhatsApp number</label><input class="in" id="f3" value="'+esc(L.phone||(IN()?'+91 ':'+'))+'" inputmode="tel" autocomplete="tel">'+
+ '<label class="lbl" for="f4">Email</label><input class="in" id="f4" value="'+esc(L.email||'')+'" inputmode="email" autocomplete="email">'+
+ '<div class="err" id="err"></div><button class="btn" id="sub">Show my score</button>'+
+ '<p class="small" style="margin-top:10px">We send your score and unlock link on WhatsApp. No spam.</p></div>';
+ $('#sub').onclick=function(){
+  var n=$('#f1').value.trim(),b=$('#f2').value.trim(),p=$('#f3').value.replace(/[^\d+]/g,''),e=$('#f4').value.trim(),m='';
+  if(!n)m='Please add your name.';else if(!b)m='Please add your business name.';else if(p.replace(/\D/g,'').length<10)m='Please add a valid WhatsApp number.';else if(!/^\S+@\S+\.\S+$/.test(e))m='Please add a valid email.';
+  if(m){$('#err').textContent=m;return}
+  L.name=n;L.brand=b;L.phone=$('#f3').value.trim();L.email=e;
+  ev('Lead','path '+path()+'; name, business, WhatsApp, email sent to CRM');if(qualified())ev('QualifiedLead','budget band is qualified');
+  ev('WhatsApp message 1 queued','within 5 min via Interakt if unpaid');
+  preview();
+ };
+}
+
+/* ---------- scoring and rules per path ---------- */
+var FX={
+ creative:['Build a weekly creative testing system','Launch new creatives every week across genuinely different concepts, tag each by angle and hook, and retire any ad whose CTR falls for 5 to 7 days.'],
+ tracking:['Fix measurement first','Set up and verify Pixel and Conversions API with event deduplication, then match ad-platform results to your real orders or leads until they agree within about 10%.'],
+ breakeven:['Set your break-even ROAS and daily CAC cap','Work out break-even ROAS and a daily CAC cap from order value, margin and shipping, and check them every morning.'],
+ repeat:['Split first-time and repeat customers in your reporting','Report new-customer ROAS and repeat revenue separately, so you know what you can afford to pay for a new customer.'],
+ channel:['Add the missing channel','Add Google search, retargeting and WhatsApp or email flows so you stop depending on one platform for every sale.'],
+ webopt:['Optimise the website every month','Pick one fix a month from a conversion checklist and measure it. Small regular fixes compound.'],
+ webdrop:['Find the biggest drop in your website journey','Set up a GA4 funnel from landing page to purchase so you can see exactly where people leave.'],
+ runner:['Give your ads one accountable owner','One person or team should own the account, review it daily and report weekly.'],
+ ctypes:['Mix your creative formats','Run reels, single images and carousels so Meta has different ideas to match to different people.'],
+ structure:['Simplify the account and budget split','Run one scaling campaign and one testing campaign instead of many small ones, with a fixed budget split.'],
+ landing:['Fix the offer and landing page','Put a clear offer, reviews and a single call to action above the fold, and audit checkout drop-offs.'],
+ qualify:['Qualify every lead within 24 hours','Ask 3 or 4 qualifying questions in the form, then call or message within an hour so cost per lead turns into cost per client.'],
+ crm:['Move lead follow-up into a CRM','Keep every lead in one pipeline with stages, an owner and a reply time so none are lost.'],
+ funnel:['Test a second funnel route','Test a second route (for example a WhatsApp lead or a VSL page) against your current one.'],
+ budget:['Match budget to your target','Check that your monthly budget can produce enough leads or orders for your target at a realistic cost.'],
+ goal:['Set a clear 6-month goal','Write one number for month 6 (orders, leads or clients) so every decision is measured against it.'],
+ cres:['Plan your creative production','Decide who makes creative, how many pieces a week, and the first four concepts before you spend.'],
+ wres:['Get the website or landing page ready first','Traffic is wasted on a page that does not convert. Build a clear page with one offer and one call to action.'],
+ serious:['Pick a start date and a weekly review time','Ads work when someone reviews them weekly. Pick a start date and block the time.'],
+ comps:['Name 2 or 3 competitors to learn from','Competitors show you what the market already responds to and what nobody is saying.']
+};
+var SC={
+ 'd2c-ran':[['creatives',[0,5,10,16,20],'creative'],['tracking',[20,8,0],'tracking'],['breakeven',[15,8,0],'breakeven'],['repeat',[10,5,0],'repeat'],['channels',[6,4,8,10,0],'channel'],['webopt',[8,4,0],'webopt'],['webdrop',[7,7,7,7,7,0],'webdrop'],['runner',[3,5,2,4,0],'runner'],['ctypes',[4,2,2,5],'ctypes']],
+ 'd2c-new':[['budget',[8,14,18,20,6],'budget'],['goal',[12,13,15,5],'goal'],['cres',[2,8,14,20],'cres'],['wres',[0,8,16,20],'wres'],['serious',[15,12,6,2],'serious'],['comps',null,'comps']],
+ 'svc-ran':[['tracking',[20,8,0],'tracking'],['qualify',[15,12,6,0],'qualify'],['crm',[15,7,0],'crm'],['creatives',[0,5,10,16,20],'creative'],['ctypes',[4,2,2,5],'ctypes'],['funnel',[7,9,8,10],'funnel'],['runner',[3,5,2,4,0],'runner'],['budget',[3,6,9,10],'budget']],
+ 'coach-ran':null,'svc-new':null,'coach-new':null
+};
+SC['coach-ran']=SC['svc-ran'].map(function(x){return x.slice()});
+SC['coach-ran'][5]=['funnel',[7,9,8,10,9],'funnel'];
+SC['svc-new']=[['budget',[8,14,18,20,6],'budget'],['goal',[12,13,15,5],'goal'],['cres',[2,8,14,20],'cres'],['wres',[0,8,16,20],'wres'],['crm',[10,8,3,0],'crm'],['serious',[15,12,6,2],'serious']];
+SC['coach-new']=SC['svc-new'];
+function ptsOf(it){if(it[0]==='comps')return L.comps.length?10:0;var a=it[1],v=V[it[0]];return (v==null?0:(a[v]||0))}
+function maxOf(it){return it[0]==='comps'?10:Math.max.apply(null,it[1])}
+function score(){var s=0;SC[path()].forEach(function(it){s+=ptsOf(it)});return s}
+function qualified(){return V.budget>=2&&V.budget<=3}
+function isNew(){return V.ran===1}
+function band(s){if(isNew())return s<40?['u','Not ready to spend yet']:s<70?['l','Almost ready']:['r','Ready to launch'];return s<40?['u','Needs urgent fixes']:s<70?['l','Leaking money']:['r','Ready to scale']}
+function scoreName(){return isNew()?'Launch Readiness Score':'Ad Health Score'}
+function fixes(){
+ var g={},items=SC[path()];
+ items.forEach(function(it){g[it[2]]=(g[it[2]]||0)+(maxOf(it)-ptsOf(it))});
+ g.structure=(g.structure||0)+(isNew()?0:4);
+ var c=V.challenge;
+ if(isD2C()&&isRan()){if(c===0){g.tracking+=8;g.breakeven+=6}if(c===1||c===2)g.creative+=8;if(c===3)g.structure+=12;if(c===4){g.landing=(g.landing||0)+22;g.webopt+=6}}
+ if(!isD2C()&&isRan()){if(c===0){g.qualify+=8;g.funnel+=6;g.tracking+=4}if(c===1){g.creative+=10;g.tracking+=6}if(c===2){g.qualify+=10;g.crm+=8}}
+ return Object.keys(g).filter(function(k){return FX[k]}).sort(function(a,b){return g[b]-g[a]}).slice(0,3);
+}
+function spend0(){var i=V.budget==null?0:V.budget;return (IN()?SPEND0_IN:SPEND0_US)[i]}
+function spendAt(m){var mul=[1,1,1.25,1.5,1.75,2];var step=IN()?5000:100;return Math.round(spend0()*mul[m]/step)*step}
+function pathLabel(){return {'d2c-ran':'a D2C brand that has run ads without the results it wanted','d2c-new':'a D2C brand getting started with ads','svc-ran':'a service business that has run ads without the results it wanted','svc-new':'a service business getting started with ads','coach-ran':'a coach or consultant who has run ads without the results wanted','coach-new':'a coach or consultant getting started with ads'}[path()]}
+
+/* ---------- preview (free) ---------- */
+function preview(){
+ setBar(100);ev('ResultViewed');
+ var s=score(),b=band(s),f=fixes(),C=2*Math.PI*52,off=C*(1-s/100);
+ var h='<div class="screen"><div class="eyebrow">Your '+scoreName()+'</div><h2 class="q">'+esc(L.name.split(' ')[0])+', your score is ready.</h2>'+
+ '<svg class="ring" width="150" height="150" viewBox="0 0 120 120" role="img" aria-label="Score '+s+' out of 100"><circle cx="60" cy="60" r="52" fill="none" stroke="#E8E5F0" stroke-width="11"/><circle cx="60" cy="60" r="52" fill="none" stroke="#5E17EB" stroke-width="11" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'" transform="rotate(-90 60 60)"/><text x="60" y="64" text-anchor="middle" font-size="30" font-weight="800" fill="#14082E" font-family="Open Sans,sans-serif">'+s+'</text><text x="60" y="82" text-anchor="middle" font-size="11" fill="#5F5B6B" font-family="Open Sans,sans-serif">out of 100</text></svg>'+
+ '<div style="text-align:center"><span class="band '+b[0]+'">'+b[1]+'</span></div>'+
+ '<p style="text-align:center;color:var(--muted)">'+(isNew()?'You are planning to start in '+esc(mktName())+'. Here is what to get right before you spend.':'Most accounts at your stage have a few fixable leaks. Here is yours.')+'</p>'+
+ '<div class="card"><h4 style="margin-bottom:6px">Fix #1 (free preview)</h4><div class="fixrow"><span class="fixn">1</span><div><b>'+esc(FX[f[0]][0])+'</b><div class="small">The full how-to steps are in your strategy.</div></div></div></div>'+
+ '<div class="card locked"><div class="blur"><div class="fixrow"><span class="fixn">2</span><div><b>'+esc(FX[f[1]][0])+'</b><div class="small">Step-by-step guidance</div></div></div><div class="fixrow"><span class="fixn">3</span><div><b>'+esc(FX[f[2]][0])+'</b><div class="small">Step-by-step guidance</div></div></div></div><div class="lk">🔒 Fixes 2 and 3 are in your strategy</div></div>'+
+ '<div class="card locked"><div class="blur"><div class="mgrid">'+[1,2,3,4,5,6].map(function(m){return '<div class="mcell">Month '+m+'<br>'+money(spendAt(m-1))+'</div>'}).join('')+'</div></div><div class="lk">🔒 Your 6-month roadmap and budget split</div></div>'+
+ '<div class="card"><h4 style="margin-bottom:8px">Your strategy for '+esc(L.brand)+' includes</h4><ul class="incl">'+deckIncludes().map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div>'+
+ '<div class="card" style="text-align:center"><div class="price">₹499 <small>+ 18% GST</small></div><p class="small">One-time payment. Instant access on this page and on WhatsApp.</p><button class="btn" id="pay">Unlock my 6-month strategy</button><p class="small" style="margin-top:10px">UPI, cards and netbanking. [Refund policy wording to be confirmed before launch]</p></div></div>';
+ root.innerHTML=h;
+ $('#pay').onclick=checkout;
+}
+function checkout(){
+ ev('InitiateCheckout','value 499 + GST');
+ var gst=499*0.18,tot=499+gst;
+ $('#sheet').innerHTML='<h3 style="margin-bottom:4px">Checkout</h3><p class="small">Prototype only: no real payment happens. The live version opens Cashfree here.</p>'+
+ '<div class="sum"><span>6-month growth strategy</span><span>₹499.00</span></div><div class="sum"><span>GST (18%)</span><span>₹'+gst.toFixed(2)+'</span></div><div class="sum t"><span>Total</span><span>₹'+tot.toFixed(2)+'</span></div>'+
+ '<button class="btn" id="ok" style="margin-top:14px">Simulate successful payment</button><button class="link" id="cx" style="width:100%">Cancel</button>';
+ $('#modal').classList.add('on');
+ $('#cx').onclick=function(){$('#modal').classList.remove('on')};
+ $('#ok').onclick=function(){
+  $('#modal').classList.remove('on');st.paid=true;
+  if(!st.deadline){try{var d=+localStorage.getItem('emv_offer_deadline');if(d>Date.now())st.deadline=d}catch(e){}}
+  if(!st.deadline){st.deadline=Date.now()+72*3600*1000;try{localStorage.setItem('emv_offer_deadline',String(st.deadline))}catch(e){}}
+  ev('Purchase','value 499, server-side from Cashfree webhook with event_id');ev('Report unlocked + WhatsApp message 2 queued');
+  openDeck();
+ };
+}

@@ -1,0 +1,10 @@
+{
+  "name": "brand-growth",
+  "version": "0.1.0",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "python3 build.py",
+    "test": "node test/run.js"
+  }
+}
