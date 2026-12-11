@@ -1,0 +1,11 @@
+function flagSvg(k){
+  const star=(cx,cy,R,n,r2)=>{let p=[];for(let i=0;i<n*2;i++){const a=Math.PI*i/n-Math.PI/2,r=i%2?R*(r2||.4):R;p.push((cx+r*Math.cos(a)).toFixed(2)+','+(cy+r*Math.sin(a)).toFixed(2));}return `<polygon points="${p.join(' ')}" fill="#fff"/>`;};
+  const uj=`<rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="7"/><path d="M0 0L60 40M60 0L0 40" stroke="#C8102E" stroke-width="2.4"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="12"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="7"/>`;
+  let b='';
+  if(k==='uk')b=uj;
+  else if(k==='au')b=`<rect width="60" height="40" fill="#00247D"/><svg x="0" y="0" width="30" height="20" viewBox="0 0 60 40" preserveAspectRatio="none">${uj}</svg>${star(15,31,5,7,.45)}${star(45,9,2.6,7,.45)}${star(37,19,2.6,7,.45)}${star(53,17,2.6,7,.45)}${star(45,32,2.6,7,.45)}${star(47,21,1.3,5)}`;
+  else if(k==='ae')b=`<rect width="60" height="40" fill="#009739"/><rect y="13.33" width="60" height="13.34" fill="#fff"/><rect y="26.67" width="60" height="13.33" fill="#000"/><rect width="15" height="40" fill="#EF3340"/>`;
+  else if(k==='us'){let s='<rect width="60" height="40" fill="#fff"/>';for(let i=0;i<13;i+=2)s+=`<rect y="${(i*40/13).toFixed(2)}" width="60" height="${(40/13).toFixed(2)}" fill="#B22234"/>`;s+='<rect width="26" height="21.54" fill="#3C3B6E"/>';for(let r=0;r<5;r++)for(let c=0;c<6;c++)s+=`<circle cx="${(2.4+c*4.2+(r%2?2.1:0)).toFixed(1)}" cy="${(2.4+r*4.2).toFixed(1)}" r=".95" fill="#fff"/>`;b=s;}
+  else if(k==='in'){let s='<rect width="60" height="13.34" fill="#FF9933"/><rect y="13.33" width="60" height="13.34" fill="#fff"/><rect y="26.66" width="60" height="13.34" fill="#138808"/><circle cx="30" cy="20" r="5" fill="none" stroke="#000080" stroke-width=".7"/>';for(let i=0;i<12;i++){const a=Math.PI*i/12;s+=`<line x1="${(30-5*Math.cos(a)).toFixed(2)}" y1="${(20-5*Math.sin(a)).toFixed(2)}" x2="${(30+5*Math.cos(a)).toFixed(2)}" y2="${(20+5*Math.sin(a)).toFixed(2)}" stroke="#000080" stroke-width=".35"/>`;}b=s+'<circle cx="30" cy="20" r=".9" fill="#000080"/>';}
+  return `<svg viewBox="0 0 60 40" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${b}</svg>`;
+}

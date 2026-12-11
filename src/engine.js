@@ -4,17 +4,19 @@ function num(s){var n=parseFloat(String(s).replace(/[^\d.]/g,''));return isFinit
 
 /* ---------- screens ---------- */
 function hook(){
- setBar(0);
- root.innerHTML='<div class="screen hook"><div class="eyebrow">Brand Growth: get your free score</div>'+
- '<h1>Is your ad spend actually growing your business?</h1>'+
- '<p class="sub">Answer a few quick questions. Get your score, then unlock a personalised 6-month growth strategy for your business.</p>'+
- '<button class="btn" id="go">Start my plan</button>'+
- '<div class="proof"><span class="chip">Brands across 5 markets: India, UAE, USA, UK, Australia</span><span class="chip">Featured in ANI</span></div>'+
- '<div class="sample">Sample: client logos, a real result and a brand count go here once you confirm the numbers.</div>'+
- '<p class="small">Takes 3 to 5 minutes. Your score is free. Pay only if you want the full strategy.</p>'+
- (location.hash==='#demo'?'<div class="small" style="margin-top:14px">Reviewer shortcuts:</div><div class="opts" style="margin-top:8px">'+DEMOS.map(function(d,i){return '<button class="opt demo" data-i="'+i+'" style="font-size:14px;padding:10px 14px">'+esc(d.name)+'</button>'}).join('')+'</div>':'')+'</div>';
- $('#go').onclick=function(){ev('QuizStart');question(0)};
- Array.prototype.forEach.call(document.querySelectorAll('.demo'),function(b){b.onclick=function(){loadDemo(+b.dataset.i)}});
+ setBar(0);window.scrollTo(0,0);
+ root.innerHTML='<div class="land"><div class="hero-t"><div class="eyebrow">Brand Growth: get your free score</div>'+
+ '<h1>Are you spending money to <span class="hl">grow your brand</span> or contributing to Meta’s / Google’s revenue?</h1>'+
+ '<p class="sub">Still thinking about it? Answer a few questions to define your challenges and numbers, then get your score to see exactly where you stand and what steps to take next.</p>'+
+ '<div class="cta"><button class="btn" id="go">Start My Growth Journey</button><p class="small">Takes 3 to 5 minutes. Your score is free.</p></div></div>'+
+ abStats()+
+ '<div class="ab-h">Trusted by D2C brands, service businesses and coaches</div>'+abMarquee()+
+ '<div class="ab-h">As featured in</div>'+abPress()+
+ '<div class="ab-h">What founders say about working with Emveto</div>'+abTest(3)+
+ '<div class="ab-h">Experience across 5 markets</div>'+abMarkets()+
+ '<div class="ab-h">Meet the founders</div>'+abFounders()+
+ '<div class="ab-final"><div class="cta"><button class="btn" id="go2">Start My Growth Journey</button><p class="small">Your score is free. Pay only if you want the full 6-month strategy.</p></div></div></div>';
+ $('#go').onclick=$('#go2').onclick=function(){ev('QuizStart');question(0)};
 }
 var DEMOS=[
  {name:'1. D2C: ran ads, no results',v:{bt:0,cat:3,site:'sampleskincare.in',market:0,ran:0,aov:1200,revenue:2,budget:2,runner:1,challenge:2,creatives:1,ctypes:1,channels:1,tracking:1,repeat:2,breakeven:2,webopt:1,webdrop:3,target:1},web:{bounce:'62',atc:'3.1',dur:'74',cr:'1.2'},comps:['Competitor One','competitortwo.com']},
@@ -34,15 +36,16 @@ function question(i){
  var h='<div class="screen"><div class="nav2"><button class="link" id="back">'+(i?'← Back':'← Start')+'</button><span class="small">'+(V.ran==null?'Question '+(i+1):(i+1)+' of '+ord.length)+'</span></div><h2 class="q">'+esc(qt)+'</h2>';
  if(q.t==='c'){h+='<div class="opts">'+o.map(function(x,j){return '<button class="opt'+(V[id]===j?' sel':'')+'" data-j="'+j+'">'+esc(x)+'</button>'}).join('')+'</div><div class="sp" id="spx" hidden><input class="in" id="spi" type="text" placeholder="Please specify" autocomplete="off"><button class="btn" id="spb">Continue</button></div>'}
  else if(q.t==='t'){h+='<input class="in" id="tin" type="text" autocomplete="off" placeholder="'+esc(q.ph)+'" value="'+esc(V[id]||'')+'"><div class="err" id="err"></div><button class="btn" id="next">Continue</button>'}
- else if(q.t==='n'){var ph=typeof q.ph==='function'?q.ph():q.ph;h+='<input class="in" id="nin" type="text" inputmode="decimal" autocomplete="off" placeholder="'+esc(ph)+'" value="'+esc(V[id]||'')+'"><div class="err" id="err"></div><button class="btn" id="next">Continue</button>'}
+ else if(q.t==='n'){var ph=typeof q.ph==='function'?q.ph():q.ph,sk=q.skip?q.skip():'',cur=q.get?q.get():V[id];h+='<input class="in" id="nin" type="text" inputmode="decimal" autocomplete="off" placeholder="'+esc(ph)+'" value="'+esc(cur||'')+'">'+(q.hint?'<p class="small" style="margin:8px 0 0">'+esc(q.hint())+'</p>':'')+'<div class="err" id="err"></div><button class="btn" id="next">Continue</button>'+(sk?'<button class="link" id="skip">'+esc(sk)+'</button>':'')}
  else if(q.t==='f'){h+='<div class="fld">'+q.fields.map(function(f,j){return '<div><label class="lbl" for="fl'+j+'">'+esc(f.l)+'</label><input class="in" id="fl'+j+'" type="text" inputmode="decimal" placeholder="'+esc(f.ph)+'" value="'+esc((V.web&&V.web[f.k])||'')+'"></div>'}).join('')+'</div><button class="btn" id="next">Continue</button><button class="link" id="skip">'+esc(q.skip)+'</button>'}
  else{h+='<textarea class="in" id="min" placeholder="'+esc(q.ph)+'">'+esc(L.comps.join('\n'))+'</textarea><button class="btn" id="next">Continue</button><button class="link" id="skip">Skip, I am not sure</button>'}
  h+='<div class="mirror" id="mir" aria-live="polite"></div></div>';
  root.innerHTML=h;
  $('#back').onclick=function(){i?question(i-1):hook()};
  function advance(){ev('Q'+(i+1)+' '+id);question(i+1)}
- function mirror(){var m=$('#mir');m.textContent=q.m;m.className='mirror on'}
- function done(){mirror();setTimeout(advance,1000)}
+ function mirror(sk){var m=$('#mir'),rem=V.ran==null?-1:order().length-i-1,nud=rem>1?' Just '+rem+' more to go.':rem===1?' One last question to go.':rem===0?' That was the last one. Your score is next.':'';m.innerHTML='<span class="ck">✓</span>'+esc((sk&&q.ms)?q.ms:q.m)+esc(nud);m.className='mirror on'}
+ function done(sk){mirror(sk);setTimeout(advance,1700)}
+ function skipPop(title,body,addTxt,onAdd,onSkip){$('#sheet').innerHTML='<h3 style="margin-bottom:8px">'+esc(title)+'</h3><p style="font-size:15px;color:var(--muted)">'+esc(body)+'</p><button class="btn" id="spadd" style="margin-top:14px">'+esc(addTxt)+'</button><button class="link" id="spskip" style="width:100%">Skip anyway</button>';$('#modal').classList.add('on');$('#spadd').onclick=function(){$('#modal').classList.remove('on');onAdd()};$('#spskip').onclick=function(){$('#modal').classList.remove('on');onSkip()}}
  if(q.t==='c'){
   var btns=document.querySelectorAll('.opt');
   Array.prototype.forEach.call(btns,function(b){b.onclick=function(){
@@ -56,12 +59,18 @@ function question(i){
    if(v.length<4||(v.indexOf(' ')>-1&&v.indexOf('.')<0)){$('#err').textContent='Please enter your website (like yourbrand.com) or Instagram handle.';return}
    V[id]=v;$('#next').disabled=true;done()};
  }else if(q.t==='n'){
-  $('#next').onclick=function(){var n=num($('#nin').value);if(!(n>0)){$('#err').textContent='Please enter a number greater than zero.';return}V[id]=n;$('#next').disabled=true;done()};
+  $('#next').onclick=function(){var n=(q.parse||num)($('#nin').value);if(!(n>0)){$('#err').textContent='Please enter a number greater than zero.';return}
+   if(q.set&&n<(IN()?1000:50)){$('#err').textContent='Please enter the full monthly amount, for example '+(IN()?'45000':'1200')+'.';return}
+   if(q.set)q.set(n);else V[id]=n;$('#next').disabled=true;done()};
+  if(sk)$('#skip').onclick=function(){V.budgetAmt=null;V.budget=4;$('#skip').disabled=true;done()};
  }else if(q.t==='f'){
-  $('#next').onclick=function(){var w={};q.fields.forEach(function(f,j){var x=$('#fl'+j).value.trim();if(x)w[f.k]=x});V.web=w;$('#next').disabled=true;done()};
-  $('#skip').onclick=function(){V.web={};$('#skip').disabled=true;done()};
+  function webGo(){var w={};q.fields.forEach(function(f,j){var x=$('#fl'+j).value.trim();if(x)w[f.k]=x});
+   if(!Object.keys(w).length){skipPop('Skip your website numbers?','Your strategy includes an analysis of your website numbers. If you skip this, that analysis will be left blank.','Add my numbers',function(){$('#fl0').focus()},function(){V.web={};$('#next').disabled=true;$('#skip').disabled=true;done(true)});return}
+   V.web=w;$('#next').disabled=true;$('#skip').disabled=true;done()}
+  $('#next').onclick=webGo;$('#skip').onclick=webGo;
  }else{
-  function fin(list){L.comps=list;$('#next').disabled=true;if(list.length){done()}else{setTimeout(advance,200)}}
+  function fin(list){if(!list.length){skipPop('Skip competitor names?','Your strategy includes a competition analysis built from the competitors you name. If you skip this, the competition analysis will be left blank.','Add competitors',function(){$('#min').focus()},function(){L.comps=[];$('#next').disabled=true;$('#skip').disabled=true;done(true)});return}
+   L.comps=list;$('#next').disabled=true;$('#skip').disabled=true;done()}
   $('#next').onclick=function(){fin($('#min').value.split(/\n|,/).map(function(s){return s.trim()}).filter(Boolean).slice(0,3))};
   $('#skip').onclick=function(){fin([])};
  }
@@ -144,23 +153,20 @@ function fixes(){
  if(!isD2C()&&isRan()){if(c===0){g.qualify+=8;g.funnel+=6;g.tracking+=4}if(c===1){g.creative+=10;g.tracking+=6}if(c===2){g.qualify+=10;g.crm+=8}}
  return Object.keys(g).filter(function(k){return FX[k]}).sort(function(a,b){return g[b]-g[a]}).slice(0,3);
 }
-function spend0(){var i=V.budget==null?0:V.budget;return (IN()?SPEND0_IN:SPEND0_US)[i]}
-function spendAt(m){var mul=[1,1,1.25,1.5,1.75,2];var step=IN()?5000:100;return Math.round(spend0()*mul[m]/step)*step}
+function spend0(){if(V.budgetAmt>0)return V.budgetAmt;var i=V.budget==null?0:V.budget;return (IN()?SPEND0_IN:SPEND0_US)[i]}
+function spendAt(m){var mul=[1,1,1.25,1.5,1.75,2];var step=IN()?5000:100;if(m===0)return Math.round(spend0());return Math.round(spend0()*mul[m]/step)*step}
 function pathLabel(){return {'d2c-ran':'a D2C brand that has run ads without the results it wanted','d2c-new':'a D2C brand getting started with ads','svc-ran':'a service business that has run ads without the results it wanted','svc-new':'a service business getting started with ads','coach-ran':'a coach or consultant who has run ads without the results wanted','coach-new':'a coach or consultant getting started with ads'}[path()]}
 
 /* ---------- preview (free) ---------- */
 function preview(){
  setBar(100);ev('ResultViewed');
- var s=score(),b=band(s),f=fixes(),C=2*Math.PI*52,off=C*(1-s/100);
+ var s=score(),b=band(s),C=2*Math.PI*52,off=C*(1-s/100);
  var h='<div class="screen"><div class="eyebrow">Your '+scoreName()+'</div><h2 class="q">'+esc(L.name.split(' ')[0])+', your score is ready.</h2>'+
  '<svg class="ring" width="150" height="150" viewBox="0 0 120 120" role="img" aria-label="Score '+s+' out of 100"><circle cx="60" cy="60" r="52" fill="none" stroke="#E8E5F0" stroke-width="11"/><circle cx="60" cy="60" r="52" fill="none" stroke="#5E17EB" stroke-width="11" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'" transform="rotate(-90 60 60)"/><text x="60" y="64" text-anchor="middle" font-size="30" font-weight="800" fill="#14082E" font-family="Open Sans,sans-serif">'+s+'</text><text x="60" y="82" text-anchor="middle" font-size="11" fill="#5F5B6B" font-family="Open Sans,sans-serif">out of 100</text></svg>'+
  '<div style="text-align:center"><span class="band '+b[0]+'">'+b[1]+'</span></div>'+
- '<p style="text-align:center;color:var(--muted)">'+(isNew()?'You are planning to start in '+esc(mktName())+'. Here is what to get right before you spend.':'Most accounts at your stage have a few fixable leaks. Here is yours.')+'</p>'+
- '<div class="card"><h4 style="margin-bottom:6px">Fix #1 (free preview)</h4><div class="fixrow"><span class="fixn">1</span><div><b>'+esc(FX[f[0]][0])+'</b><div class="small">The full how-to steps are in your strategy.</div></div></div></div>'+
- '<div class="card locked"><div class="blur"><div class="fixrow"><span class="fixn">2</span><div><b>'+esc(FX[f[1]][0])+'</b><div class="small">Step-by-step guidance</div></div></div><div class="fixrow"><span class="fixn">3</span><div><b>'+esc(FX[f[2]][0])+'</b><div class="small">Step-by-step guidance</div></div></div></div><div class="lk">🔒 Fixes 2 and 3 are in your strategy</div></div>'+
- '<div class="card locked"><div class="blur"><div class="mgrid">'+[1,2,3,4,5,6].map(function(m){return '<div class="mcell">Month '+m+'<br>'+money(spendAt(m-1))+'</div>'}).join('')+'</div></div><div class="lk">🔒 Your 6-month roadmap and budget split</div></div>'+
+ '<p style="text-align:center;color:var(--muted)">'+(isNew()?'You are planning to start in '+esc(mktName())+'. Here is what to get right before you spend.':'Most accounts at your stage have a few fixable leaks. Your strategy shows exactly where yours are and how to close them, step by step.')+'</p>'+
  '<div class="card"><h4 style="margin-bottom:8px">Your strategy for '+esc(L.brand)+' includes</h4><ul class="incl">'+deckIncludes().map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div>'+
- '<div class="card" style="text-align:center"><div class="price">₹499 <small>+ 18% GST</small></div><p class="small">One-time payment. Instant access on this page and on WhatsApp.</p><button class="btn" id="pay">Unlock my 6-month strategy</button><p class="small" style="margin-top:10px">UPI, cards and netbanking. [Refund policy wording to be confirmed before launch]</p></div></div>';
+ '<div class="card" style="text-align:center"><div class="price">₹499 <small>+ 18% GST</small></div><p class="small">One-time payment. Instant access on this page and on WhatsApp.</p><button class="btn" id="pay">Unlock my 6-month strategy</button><p class="small" style="margin-top:10px">UPI, cards and netbanking. Secure payment by Cashfree.</p></div></div>';
  root.innerHTML=h;
  $('#pay').onclick=checkout;
 }

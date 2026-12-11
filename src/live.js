@@ -88,15 +88,15 @@ function applyReport(r,orderId){
 }
 
 /* AI-written sections, shown only when the report is ready */
-function aiBox(title,inner){return '<div class="ai"><h3>'+title+'</h3>'+inner+'<p class="small">Written from your website and the competitors you named. Review before you act on it.</p></div>'}
-function aiUnavailable(){return AI?'':call('Your personalised notes are still being written. Refresh this page in a minute.',true)}
+function aiBox(title,inner){return '<div class="ai"><h3>'+title+'</h3>'+inner+'</div>'}
+function aiUnavailable(){return AI?'':call('Your personalised notes are still being finalised. Refresh this page in a minute.',true)}
 var _pComp=pComp;pComp=function(){
  var h=_pComp();if(!AI)return h+aiUnavailable();
  var rows=AI.competitors.map(function(c){return [ '<b>'+esc(c.name)+'</b>'+(c.seen?'':'<br><span class="mini">website not readable</span>'),esc(c.positioning),esc(c.offer),esc(c.proof),esc(c.how_to_differ)]});
  var own=AI.site;
- return h+aiBox('What we read on your site and theirs',
+ return h+aiBox('How you and your competitors position',
   '<p><b>Your positioning:</b> '+esc(own.positioning)+'</p><p><b>Your offer:</b> '+esc(own.offer)+'</p>'+
-  (own.proof_seen.length?'<p><b>Proof we saw:</b></p>'+lis(own.proof_seen.map(esc)):'')+(own.proof_missing.length?'<p><b>Proof we did not see:</b></p>'+lis(own.proof_missing.map(esc)):'')+
+  (own.proof_seen.length?'<p><b>Proof you already show:</b></p>'+lis(own.proof_seen.map(esc)):'')+(own.proof_missing.length?'<p><b>Proof to add:</b></p>'+lis(own.proof_missing.map(esc)):'')+
   (rows.length?tbl(['Competitor','Positioning','Offer','Proof','How to stand apart'],rows):''))};
 var _pFocus=pFocus;pFocus=function(){
  var h=_pFocus();if(!AI)return h;
@@ -110,9 +110,10 @@ var _pRet=pRet;pRet=function(){
 
 /* booking */
 ctaDone=function(){return '<div class="call"><span class="pill-ok">Request received</span><p style="margin:8px 0 0">An expert from Emveto will message you on WhatsApp at '+esc(L.phone)+' to confirm a time.</p></div>'+(CFG.bookingUrl?'<p style="margin-top:10px"><a class="btn" style="display:inline-block;text-decoration:none" href="'+esc(CFG.bookingUrl)+'" target="_blank" rel="noopener">Pick a time now</a></p>':'')};
-var _openDeck=openDeck;openDeck=function(){
- _openDeck();
- var it=$('#int');if(it)it.onclick=function(){st.interested=true;post('/api/intent',{token:TOKEN}).catch(function(){});track('Schedule');$('#cta').innerHTML=ctaDone()};
+bookAction=function(){
+ st.interested=true;post('/api/intent',{token:TOKEN}).catch(function(){});track('Schedule');
+ var c=$('#cta');if(c){c.innerHTML=ctaDone();c.scrollIntoView({block:'center',behavior:'smooth'})}
+ if(CFG.bookingUrl){try{window.open(CFG.bookingUrl,'_blank','noopener')}catch(e){}}
 };
 
 /* start: resume after a payment redirect or a returning visit */
