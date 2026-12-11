@@ -1,5 +1,8 @@
 var root=$('#root'),bar=$('#bar').firstElementChild;
-function setBar(p){bar.style.width=Math.max(0,Math.min(100,p))+'%'}
+function setBar(p){p=Math.max(0,Math.min(100,p));bar.style.width=p+'%';var pb=$('#bar');if(pb)pb.setAttribute('aria-valuenow',Math.round(p))}
+/* TODO(Rohit): no terms, privacy or refund page exists yet (tryemveto.com has none). Put each real URL here and the links appear by themselves: next to the consent tick box, in the checkout sheet. Nothing is shown while a value is empty. */
+var LEGAL={terms:'',privacy:'',refund:''};
+function legalLine(keys){var a=keys.filter(function(k){return LEGAL[k]}).map(function(k){return '<a href="'+LEGAL[k]+'" target="_blank" rel="noopener">'+({terms:'Terms',privacy:'Privacy policy',refund:'Refund policy'})[k]+'</a>'});return a.join(' · ')}
 function num(s){var n=parseFloat(String(s).replace(/[^\d.]/g,''));return isFinite(n)?n:NaN}
 
 
@@ -61,7 +64,7 @@ function question(i){
  var m0=$('#modal');if(m0)m0.classList.remove('on');   // a dialog from the last step must never follow you to this one
  var q=Q[id],qt=typeof q.q==='function'?q.q():q.q,o=typeof q.o==='function'?q.o():q.o;
  var total=ord.length+(V.ran==null?9:0);setBar(((i+1)/(total+2))*100);
- var lbl=stepLabel(i);setTitle(lbl.split(' · ')[0]);
+ var lbl=stepLabel(i);setTitle(lbl.split(' · ')[0]);var pbr=$('#bar');if(pbr)pbr.setAttribute('aria-valuetext',lbl);
  var carry=q.t==='cap'?'':CARRY;CARRY='';
  var born=Date.now(),tooSoon=function(){return Date.now()-born<350};   // ignore a second tap that lands on the new screen
  var h='<div class="screen"><div class="nav2"><button class="link" id="back">'+(i?'← Back':'← Start')+'</button><span class="small steplbl">'+esc(lbl)+'</span></div>'+(carry?'<div class="carry" role="status"><span class="ck">✓</span>'+esc(carry)+'</div>':'')+'<h2 class="q">'+esc(qt)+'</h2>'+(q.hint&&q.t!=='n'?'<p class="small qhint">'+esc(typeof q.hint==='function'?q.hint():q.hint)+'</p>':'');
@@ -136,7 +139,7 @@ function capStep(i,h,tooSoon){
  '<label class="lbl" for="f1">Your name</label><input class="in" id="f1" value="'+esc(L.name||'')+'" autocomplete="name">'+
  '<label class="lbl" for="f3n">WhatsApp number</label>'+phoneMarkup()+
  '<label class="lbl" for="f2">Business name</label><input class="in" id="f2" value="'+esc(L.brand||'')+'" autocomplete="organization">'+
- '<label class="chk"><input type="checkbox" id="ccns"'+(L.consent?' checked':'')+'><span>I agree that Emveto may use this number to send my score and strategy on WhatsApp. I can opt out any time.</span></label>'+
+ '<label class="chk"><input type="checkbox" id="ccns"'+(L.consent?' checked':'')+'><span>I agree that Emveto may use this number to send my score and strategy on WhatsApp. I can opt out any time.'+(LEGAL.privacy?' <a href="'+LEGAL.privacy+'" target="_blank" rel="noopener">Privacy policy</a>':'')+'</span></label>'+
  '<div class="err" id="err" role="alert"></div><button class="btn" id="next">Continue</button></div>';
  root.innerHTML=h;phoneField();
  $('#back').onclick=function(){question(i-1)};
@@ -300,20 +303,21 @@ function preview(){
  (spendCapped()&&s>=70?'<p class="small" style="text-align:center;margin:8px 0 0">Your ad spend is under ₹60,000 a month, so your plan fixes the base before it scales.</p>':'')+
  (isNew()?'<div class="leak" aria-live="polite"><h4>'+ZERO.h+'</h4><ol class="mv">'+ZERO.moves.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol><p class="small">'+ZERO.close+'</p></div>':lk?'<div class="leak" aria-live="polite"><p>'+LEAK[lk.key]+'</p><p class="small">That is one of three. The other two, and the fix for each, are in your plan.</p></div>':'<p style="text-align:center;color:var(--muted)">Most accounts at your stage have a few fixable leaks. Your strategy shows exactly where yours are and how to close them, step by step.</p>')+
  '<div class="card"><h4 style="margin-bottom:8px">Your strategy for '+esc(L.brand)+' includes</h4><ul class="incl">'+inc.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div>'+
- /* TODO(Rohit): swap this text excerpt for an anonymised screenshot captioned "A page from a real strategy (client details hidden)" once you send one. Until then the caption does not claim it is a real client page. */
  '<div class="card pgex"><h4>What a page in your plan looks like</h4><picture><source srcset="/sample-plan.webp" type="image/webp"><img class="pgimg" src="/sample-plan.png" width="488" height="1056" loading="lazy" alt="A page from a real Emveto strategy: why focus groups matter on Meta now, then one buyer persona with who they are, why they buy, how the brand stands apart and three ad angles."></picture><p class="small">A page from a real strategy (client details hidden). Yours is built from your own answers.</p></div>'+
  /* No refund line: there is no refund policy. */
  '<div class="card faq"><h4>Common questions</h4><h5>How long does my strategy take?</h5><p>Instantly on the page, plus a copy on WhatsApp.</p><h5>Is this generic advice?</h5><p>No. The groups, hooks and messages in your plan are built from your own answers, including your category, spend and numbers.</p><h5>What if my ads already work?</h5><p>Then the plan is about scale: which audiences to add, what to test next, and where the budget is leaking.</p></div>'+
+ '<div class="next3"><h4>What happens next</h4><ol><li>You pay ₹588.82 securely (₹499 + 18% GST).</li><li>Your 6-month strategy opens on this page straight away.</li><li>A copy reaches you on WhatsApp within 15 minutes, and you can book a strategy call from inside the plan.</li></ol></div>'+
  '<div class="card" style="text-align:center"><p class="costline">Also included: '+cost.charAt(0).toLowerCase()+cost.slice(1)+'.</p><div class="price">₹499 <small>+ 18% GST</small></div><p class="small">One-time payment. Instant access on this page and on WhatsApp.</p><button class="btn" id="pay">Unlock my 6-month strategy</button><p class="small" style="margin-top:10px">UPI, cards and netbanking. Secure payment by Cashfree.</p></div></div>';
  root.innerHTML=h;
  $('#pay').onclick=checkout;
+ var lv=document.createElement('div');lv.className='sr';lv.setAttribute('role','status');lv.setAttribute('aria-live','polite');root.appendChild(lv);setTimeout(function(){lv.textContent='Your '+scoreName()+' is '+s+' out of 100. '+b[1]+'.'},400);
 }
 function checkout(){
  ev('InitiateCheckout','value 499 + GST');
  var gst=499*0.18,tot=499+gst;
  $('#sheet').innerHTML='<h3 style="margin-bottom:4px">Checkout</h3><p class="small">Prototype only: no real payment happens. The live version opens Cashfree here.</p>'+
  '<div class="sum"><span>6-month growth strategy</span><span>₹499.00</span></div><div class="sum"><span>GST (18%)</span><span>₹'+gst.toFixed(2)+'</span></div><div class="sum t"><span>Total</span><span>₹'+tot.toFixed(2)+'</span></div>'+
- '<button class="btn" id="ok" style="margin-top:14px">Simulate successful payment</button><button class="link" id="cx" style="width:100%">Cancel</button>';
+ '<button class="btn" id="ok" style="margin-top:14px">Simulate successful payment</button><button class="btn2" id="cx">Cancel</button>';
  $('#modal').setAttribute('aria-label','Checkout');$('#modal').classList.add('on');
  $('#cx').onclick=function(){$('#modal').classList.remove('on')};
  $('#ok').onclick=function(){
@@ -324,3 +328,22 @@ function checkout(){
   openDeck();
  };
 }
+
+/* ---------- accessibility: focus moves to the new heading each step, dialogs take and return focus, Escape closes, skip link ---------- */
+(function(){
+ try{
+  new MutationObserver(function(){var t=root.querySelector('h2,h1');if(t){t.tabIndex=-1;try{t.focus({preventScroll:true})}catch(e){t.focus()}}}).observe(root,{childList:true});
+  var sk=$('#skip2main');if(sk)sk.onclick=function(ev2){ev2.preventDefault();var t=root.querySelector('h2,h1')||root;t.tabIndex=-1;t.focus()};
+  var md=$('#modal'),back=null;
+  new MutationObserver(function(){
+   if(md.classList.contains('on')){back=document.activeElement;var f=md.querySelector('#sheet h3');if(f){f.tabIndex=-1;f.focus()}}
+   else if(back){try{back.focus()}catch(e){}back=null}
+  }).observe(md,{attributes:true,attributeFilter:['class']});
+  document.addEventListener('keydown',function(ev2){
+   if(!md.classList.contains('on'))return;
+   if(ev2.key==='Escape'){var c=$('#cx')||$('#spadd');if(c)c.click();return}
+   if(ev2.key==='Tab'){var els=[].filter.call(md.querySelectorAll('button,a[href],input'),function(x){return !x.disabled&&x.offsetParent});if(!els.length)return;var a=els[0],z=els[els.length-1];
+    if(ev2.shiftKey&&(document.activeElement===a||document.activeElement===md.querySelector('#sheet h3'))){ev2.preventDefault();z.focus()}else if(!ev2.shiftKey&&document.activeElement===z){ev2.preventDefault();a.focus()}}
+  });
+ }catch(e){}
+})();

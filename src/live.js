@@ -40,11 +40,11 @@ function formProblem(){
 /* capture step after the business questions: save name + WhatsApp straight away as a partial lead (stage quiz_partial). No email or consent yet, so nothing is sent to them. */
 capPartial=function(){
  try{post('/api/partial',{stage:'quiz_partial',consent:true,token:PTOKEN||undefined,contact:{name:L.name,brand:L.brand,phone:L.phone},path:path(),score:score(),qualified:qualified(),answers:answersPayload(),tracking:tracking()})
-  .then(function(r){PTOKEN=r.token;saveProg(order().indexOf('cap')+1)}).catch(function(){})}catch(e){}};
+  .then(function(r){PTOKEN=r.token;saveProg(order().indexOf('cap')+1);stepBeacon('evt:quiz_partial_capture',895)}).catch(function(){})}catch(e){}};
 capture=function(){
  _capture();trackCustom('QuizCompleted');
  var err=$('#err');
- if(!L.consent)err.insertAdjacentHTML('beforebegin','<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:10px 0"><input type="checkbox" id="cns" style="margin-top:3px"><span>I agree to receive my score, plan and follow-up from Emveto on WhatsApp and email. I can opt out any time.</span></label>');   // normally the consent was already given at the capture step
+ if(!L.consent)err.insertAdjacentHTML('beforebegin','<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:10px 0"><input type="checkbox" id="cns" style="margin-top:3px"><span>I agree to receive my score, plan and follow-up from Emveto on WhatsApp and email. I can opt out any time.'+(LEGAL.privacy?' <a href="'+LEGAL.privacy+'" target="_blank" rel="noopener">Privacy policy</a>':'')+'</span></label>');   // normally the consent was already given at the capture step
  function consented(){var c=$('#cns');return !!L.consent||!!(c&&c.checked)}
   function maybePartial(){
   if(pSent||!consented())return;
@@ -75,7 +75,7 @@ checkout=function(){
  var gst=499*0.18,tot=499+gst;
  $('#sheet').innerHTML='<h3 style="margin-bottom:4px">Checkout</h3><p class="small">Secure payment by Cashfree. Your strategy unlocks as soon as the payment is confirmed.</p>'+
  '<div class="sum"><span>6-month growth strategy</span><span>₹499.00</span></div><div class="sum"><span>GST (18%)</span><span>₹'+gst.toFixed(2)+'</span></div><div class="sum t"><span>Total</span><span>₹'+tot.toFixed(2)+'</span></div>'+
- '<div class="err" id="perr"></div><button class="btn" id="ok" style="margin-top:14px">Pay ₹'+tot.toFixed(2)+'</button><button class="link" id="cx" style="width:100%">Cancel</button>';
+ '<p class="small" style="margin:10px 0 0">You get: your personalised 6-month strategy, unlocked on this page as soon as payment is confirmed, plus a copy on WhatsApp.</p><div class="err" id="perr" role="alert"></div><button class="btn" id="ok" style="margin-top:14px">Pay ₹'+tot.toFixed(2)+'</button><button class="btn2" id="cx">Cancel</button>'+(legalLine(['terms','refund','privacy'])?'<p class="legal">'+legalLine(['terms','refund','privacy'])+'</p>':'');
  $('#modal').setAttribute('aria-label','Checkout');$('#modal').classList.add('on');
  $('#cx').onclick=function(){$('#modal').classList.remove('on')};
  $('#ok').onclick=function(){
@@ -113,7 +113,7 @@ function applyReport(r,orderId){
  var a=r.answers||{};V=a.raw||{};
  L.name=r.contact.name;L.brand=r.contact.brand;L.phone=r.contact.phone;L.email=r.contact.email;L.comps=a.comps||[];
  AI=r.ai||null;st.paid=true;DEEP={cro:{s:'wait'},intel:{s:'wait'},ret:{s:'wait'}};loadDeep(r.parts);st.deadline=r.deadline?new Date(r.deadline).getTime():Date.now()+72*3600*1000;
- if(orderId)track('Purchase',{value:588.82,currency:'INR'},orderId);
+ if(orderId){track('Purchase',{value:588.82,currency:'INR'},orderId);stepBeacon('evt:payment_success',930)}
  openDeck();
  if(r.teamPreview)root.insertAdjacentHTML('afterbegin','<div class="qnote" style="margin:10px"><b>Team preview.</b> This person has not paid yet. This is the strategy they will get after paying. Nothing here is sent to them.</div>');
 }
@@ -262,6 +262,8 @@ function stepBeacon(step,idx){try{var b=JSON.stringify({sid:SID,step:step,idx:id
  hook=function(){stepBeacon('landing',-1);return _h.apply(this,arguments)};
  question=function(i){var id=order()[i];if(id)stepBeacon('q:'+id,i);return _q.apply(this,arguments)};
  capture=function(){stepBeacon('contact',900);return _c.apply(this,arguments)};
- preview=function(){stepBeacon('result',910);return _p.apply(this,arguments)};
- checkout=function(){stepBeacon('checkout',920);return _k.apply(this,arguments)};
+ preview=function(){stepBeacon('result',910);stepBeacon('evt:score_view',911);var r=_p.apply(this,arguments);
+  try{var pb=$('#pay');if(pb&&window.IntersectionObserver){var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){stepBeacon('evt:paywall_view',912);io.disconnect()}});io.observe(pb)}}catch(e){}
+  return r};
+ checkout=function(){stepBeacon('checkout',920);stepBeacon('evt:checkout_open',921);return _k.apply(this,arguments)};
 })();

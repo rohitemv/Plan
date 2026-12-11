@@ -113,7 +113,7 @@ button{font-family:inherit}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:30}
 .brand{font-weight:800;font-size:20px;color:var(--p);letter-spacing:-.02em}
 .proto{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--ambs);color:#8A5B00;border:1.5px solid var(--amber);border-radius:99px;padding:3px 10px}
-.bar{height:5px;background:var(--line)}
+.bar{height:6px;background:#D3CCE8}
 .bar i{display:block;height:100%;width:0;background:var(--p);transition:width .35s}
 .screen{max-width:620px;margin:0 auto;padding:26px 18px 70px}
 .btn{display:block;width:100%;border:0;border-radius:14px;background:var(--p);color:#fff;font-weight:700;font-size:17px;padding:15px 18px;cursor:pointer;text-align:center}
@@ -167,15 +167,23 @@ textarea.in{min-height:110px;resize:vertical}
 .modal.on{display:flex}
 .sheet{background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:22px 20px 26px}
 @media (min-width:620px){.modal{align-items:center;padding:20px}.sheet{border-radius:22px}}
+.skip{position:absolute;left:-9999px;top:8px;z-index:100;background:#fff;color:var(--pd);padding:10px 14px;border-radius:10px;font-weight:700;border:2px solid var(--p)}.skip:focus{left:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#root:focus,h2.q:focus,h1:focus{outline:none}
+.in:focus-visible,summary:focus-visible,a:focus-visible,input[type=checkbox]:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #B9A6F2;outline-offset:2px}
+.btn2{display:block;width:100%;margin-top:10px;background:#fff;color:var(--pd);border:2px solid #CFC6EA;border-radius:14px;font-weight:700;font-size:16px;padding:12px 16px;cursor:pointer;text-align:center}.btn2:hover{background:var(--ps)}.btn2:focus-visible{outline:3px solid #B9A6F2;outline-offset:2px}
+.next3{margin:0 0 14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#fff}.next3 h4{margin:0 0 8px}.next3 ol{margin:0;padding-left:20px;font-size:15px;line-height:1.5}.next3 li{margin:0 0 4px}
+.legal{font-size:12px;color:var(--muted);text-align:center;margin:10px 0 0}.legal a{color:var(--muted)}
 .sum{display:flex;justify-content:space-between;padding:6px 0;font-size:15px}.sum.t{border-top:2px solid var(--line);margin-top:6px;padding-top:10px;font-weight:800;font-size:17px}
 .log{margin-top:30px;border-top:1px dashed var(--line);padding-top:10px}
 .log summary{cursor:pointer;font-size:13px;color:var(--muted)}
 .log ol{font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--muted);padding-left:20px;margin:8px 0 0}
 </style>
 
+<a class="skip" href="#root" id="skip2main">Skip to main content</a>
 <div class="top"><span class="brand">Emveto</span></div>
-<div class="bar" id="bar"><i></i></div>
-<div id="root"></div>
+<div class="bar" id="bar" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+<div id="root" role="main" tabindex="-1"></div>
 <div id="deckroot" hidden></div>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Checkout"><div class="sheet" id="sheet"></div></div>
 <div class="screen" style="padding-top:0"><details class="log"><summary>Tracking events this flow would send to Meta (prototype log)</summary><ol id="log"></ol></details></div>
@@ -579,7 +587,10 @@ function pVs(){return '<h2>Emveto vs another agency</h2><p class="lede">How work
 </script>
 <script>
 var root=$('#root'),bar=$('#bar').firstElementChild;
-function setBar(p){bar.style.width=Math.max(0,Math.min(100,p))+'%'}
+function setBar(p){p=Math.max(0,Math.min(100,p));bar.style.width=p+'%';var pb=$('#bar');if(pb)pb.setAttribute('aria-valuenow',Math.round(p))}
+/* TODO(Rohit): no terms, privacy or refund page exists yet (tryemveto.com has none). Put each real URL here and the links appear by themselves: next to the consent tick box, in the checkout sheet. Nothing is shown while a value is empty. */
+var LEGAL={terms:'',privacy:'',refund:''};
+function legalLine(keys){var a=keys.filter(function(k){return LEGAL[k]}).map(function(k){return '<a href="'+LEGAL[k]+'" target="_blank" rel="noopener">'+({terms:'Terms',privacy:'Privacy policy',refund:'Refund policy'})[k]+'</a>'});return a.join(' · ')}
 function num(s){var n=parseFloat(String(s).replace(/[^\d.]/g,''));return isFinite(n)?n:NaN}
 
 
@@ -641,7 +652,7 @@ function question(i){
  var m0=$('#modal');if(m0)m0.classList.remove('on');   // a dialog from the last step must never follow you to this one
  var q=Q[id],qt=typeof q.q==='function'?q.q():q.q,o=typeof q.o==='function'?q.o():q.o;
  var total=ord.length+(V.ran==null?9:0);setBar(((i+1)/(total+2))*100);
- var lbl=stepLabel(i);setTitle(lbl.split(' · ')[0]);
+ var lbl=stepLabel(i);setTitle(lbl.split(' · ')[0]);var pbr=$('#bar');if(pbr)pbr.setAttribute('aria-valuetext',lbl);
  var carry=q.t==='cap'?'':CARRY;CARRY='';
  var born=Date.now(),tooSoon=function(){return Date.now()-born<350};   // ignore a second tap that lands on the new screen
  var h='<div class="screen"><div class="nav2"><button class="link" id="back">'+(i?'← Back':'← Start')+'</button><span class="small steplbl">'+esc(lbl)+'</span></div>'+(carry?'<div class="carry" role="status"><span class="ck">✓</span>'+esc(carry)+'</div>':'')+'<h2 class="q">'+esc(qt)+'</h2>'+(q.hint&&q.t!=='n'?'<p class="small qhint">'+esc(typeof q.hint==='function'?q.hint():q.hint)+'</p>':'');
@@ -716,7 +727,7 @@ function capStep(i,h,tooSoon){
  '<label class="lbl" for="f1">Your name</label><input class="in" id="f1" value="'+esc(L.name||'')+'" autocomplete="name">'+
  '<label class="lbl" for="f3n">WhatsApp number</label>'+phoneMarkup()+
  '<label class="lbl" for="f2">Business name</label><input class="in" id="f2" value="'+esc(L.brand||'')+'" autocomplete="organization">'+
- '<label class="chk"><input type="checkbox" id="ccns"'+(L.consent?' checked':'')+'><span>I agree that Emveto may use this number to send my score and strategy on WhatsApp. I can opt out any time.</span></label>'+
+ '<label class="chk"><input type="checkbox" id="ccns"'+(L.consent?' checked':'')+'><span>I agree that Emveto may use this number to send my score and strategy on WhatsApp. I can opt out any time.'+(LEGAL.privacy?' <a href="'+LEGAL.privacy+'" target="_blank" rel="noopener">Privacy policy</a>':'')+'</span></label>'+
  '<div class="err" id="err" role="alert"></div><button class="btn" id="next">Continue</button></div>';
  root.innerHTML=h;phoneField();
  $('#back').onclick=function(){question(i-1)};
@@ -880,20 +891,21 @@ function preview(){
  (spendCapped()&&s>=70?'<p class="small" style="text-align:center;margin:8px 0 0">Your ad spend is under ₹60,000 a month, so your plan fixes the base before it scales.</p>':'')+
  (isNew()?'<div class="leak" aria-live="polite"><h4>'+ZERO.h+'</h4><ol class="mv">'+ZERO.moves.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol><p class="small">'+ZERO.close+'</p></div>':lk?'<div class="leak" aria-live="polite"><p>'+LEAK[lk.key]+'</p><p class="small">That is one of three. The other two, and the fix for each, are in your plan.</p></div>':'<p style="text-align:center;color:var(--muted)">Most accounts at your stage have a few fixable leaks. Your strategy shows exactly where yours are and how to close them, step by step.</p>')+
  '<div class="card"><h4 style="margin-bottom:8px">Your strategy for '+esc(L.brand)+' includes</h4><ul class="incl">'+inc.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div>'+
- /* TODO(Rohit): swap this text excerpt for an anonymised screenshot captioned "A page from a real strategy (client details hidden)" once you send one. Until then the caption does not claim it is a real client page. */
  '<div class="card pgex"><h4>What a page in your plan looks like</h4><picture><source srcset="/sample-plan.webp" type="image/webp"><img class="pgimg" src="/sample-plan.png" width="488" height="1056" loading="lazy" alt="A page from a real Emveto strategy: why focus groups matter on Meta now, then one buyer persona with who they are, why they buy, how the brand stands apart and three ad angles."></picture><p class="small">A page from a real strategy (client details hidden). Yours is built from your own answers.</p></div>'+
  /* No refund line: there is no refund policy. */
  '<div class="card faq"><h4>Common questions</h4><h5>How long does my strategy take?</h5><p>Instantly on the page, plus a copy on WhatsApp.</p><h5>Is this generic advice?</h5><p>No. The groups, hooks and messages in your plan are built from your own answers, including your category, spend and numbers.</p><h5>What if my ads already work?</h5><p>Then the plan is about scale: which audiences to add, what to test next, and where the budget is leaking.</p></div>'+
+ '<div class="next3"><h4>What happens next</h4><ol><li>You pay ₹588.82 securely (₹499 + 18% GST).</li><li>Your 6-month strategy opens on this page straight away.</li><li>A copy reaches you on WhatsApp within 15 minutes, and you can book a strategy call from inside the plan.</li></ol></div>'+
  '<div class="card" style="text-align:center"><p class="costline">Also included: '+cost.charAt(0).toLowerCase()+cost.slice(1)+'.</p><div class="price">₹499 <small>+ 18% GST</small></div><p class="small">One-time payment. Instant access on this page and on WhatsApp.</p><button class="btn" id="pay">Unlock my 6-month strategy</button><p class="small" style="margin-top:10px">UPI, cards and netbanking. Secure payment by Cashfree.</p></div></div>';
  root.innerHTML=h;
  $('#pay').onclick=checkout;
+ var lv=document.createElement('div');lv.className='sr';lv.setAttribute('role','status');lv.setAttribute('aria-live','polite');root.appendChild(lv);setTimeout(function(){lv.textContent='Your '+scoreName()+' is '+s+' out of 100. '+b[1]+'.'},400);
 }
 function checkout(){
  ev('InitiateCheckout','value 499 + GST');
  var gst=499*0.18,tot=499+gst;
  $('#sheet').innerHTML='<h3 style="margin-bottom:4px">Checkout</h3><p class="small">Prototype only: no real payment happens. The live version opens Cashfree here.</p>'+
  '<div class="sum"><span>6-month growth strategy</span><span>₹499.00</span></div><div class="sum"><span>GST (18%)</span><span>₹'+gst.toFixed(2)+'</span></div><div class="sum t"><span>Total</span><span>₹'+tot.toFixed(2)+'</span></div>'+
- '<button class="btn" id="ok" style="margin-top:14px">Simulate successful payment</button><button class="link" id="cx" style="width:100%">Cancel</button>';
+ '<button class="btn" id="ok" style="margin-top:14px">Simulate successful payment</button><button class="btn2" id="cx">Cancel</button>';
  $('#modal').setAttribute('aria-label','Checkout');$('#modal').classList.add('on');
  $('#cx').onclick=function(){$('#modal').classList.remove('on')};
  $('#ok').onclick=function(){
@@ -904,6 +916,25 @@ function checkout(){
   openDeck();
  };
 }
+
+/* ---------- accessibility: focus moves to the new heading each step, dialogs take and return focus, Escape closes, skip link ---------- */
+(function(){
+ try{
+  new MutationObserver(function(){var t=root.querySelector('h2,h1');if(t){t.tabIndex=-1;try{t.focus({preventScroll:true})}catch(e){t.focus()}}}).observe(root,{childList:true});
+  var sk=$('#skip2main');if(sk)sk.onclick=function(ev2){ev2.preventDefault();var t=root.querySelector('h2,h1')||root;t.tabIndex=-1;t.focus()};
+  var md=$('#modal'),back=null;
+  new MutationObserver(function(){
+   if(md.classList.contains('on')){back=document.activeElement;var f=md.querySelector('#sheet h3');if(f){f.tabIndex=-1;f.focus()}}
+   else if(back){try{back.focus()}catch(e){}back=null}
+  }).observe(md,{attributes:true,attributeFilter:['class']});
+  document.addEventListener('keydown',function(ev2){
+   if(!md.classList.contains('on'))return;
+   if(ev2.key==='Escape'){var c=$('#cx')||$('#spadd');if(c)c.click();return}
+   if(ev2.key==='Tab'){var els=[].filter.call(md.querySelectorAll('button,a[href],input'),function(x){return !x.disabled&&x.offsetParent});if(!els.length)return;var a=els[0],z=els[els.length-1];
+    if(ev2.shiftKey&&(document.activeElement===a||document.activeElement===md.querySelector('#sheet h3'))){ev2.preventDefault();z.focus()}else if(!ev2.shiftKey&&document.activeElement===z){ev2.preventDefault();a.focus()}}
+  });
+ }catch(e){}
+})();
 
 </script>
 <script>
@@ -1258,11 +1289,11 @@ function formProblem(){
 /* capture step after the business questions: save name + WhatsApp straight away as a partial lead (stage quiz_partial). No email or consent yet, so nothing is sent to them. */
 capPartial=function(){
  try{post('/api/partial',{stage:'quiz_partial',consent:true,token:PTOKEN||undefined,contact:{name:L.name,brand:L.brand,phone:L.phone},path:path(),score:score(),qualified:qualified(),answers:answersPayload(),tracking:tracking()})
-  .then(function(r){PTOKEN=r.token;saveProg(order().indexOf('cap')+1)}).catch(function(){})}catch(e){}};
+  .then(function(r){PTOKEN=r.token;saveProg(order().indexOf('cap')+1);stepBeacon('evt:quiz_partial_capture',895)}).catch(function(){})}catch(e){}};
 capture=function(){
  _capture();trackCustom('QuizCompleted');
  var err=$('#err');
- if(!L.consent)err.insertAdjacentHTML('beforebegin','<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:10px 0"><input type="checkbox" id="cns" style="margin-top:3px"><span>I agree to receive my score, plan and follow-up from Emveto on WhatsApp and email. I can opt out any time.</span></label>');   // normally the consent was already given at the capture step
+ if(!L.consent)err.insertAdjacentHTML('beforebegin','<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:10px 0"><input type="checkbox" id="cns" style="margin-top:3px"><span>I agree to receive my score, plan and follow-up from Emveto on WhatsApp and email. I can opt out any time.'+(LEGAL.privacy?' <a href="'+LEGAL.privacy+'" target="_blank" rel="noopener">Privacy policy</a>':'')+'</span></label>');   // normally the consent was already given at the capture step
  function consented(){var c=$('#cns');return !!L.consent||!!(c&&c.checked)}
   function maybePartial(){
   if(pSent||!consented())return;
@@ -1293,7 +1324,7 @@ checkout=function(){
  var gst=499*0.18,tot=499+gst;
  $('#sheet').innerHTML='<h3 style="margin-bottom:4px">Checkout</h3><p class="small">Secure payment by Cashfree. Your strategy unlocks as soon as the payment is confirmed.</p>'+
  '<div class="sum"><span>6-month growth strategy</span><span>₹499.00</span></div><div class="sum"><span>GST (18%)</span><span>₹'+gst.toFixed(2)+'</span></div><div class="sum t"><span>Total</span><span>₹'+tot.toFixed(2)+'</span></div>'+
- '<div class="err" id="perr"></div><button class="btn" id="ok" style="margin-top:14px">Pay ₹'+tot.toFixed(2)+'</button><button class="link" id="cx" style="width:100%">Cancel</button>';
+ '<p class="small" style="margin:10px 0 0">You get: your personalised 6-month strategy, unlocked on this page as soon as payment is confirmed, plus a copy on WhatsApp.</p><div class="err" id="perr" role="alert"></div><button class="btn" id="ok" style="margin-top:14px">Pay ₹'+tot.toFixed(2)+'</button><button class="btn2" id="cx">Cancel</button>'+(legalLine(['terms','refund','privacy'])?'<p class="legal">'+legalLine(['terms','refund','privacy'])+'</p>':'');
  $('#modal').setAttribute('aria-label','Checkout');$('#modal').classList.add('on');
  $('#cx').onclick=function(){$('#modal').classList.remove('on')};
  $('#ok').onclick=function(){
@@ -1331,7 +1362,7 @@ function applyReport(r,orderId){
  var a=r.answers||{};V=a.raw||{};
  L.name=r.contact.name;L.brand=r.contact.brand;L.phone=r.contact.phone;L.email=r.contact.email;L.comps=a.comps||[];
  AI=r.ai||null;st.paid=true;DEEP={cro:{s:'wait'},intel:{s:'wait'},ret:{s:'wait'}};loadDeep(r.parts);st.deadline=r.deadline?new Date(r.deadline).getTime():Date.now()+72*3600*1000;
- if(orderId)track('Purchase',{value:588.82,currency:'INR'},orderId);
+ if(orderId){track('Purchase',{value:588.82,currency:'INR'},orderId);stepBeacon('evt:payment_success',930)}
  openDeck();
  if(r.teamPreview)root.insertAdjacentHTML('afterbegin','<div class="qnote" style="margin:10px"><b>Team preview.</b> This person has not paid yet. This is the strategy they will get after paying. Nothing here is sent to them.</div>');
 }
@@ -1480,8 +1511,10 @@ function stepBeacon(step,idx){try{var b=JSON.stringify({sid:SID,step:step,idx:id
  hook=function(){stepBeacon('landing',-1);return _h.apply(this,arguments)};
  question=function(i){var id=order()[i];if(id)stepBeacon('q:'+id,i);return _q.apply(this,arguments)};
  capture=function(){stepBeacon('contact',900);return _c.apply(this,arguments)};
- preview=function(){stepBeacon('result',910);return _p.apply(this,arguments)};
- checkout=function(){stepBeacon('checkout',920);return _k.apply(this,arguments)};
+ preview=function(){stepBeacon('result',910);stepBeacon('evt:score_view',911);var r=_p.apply(this,arguments);
+  try{var pb=$('#pay');if(pb&&window.IntersectionObserver){var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){stepBeacon('evt:paywall_view',912);io.disconnect()}});io.observe(pb)}}catch(e){}
+  return r};
+ checkout=function(){stepBeacon('checkout',920);stepBeacon('evt:checkout_open',921);return _k.apply(this,arguments)};
 })();
 
 </script>
