@@ -26,6 +26,7 @@ global.fetch = async (url, opt = {}) => {
   }
   if (u.host === 'sandbox.cashfree.com') {
     if (opt.method === 'POST') return ok({ payment_session_id: 'sess_123', order_id: body.order_id });
+    if (u.pathname.endsWith('/payments')) return ok([{ cf_payment_id: 998877, payment_status: 'FAILED' }, { cf_payment_id: 112233, payment_status: 'SUCCESS' }]);
     return ok({ order_id: u.pathname.split('/').pop(), order_status: cfStatus, order_amount: cfAmount });
   }
   if (u.host === 'api.anthropic.com') {
@@ -102,7 +103,7 @@ const payload = (oid) => JSON.stringify({ type: 'PAYMENT_SUCCESS_WEBHOOK', data:
   await test('webhook: valid + PAID unlocks, 72h deadline, Purchase with event_id, report saved', async () => {
     const raw = payload(oid), ts = String(Date.now());
     const r = await run(hook, mk('POST', '/w', raw, { 'x-webhook-signature': sign(raw, ts), 'x-webhook-timestamp': ts })); assert.strictEqual(r.code, 200);
-    const row = rows[0]; assert.strictEqual(row.status, 'paid'); assert.strictEqual(row.report_status, 'ready');
+    const row = rows[0]; assert.strictEqual(row.status, 'paid'); assert.strictEqual(row.report_status, 'ready'); assert.strictEqual(row.cf_payment_id, '112233');
     const hrs = (new Date(row.offer_deadline) - new Date(row.paid_at)) / 3600e3; assert.ok(Math.abs(hrs - 72) < 0.01);
     const p = calls.filter((c) => c.host === 'graph.facebook.com' && c.body.data[0].event_name === 'Purchase'); assert.strictEqual(p.length, 1);
     assert.strictEqual(p[0].body.data[0].event_id, oid); assert.strictEqual(p[0].body.data[0].custom_data.value, 588.82);
