@@ -18,7 +18,7 @@ function initPixel(id){
 
 function answersPayload(){
  var labels={};try{order().forEach(function(k){labels[k]=lab(k)})}catch(e){}
- return {site:V.site||'',comps:L.comps||[],labels:labels,marketLabel:mktName(),catLabel:catName(),offerLabel:V.bt===2?lab('offer'):'',raw:V};
+ return {site:V.site||'',insta:V.insta||'',comps:L.comps||[],labels:labels,marketLabel:mktName(),catLabel:catName(),offerLabel:V.bt===2?lab('offer'):'',raw:V};
 }
 
 /* lead capture: save on the server, then show the score */

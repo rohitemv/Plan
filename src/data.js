@@ -146,7 +146,8 @@ function def(id,o){o.id=id;Q[id]=o}
 def('bt',{t:'c',q:'What type of business do you run?',o:['D2C / ecommerce brand','Service based business','Coach or consultant'],m:'Great start! Your plan will be built for exactly this kind of business, not a generic template.'});
 def('cat',{t:'c',q:function(){return V.bt===0?'What does your brand sell?':V.bt===1?'What kind of service business is it?':'What kind of coach or consultant are you?'},o:catOpts,m:'Nice. We work with businesses like yours, so your plan will use what is already working in your space.'});
 def('offer',{t:'c',q:'What are you actually selling?',o:['Consultation or 1:1 sessions','Courses or cohorts','Digital products (books, templates)','A mix of these'],m:'Perfect. This decides the funnel and the offer your ads should lead with, and it is where big gains hide.'});
-def('site',{t:'t',q:'What is your website or Instagram link?',ph:'yourbrand.com or @yourbrand',m:'Thanks! The more we know about how you show up online, the sharper your plan gets.'});
+def('site',{t:'t',q:'What is your website link?',ph:'yourbrand.com',kind:'web',skipTxt:'I do not have a website yet',m:'Thanks! The more we know about how you show up online, the sharper your plan gets.'});
+def('insta',{t:'t',q:'What is your Instagram link or handle?',ph:'instagram.com/yourbrand or @yourbrand',kind:'ig',skipTxt:'I do not have an Instagram page',m:'Perfect. Your social presence tells us a lot about how your brand looks to new customers.'});
 def('market',{t:'c',q:'Which market do you want to target next?',o:MARKETS.slice(0,6).concat(['Other (please specify)']),m:'Good choice. Costs, creative and follow-up all change by market, so your plan will be tuned to yours.'});
 def('ran',{t:'c',q:'Have you run ads before?',o:['Yes, but I did not get the results I wanted','No, I want to get started'],m:'Got it. That tells us which questions will help you most. You are doing great, keep going.'});
 def('aov',{t:'n',q:'What is the average order value (AOV) of your products?',ph:function(){return IN()?'Amount in ₹, for example 1200':'Amount in $, for example 45'},m:'This is a powerful number. It decides how much you can afford to pay to win each customer.'});
@@ -184,5 +185,5 @@ var BR={
 function path(){if(V.bt==null||V.ran==null)return null;return ['d2c','svc','coach'][V.bt]+'-'+(V.ran===0?'ran':'new')}
 function isD2C(){return V.bt===0}
 function isRan(){return V.ran===0}
-function order(){var a=['bt','cat'];if(V.bt===2)a.push('offer');a.push('site','market','ran');var p=path();return p?a.concat(BR[p]):a}
+function order(){var a=['bt','cat'];if(V.bt===2)a.push('offer');a.push('site','insta','market','ran');var p=path();return p?a.concat(BR[p]):a}
 function lab(k){if(k==='budget')return V.budgetAmt?money(V.budgetAmt):'Not decided yet';var q=Q[k];var o=typeof q.o==='function'?q.o():q.o;return V[k]==null||!o?'':o[V[k]]}

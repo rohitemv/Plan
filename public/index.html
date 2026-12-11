@@ -384,7 +384,8 @@ function def(id,o){o.id=id;Q[id]=o}
 def('bt',{t:'c',q:'What type of business do you run?',o:['D2C / ecommerce brand','Service based business','Coach or consultant'],m:'Great start! Your plan will be built for exactly this kind of business, not a generic template.'});
 def('cat',{t:'c',q:function(){return V.bt===0?'What does your brand sell?':V.bt===1?'What kind of service business is it?':'What kind of coach or consultant are you?'},o:catOpts,m:'Nice. We work with businesses like yours, so your plan will use what is already working in your space.'});
 def('offer',{t:'c',q:'What are you actually selling?',o:['Consultation or 1:1 sessions','Courses or cohorts','Digital products (books, templates)','A mix of these'],m:'Perfect. This decides the funnel and the offer your ads should lead with, and it is where big gains hide.'});
-def('site',{t:'t',q:'What is your website or Instagram link?',ph:'yourbrand.com or @yourbrand',m:'Thanks! The more we know about how you show up online, the sharper your plan gets.'});
+def('site',{t:'t',q:'What is your website link?',ph:'yourbrand.com',kind:'web',skipTxt:'I do not have a website yet',m:'Thanks! The more we know about how you show up online, the sharper your plan gets.'});
+def('insta',{t:'t',q:'What is your Instagram link or handle?',ph:'instagram.com/yourbrand or @yourbrand',kind:'ig',skipTxt:'I do not have an Instagram page',m:'Perfect. Your social presence tells us a lot about how your brand looks to new customers.'});
 def('market',{t:'c',q:'Which market do you want to target next?',o:MARKETS.slice(0,6).concat(['Other (please specify)']),m:'Good choice. Costs, creative and follow-up all change by market, so your plan will be tuned to yours.'});
 def('ran',{t:'c',q:'Have you run ads before?',o:['Yes, but I did not get the results I wanted','No, I want to get started'],m:'Got it. That tells us which questions will help you most. You are doing great, keep going.'});
 def('aov',{t:'n',q:'What is the average order value (AOV) of your products?',ph:function(){return IN()?'Amount in ₹, for example 1200':'Amount in $, for example 45'},m:'This is a powerful number. It decides how much you can afford to pay to win each customer.'});
@@ -422,7 +423,7 @@ var BR={
 function path(){if(V.bt==null||V.ran==null)return null;return ['d2c','svc','coach'][V.bt]+'-'+(V.ran===0?'ran':'new')}
 function isD2C(){return V.bt===0}
 function isRan(){return V.ran===0}
-function order(){var a=['bt','cat'];if(V.bt===2)a.push('offer');a.push('site','market','ran');var p=path();return p?a.concat(BR[p]):a}
+function order(){var a=['bt','cat'];if(V.bt===2)a.push('offer');a.push('site','insta','market','ran');var p=path();return p?a.concat(BR[p]):a}
 function lab(k){if(k==='budget')return V.budgetAmt?money(V.budgetAmt):'Not decided yet';var q=Q[k];var o=typeof q.o==='function'?q.o():q.o;return V[k]==null||!o?'':o[V[k]]}
 
 </script>
@@ -505,7 +506,7 @@ function question(i){
  var total=ord.length+(V.ran==null?9:0);setBar(((i+1)/(total+2))*100);
  var h='<div class="screen"><div class="nav2"><button class="link" id="back">'+(i?'← Back':'← Start')+'</button><span class="small">'+(V.ran==null?'Question '+(i+1):(i+1)+' of '+ord.length)+'</span></div><h2 class="q">'+esc(qt)+'</h2>';
  if(q.t==='c'){h+='<div class="opts">'+o.map(function(x,j){return '<button class="opt'+(V[id]===j?' sel':'')+'" data-j="'+j+'">'+esc(x)+'</button>'}).join('')+'</div><div class="sp" id="spx" hidden><input class="in" id="spi" type="text" placeholder="Please specify" autocomplete="off"><button class="btn" id="spb">Continue</button></div>'}
- else if(q.t==='t'){h+='<input class="in" id="tin" type="text" autocomplete="off" placeholder="'+esc(q.ph)+'" value="'+esc(V[id]||'')+'"><div class="err" id="err"></div><button class="btn" id="next">Continue</button>'}
+ else if(q.t==='t'){h+='<input class="in" id="tin" type="text" autocomplete="off" placeholder="'+esc(q.ph)+'" value="'+esc(V[id]||'')+'"><div class="err" id="err"></div><button class="btn" id="next">Continue</button>'+(q.skipTxt?'<button class="link" id="skip">'+esc(q.skipTxt)+'</button>':'')}
  else if(q.t==='n'){var ph=typeof q.ph==='function'?q.ph():q.ph,sk=q.skip?q.skip():'',cur=q.get?q.get():V[id];h+='<input class="in" id="nin" type="text" inputmode="decimal" autocomplete="off" placeholder="'+esc(ph)+'" value="'+esc(cur||'')+'">'+(q.hint?'<p class="small" style="margin:8px 0 0">'+esc(q.hint())+'</p>':'')+'<div class="err" id="err"></div><button class="btn" id="next">Continue</button>'+(sk?'<button class="link" id="skip">'+esc(sk)+'</button>':'')}
  else if(q.t==='f'){h+='<div class="fld">'+q.fields.map(function(f,j){return '<div><label class="lbl" for="fl'+j+'">'+esc(f.l)+'</label><input class="in" id="fl'+j+'" type="text" inputmode="decimal" placeholder="'+esc(f.ph)+'" value="'+esc((V.web&&V.web[f.k])||'')+'"></div>'}).join('')+'</div><button class="btn" id="next">Continue</button><button class="link" id="skip">'+esc(q.skip)+'</button>'}
  else{h+='<textarea class="in" id="min" placeholder="'+esc(q.ph)+'">'+esc(L.comps.join('\n'))+'</textarea><button class="btn" id="next">Continue</button><button class="link" id="skip">Skip, I am not sure</button>'}
@@ -525,9 +526,12 @@ function question(i){
    Array.prototype.forEach.call(btns,function(x){x.disabled=true});done();
   }});
  }else if(q.t==='t'){
-  $('#next').onclick=function(){var v=$('#tin').value.trim();
-   if(v.length<4||(v.indexOf(' ')>-1&&v.indexOf('.')<0)){$('#err').textContent='Please enter your website (like yourbrand.com) or Instagram handle.';return}
+  $('#next').onclick=function(){var v=$('#tin').value.trim(),ok;
+   if(q.kind==='ig')ok=/^@?[A-Za-z0-9._]{2,30}$/.test(v)||/instagram\.com\/[A-Za-z0-9._]+/i.test(v);
+   else ok=/^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(\/\S*)?$/i.test(v);
+   if(!ok){$('#err').textContent=q.kind==='ig'?'Please enter your Instagram link or handle, like @yourbrand.':'Please enter your website, like yourbrand.com.';return}
    V[id]=v;$('#next').disabled=true;done()};
+  if(q.skipTxt)$('#skip').onclick=function(){V[id]='';$('#skip').disabled=true;done()};
  }else if(q.t==='n'){
   $('#next').onclick=function(){var n=(q.parse||num)($('#nin').value);if(!(n>0)){$('#err').textContent='Please enter a number greater than zero.';return}
    if(q.set&&n<(IN()?1000:50)){$('#err').textContent='Please enter the full monthly amount, for example '+(IN()?'45000':'1200')+'.';return}
@@ -926,7 +930,7 @@ function initPixel(id){
 
 function answersPayload(){
  var labels={};try{order().forEach(function(k){labels[k]=lab(k)})}catch(e){}
- return {site:V.site||'',comps:L.comps||[],labels:labels,marketLabel:mktName(),catLabel:catName(),offerLabel:V.bt===2?lab('offer'):'',raw:V};
+ return {site:V.site||'',insta:V.insta||'',comps:L.comps||[],labels:labels,marketLabel:mktName(),catLabel:catName(),offerLabel:V.bt===2?lab('offer'):'',raw:V};
 }
 
 /* lead capture: save on the server, then show the score */

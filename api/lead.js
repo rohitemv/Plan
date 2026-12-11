@@ -18,7 +18,7 @@ module.exports = async (req, res) => {
   if (!PATHS.includes(b.path)) return U.send(res, 400, { error: 'Unknown path' });
 
   const answers = {
-    site: s(a.site, 200), comps: (Array.isArray(a.comps) ? a.comps : []).slice(0, 5).map((x) => s(x, 80)).filter(Boolean),
+    site: s(a.site, 200), insta: s(a.insta, 120), comps: (Array.isArray(a.comps) ? a.comps : []).slice(0, 5).map((x) => s(x, 80)).filter(Boolean),
     labels: Object.fromEntries(Object.entries(a.labels || {}).slice(0, 40).map(([k, v]) => [s(k, 30), s(v, 120)])),
     marketLabel: s(a.marketLabel, 60), catLabel: s(a.catLabel, 80), offerLabel: s(a.offerLabel, 80),
     raw: JSON.stringify(a.raw || {}).length < 6000 ? (a.raw || {}) : {},
