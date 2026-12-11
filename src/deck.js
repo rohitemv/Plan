@@ -213,7 +213,7 @@ function pComm(){
  }
  h+=allServices();
  h+='<h3>Next steps</h3>'+tbl(['Step','What happens'],[['1','Book a strategy call with an expert to go through this plan with your real numbers.'],['2','If you decide to go ahead, we send an agreement.'],['3','Once it is signed, we raise an invoice.'],['4','Once the invoice is cleared, we add our team and run an onboarding meeting.'],['5','Within 3 days, we share the campaign plan, creative plan, website docs and retention plan, and start after you approve.']]);
- h+='<div id="cta" style="max-width:520px;margin-top:18px">'+(st.interested?ctaDone():'<button class="btn" id="int">Book A Free Growth Strategy With An Expert</button>'+(q?'':'<p class="small" style="margin-top:8px">Spending under '+(IN()?'₹60k':'$1,500')+' a month? You can still talk to us.</p>'))+'</div>';
+ h+='<div id="cta" style="max-width:520px;margin-top:18px">'+(st.interested?ctaDone():'<button class="btn" id="int">'+BOOKLBL+'</button>'+(q?'':'<p class="small" style="margin-top:8px">Spending under '+(IN()?'₹60k':'$1,500')+' a month? You can still talk to us.</p>'))+'</div>';
  return h}
 function ctaDone(){return '<div class="call"><span class="pill-ok">Request received</span><p style="margin:8px 0 0">An expert will message you on WhatsApp at '+esc(L.phone)+' to confirm a time for your free 20-minute strategy call.</p></div>'+sample('Sample: a Calendly or Cal.com booking embed goes here.')+'<p class="small">Prototype: no message is sent.</p>'}
 
@@ -234,16 +234,17 @@ function openDeck(){
   var s2=document.createElement('section');s2.id='p-'+p[0];s2.hidden=true;s2.innerHTML=p[2]();app.appendChild(s2);
   b.onclick=function(){showPane(p[0])};
  });
- $('#nextcta').onclick=function(){var i=curPane(),id=PANES[i][0];if(id==='comm')bookAction();else if(i<PANES.length-1)showPane(PANES[i+1][0])};
+ $('#nextcta').onclick=function(){var i=curPane(),id=PANES[i][0];if(id==='comm')bookAction();else if(id==='media')showPane('comm');else if(i<PANES.length-1)showPane(PANES[i+1][0])};
  var it=$('#int');if(it)it.onclick=bookAction;
  ['about','vs'].forEach(function(k){var t=$('#t-'+k);if(t&&!st['seen_'+k])t.classList.add('hot')});
  FIRST=true;showPane('comp');FIRST=false;startClock();
 }
 var CUR='comp',FIRST=false;
 function bookAction(){st.interested=true;ev('Lead intent','asked to book a strategy call');var c=$('#cta');if(c){c.innerHTML=ctaDone();c.scrollIntoView({block:'center',behavior:'smooth'})}}
+var BOOKLBL='Book A Free Strategy Call With An Expert';
 function curPane(){for(var i=0;i<PANES.length;i++)if(PANES[i][0]===CUR)return i;return 0}
 function showPane(id){CUR=id;PANES.forEach(function(p){$('#p-'+p[0]).hidden=p[0]!==id;$('#t-'+p[0]).setAttribute('aria-selected',p[0]===id)});
- var i=curPane(),nb=$('#nextcta');if(id==='comm'){nb.hidden=false;nb.textContent='Book A Free Growth Strategy With An Expert';nb.classList.add('book')}else{nb.classList.remove('book');if(i<PANES.length-1){nb.hidden=false;nb.textContent=PANES[i+1][1]+' →'}else nb.hidden=true}
+ var i=curPane(),nb=$('#nextcta');if(id==='comm'||id==='media'){nb.hidden=false;nb.textContent=BOOKLBL;nb.classList.add('book')}else{nb.classList.remove('book');if(i<PANES.length-1){nb.hidden=false;nb.textContent=PANES[i+1][1]+' →'}else nb.hidden=true}
  if(id==='about'||id==='vs'){st['seen_'+id]=1;$('#t-'+id).classList.remove('hot')}
  window.scrollTo(0,0);if(id==='comm')ev('CommercialsViewed');var t=$('#t-'+id);if(t&&t.scrollIntoView&&!FIRST)t.scrollIntoView({block:'nearest',inline:'center'})}
 function startClock(){

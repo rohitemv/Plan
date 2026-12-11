@@ -98,6 +98,9 @@ button{font-family:inherit}
 .land .hero-t .cta .btn{font-size:19px;padding:19px 18px}
 .land .hero-t h1{text-transform:uppercase;font-size:clamp(26px,7.8vw,50px);line-height:1.15;letter-spacing:-.01em;font-weight:800}
 .land .hero-t h1{font-size:clamp(29px,8.8vw,56px)}
+/* the pulse animation uses transform, so centre the booking button without transform */
+.nextcta.book{left:14px;right:14px;transform:none;width:auto;max-width:440px;margin:0 auto;white-space:normal;text-align:center;line-height:1.25;padding:15px 22px}
+@media(max-width:480px){.nextcta.book{font-size:14.5px;padding:15px 12px;white-space:nowrap}}
 .log{display:none}.ai{border:1px solid var(--line);border-left:4px solid var(--p);border-radius:12px;padding:6px 16px 12px;margin:22px 0;background:#faf8ff}
 </style>
 </head>
@@ -231,7 +234,8 @@ tr.me td{background:var(--ps);font-weight:600}
 .pill-ok{display:inline-block;background:#DDF3E8;color:#13693F;font-weight:700;font-size:13px;border-radius:99px;padding:3px 12px}
 .foot{max-width:1180px;margin:0 auto;padding:6px 18px 40px;color:var(--muted);font-size:13px}
 
-.nextcta{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:40;background:var(--p);color:#fff;border:0;border-radius:99px;padding:13px 26px;font:700 15px var(--f);box-shadow:0 8px 24px rgba(94,23,235,.38);cursor:pointer;white-space:nowrap;max-width:calc(100% - 28px);overflow:hidden;text-overflow:ellipsis}
+.nextcta{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:max-content;z-index:40;background:var(--p);color:#fff;border:0;border-radius:99px;padding:13px 26px;font:700 15px var(--f);box-shadow:0 8px 24px rgba(94,23,235,.38);cursor:pointer;white-space:nowrap;max-width:calc(100vw - 28px);overflow:hidden;text-overflow:ellipsis}
+.qnote{background:#fff7e6;border:1px solid #f3d9a4;border-radius:12px;padding:12px 14px;margin:0 0 16px;font-size:14px;line-height:1.5;color:#5b4a1f}.qnote b{color:#3d2f0b}
 .nextcta:hover{background:#4a0fc4}.nextcta:focus-visible{outline:3px solid #B9A6F2;outline-offset:2px}
 .nextcta[hidden]{display:none}
 .wrap{padding-bottom:110px!important}
@@ -591,7 +595,7 @@ function question(i){
  var ord=order(),id=ord[i];if(!id){return loader()}
  var q=Q[id],qt=typeof q.q==='function'?q.q():q.q,o=typeof q.o==='function'?q.o():q.o;
  var total=ord.length+(V.ran==null?9:0);setBar(((i+1)/(total+2))*100);
- var h='<div class="screen"><div class="nav2"><button class="link" id="back">'+(i?'← Back':'← Start')+'</button><span class="small">'+(V.ran==null?'Question '+(i+1):(i+1)+' of '+ord.length)+'</span></div><h2 class="q">'+esc(qt)+'</h2>';
+ var h='<div class="screen"><div class="nav2"><button class="link" id="back">'+(i?'← Back':'← Start')+'</button><span class="small">'+(V.ran==null?'Question '+(i+1):(i+1)+' of '+ord.length)+'</span></div><h2 class="q">'+esc(qt)+'</h2>'+(i===0?'<div class="qnote"><b>Please take this quiz seriously.</b> Your score and your 6-month strategy are built only from your answers. Rushed or guessed answers will give you a weaker score and a weaker plan, and you will never find out what you are really missing out on.</div>':'');
  if(q.t==='c'){h+='<div class="opts">'+o.map(function(x,j){return '<button class="opt'+(V[id]===j?' sel':'')+'" data-j="'+j+'">'+esc(x)+'</button>'}).join('')+'</div><div class="sp" id="spx" hidden><input class="in" id="spi" type="text" placeholder="Please specify" autocomplete="off"><button class="btn" id="spb">Continue</button></div>'}
  else if(q.t==='t'){h+='<input class="in" id="tin" type="text" autocomplete="off" maxlength="160" placeholder="'+esc(typeof q.ph==='function'?q.ph():q.ph)+'" value="'+esc(V[id]||'')+'"><div class="err" id="err"></div><button class="btn" id="next">Continue</button>'+(q.skipTxt?'<button class="link" id="skip">'+esc(q.skipTxt)+'</button>':'')}
  else if(q.t==='n'){var ph=typeof q.ph==='function'?q.ph():q.ph,sk=q.skip?q.skip():'',cur=q.get?q.get():V[id];h+='<input class="in" id="nin" type="text" inputmode="decimal" autocomplete="off" placeholder="'+esc(ph)+'" value="'+esc(cur||'')+'">'+(q.hint?'<p class="small" style="margin:8px 0 0">'+esc(q.hint())+'</p>':'')+'<div class="err" id="err"></div><button class="btn" id="next">Continue</button>'+(sk?'<button class="link" id="skip">'+esc(sk)+'</button>':'')}
@@ -993,7 +997,7 @@ function pComm(){
  }
  h+=allServices();
  h+='<h3>Next steps</h3>'+tbl(['Step','What happens'],[['1','Book a strategy call with an expert to go through this plan with your real numbers.'],['2','If you decide to go ahead, we send an agreement.'],['3','Once it is signed, we raise an invoice.'],['4','Once the invoice is cleared, we add our team and run an onboarding meeting.'],['5','Within 3 days, we share the campaign plan, creative plan, website docs and retention plan, and start after you approve.']]);
- h+='<div id="cta" style="max-width:520px;margin-top:18px">'+(st.interested?ctaDone():'<button class="btn" id="int">Book A Free Growth Strategy With An Expert</button>'+(q?'':'<p class="small" style="margin-top:8px">Spending under '+(IN()?'₹60k':'$1,500')+' a month? You can still talk to us.</p>'))+'</div>';
+ h+='<div id="cta" style="max-width:520px;margin-top:18px">'+(st.interested?ctaDone():'<button class="btn" id="int">'+BOOKLBL+'</button>'+(q?'':'<p class="small" style="margin-top:8px">Spending under '+(IN()?'₹60k':'$1,500')+' a month? You can still talk to us.</p>'))+'</div>';
  return h}
 function ctaDone(){return '<div class="call"><span class="pill-ok">Request received</span><p style="margin:8px 0 0">An expert will message you on WhatsApp at '+esc(L.phone)+' to confirm a time for your free 20-minute strategy call.</p></div>'+sample('Sample: a Calendly or Cal.com booking embed goes here.')+''}
 
@@ -1014,16 +1018,17 @@ function openDeck(){
   var s2=document.createElement('section');s2.id='p-'+p[0];s2.hidden=true;s2.innerHTML=p[2]();app.appendChild(s2);
   b.onclick=function(){showPane(p[0])};
  });
- $('#nextcta').onclick=function(){var i=curPane(),id=PANES[i][0];if(id==='comm')bookAction();else if(i<PANES.length-1)showPane(PANES[i+1][0])};
+ $('#nextcta').onclick=function(){var i=curPane(),id=PANES[i][0];if(id==='comm')bookAction();else if(id==='media')showPane('comm');else if(i<PANES.length-1)showPane(PANES[i+1][0])};
  var it=$('#int');if(it)it.onclick=bookAction;
  ['about','vs'].forEach(function(k){var t=$('#t-'+k);if(t&&!st['seen_'+k])t.classList.add('hot')});
  FIRST=true;showPane('comp');FIRST=false;startClock();
 }
 var CUR='comp',FIRST=false;
 function bookAction(){st.interested=true;ev('Lead intent','asked to book a strategy call');var c=$('#cta');if(c){c.innerHTML=ctaDone();c.scrollIntoView({block:'center',behavior:'smooth'})}}
+var BOOKLBL='Book A Free Strategy Call With An Expert';
 function curPane(){for(var i=0;i<PANES.length;i++)if(PANES[i][0]===CUR)return i;return 0}
 function showPane(id){CUR=id;PANES.forEach(function(p){$('#p-'+p[0]).hidden=p[0]!==id;$('#t-'+p[0]).setAttribute('aria-selected',p[0]===id)});
- var i=curPane(),nb=$('#nextcta');if(id==='comm'){nb.hidden=false;nb.textContent='Book A Free Growth Strategy With An Expert';nb.classList.add('book')}else{nb.classList.remove('book');if(i<PANES.length-1){nb.hidden=false;nb.textContent=PANES[i+1][1]+' →'}else nb.hidden=true}
+ var i=curPane(),nb=$('#nextcta');if(id==='comm'||id==='media'){nb.hidden=false;nb.textContent=BOOKLBL;nb.classList.add('book')}else{nb.classList.remove('book');if(i<PANES.length-1){nb.hidden=false;nb.textContent=PANES[i+1][1]+' →'}else nb.hidden=true}
  if(id==='about'||id==='vs'){st['seen_'+id]=1;$('#t-'+id).classList.remove('hot')}
  window.scrollTo(0,0);if(id==='comm')ev('CommercialsViewed');var t=$('#t-'+id);if(t&&t.scrollIntoView&&!FIRST)t.scrollIntoView({block:'nearest',inline:'center'})}
 function startClock(){
