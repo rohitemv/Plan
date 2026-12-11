@@ -5,7 +5,7 @@ sample=function(){return ''};
 function getCookie(n){var m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)'));return m?decodeURIComponent(m[1]):''}
 function utm(){var o={},p=new URLSearchParams(location.search);['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid'].forEach(function(k){if(p.get(k))o[k]=p.get(k)});return o}
 function tracking(){return {fbp:getCookie('_fbp'),fbc:getCookie('_fbc'),url:location.href.split('#')[0],utm:utm()}}
-function api(path,opt){return fetch(path,opt).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Request failed');return j})})}
+function api(path,opt){return fetch(path,opt).then(function(r){return r.json().then(function(j){if(!r.ok){var er=new Error(j.error||'Request failed');er.suggest=j.suggest;throw er}return j})})}
 function post(path,body){return api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}
 function track(name,data,id){try{if(window.fbq)fbq('track',name,data||{},id?{eventID:id}:undefined)}catch(e){}}
 function saveToken(t){TOKEN=t;try{localStorage.setItem('bg_token',t)}catch(e){}}
@@ -16,25 +16,49 @@ function initPixel(id){
  fbq('init',id);fbq('track','PageView');
 }
 
+function answerText(k){var q=Q[k];if(k==='site'||k==='insta')return V[k]||'Skipped';
+ if(k==='comps')return L.comps&&L.comps.length?L.comps.join(', '):'Skipped';
+ if(k==='web'){var w=V.web||{},p=[];if(w.bounce)p.push('Bounce '+w.bounce+'%');if(w.atc)p.push('Add-to-cart '+w.atc+'%');if(w.dur)p.push('Session '+w.dur+'s');if(w.cr)p.push('Conversion '+w.cr+'%');return p.join(', ')||'Skipped'}
+ if(k==='aov')return V.aov?money(V.aov):'';
+ var a=lab(k);if(V[k+'x'])a+=' ('+V[k+'x']+')';return a}
+function qaList(){var out=[];try{order().forEach(function(k){var q=Q[k];out.push({q:typeof q.q==='function'?q.q():q.q,a:answerText(k)})})}catch(e){}return out}
 function answersPayload(){
  var labels={};try{order().forEach(function(k){labels[k]=lab(k)})}catch(e){}
- return {site:V.site||'',insta:V.insta||'',comps:L.comps||[],labels:labels,marketLabel:mktName(),catLabel:catName(),offerLabel:V.bt===2?lab('offer'):'',raw:V};
+ return {qa:qaList(),site:V.site||'',insta:V.insta||'',comps:L.comps||[],labels:labels,marketLabel:mktName(),catLabel:catName(),offerLabel:V.bt===2?lab('offer'):'',raw:V};
 }
 
-/* lead capture: save on the server, then show the score */
-var _capture=capture;
+/* lead capture: check the details, save a partial lead once they are valid and consented, then show the score */
+var _capture=capture,PTOKEN=null,pSent=false,pTimer=null,CC=window.ContactCheck;
+function trackCustom(n){try{if(window.fbq)fbq('trackCustom',n)}catch(e){}}
+function showErr(m,suggest){var e=$('#err');e.textContent=m||'';if(suggest){var b=document.createElement('button');b.type='button';b.className='link';b.style.cssText='display:inline;padding:0 0 0 6px;font-weight:700';b.textContent='Use '+suggest;b.onclick=function(){$('#f4').value=suggest;e.textContent=''};e.appendChild(b)}}
+function formProblem(){
+ var n=$('#f1').value.trim(),b=$('#f2').value.trim(),ph=CC.checkPhone($('#f3').value),em=CC.checkEmail($('#f4').value);
+ if(!n)return {m:'Please add your name.'};if(!b)return {m:'Please add your business name.'};
+ if(!ph.ok)return {m:ph.error};if(!em.ok)return {m:em.error,s:em.suggest};
+ return null}
 capture=function(){
- _capture();
+ _capture();trackCustom('QuizCompleted');
  var err=$('#err');err.insertAdjacentHTML('beforebegin','<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:10px 0"><input type="checkbox" id="cns" style="margin-top:3px"><span>I agree to receive my score, plan and follow-up from Emveto on WhatsApp and email. I can opt out any time.</span></label>');
+ $('#f3').setAttribute('placeholder','+91 98123 45678');
+ function maybePartial(){
+  if(pSent||!$('#cns').checked)return;
+  var n=$('#f1').value.trim(),ph=CC.checkPhone($('#f3').value),em=CC.checkEmail($('#f4').value);
+  if(!n||!ph.ok||!em.ok)return;
+  pSent=true;
+  post('/api/partial',{consent:true,contact:{name:n,brand:$('#f2').value.trim(),phone:$('#f3').value.trim(),email:$('#f4').value.trim()},path:path(),score:score(),qualified:qualified(),answers:answersPayload(),tracking:tracking()})
+   .then(function(r){PTOKEN=r.token}).catch(function(){pSent=false});
+ }
+ ['f1','f2','f3','f4','cns'].forEach(function(id){var el=$('#'+id);el.addEventListener('input',function(){clearTimeout(pTimer);pTimer=setTimeout(maybePartial,1500)});el.addEventListener('change',function(){clearTimeout(pTimer);pTimer=setTimeout(maybePartial,800)})});
+ $('#f3').addEventListener('blur',function(){var r=CC.checkPhone($('#f3').value);if($('#f3').value.trim().length>4)showErr(r.ok?'':r.error)});
+ $('#f4').addEventListener('blur',function(){var r=CC.checkEmail($('#f4').value);if($('#f4').value.trim())showErr(r.ok?'':r.error,r.suggest)});
  $('#sub').onclick=function(){
-  var n=$('#f1').value.trim(),b=$('#f2').value.trim(),p=$('#f3').value.replace(/[^\d+]/g,''),e=$('#f4').value.trim(),m='';
-  if(!n)m='Please add your name.';else if(!b)m='Please add your business name.';else if(p.replace(/\D/g,'').length<10)m='Please add a valid WhatsApp number.';else if(!/^\S+@\S+\.\S+$/.test(e))m='Please add a valid email.';else if(!$('#cns').checked)m='Please tick the box to continue.';
-  if(m){$('#err').textContent=m;return}
-  L.name=n;L.brand=b;L.phone=$('#f3').value.trim();L.email=e;
-  var btn=$('#sub');btn.disabled=true;btn.textContent='Saving...';
-  post('/api/lead',{consent:true,contact:{name:L.name,brand:L.brand,phone:L.phone,email:L.email},path:path(),score:score(),qualified:qualified(),answers:answersPayload(),tracking:tracking()})
+  var pr=formProblem();if(pr){showErr(pr.m,pr.s);return}
+  if(!$('#cns').checked){showErr('Please tick the box to continue.');return}
+  L.name=$('#f1').value.trim();L.brand=$('#f2').value.trim();L.phone=$('#f3').value.trim();L.email=$('#f4').value.trim();
+  var btn=$('#sub');btn.disabled=true;btn.textContent='Checking and saving...';
+  post('/api/lead',{consent:true,token:PTOKEN||undefined,contact:{name:L.name,brand:L.brand,phone:L.phone,email:L.email},path:path(),score:score(),qualified:qualified(),answers:answersPayload(),tracking:tracking()})
    .then(function(r){saveToken(r.token);LEAD_EVT=r.eventId;track('Lead',{},r.eventId);preview()})
-   .catch(function(err){btn.disabled=false;btn.textContent='Show my score';$('#err').textContent=err.message||'Could not save. Please try again.'});
+   .catch(function(e){btn.disabled=false;btn.textContent='Show my score';showErr(e.message||'Could not save. Please try again.',e.suggest)});
  };
 };
 
@@ -116,10 +140,22 @@ bookAction=function(){
  if(CFG.bookingUrl){try{window.open(CFG.bookingUrl,'_blank','noopener')}catch(e){}}
 };
 
+/* reminder links: continue where the person stopped */
+function resumeFrom(t){
+ api('/api/report?token='+encodeURIComponent(t)).then(function(r){
+  if(r.status==='paid')return applyReport(r,null);
+  return api('/api/resume?token='+encodeURIComponent(t)).then(function(d){
+   var a=d.answers||{};V=a.raw||{};L={comps:a.comps||[],name:d.contact.name,brand:d.contact.brand,phone:d.contact.phone,email:d.contact.email};
+   saveToken(t);PTOKEN=t;pSent=true;root.hidden=false;
+   if(d.status==='lead')preview();else capture();
+  });
+ }).catch(function(){hook()});
+}
+
 /* start: resume after a payment redirect or a returning visit */
 (function init(){
  api('/api/config').then(function(c){CFG=c;initPixel(c.pixelId)}).catch(function(){});
  var p=new URLSearchParams(location.search),t=p.get('t'),o=p.get('o');
  if(!t){try{t=localStorage.getItem('bg_token')}catch(e){}if(t&&!p.get('resume')){t=null}}
- if(t){saveToken(t);waitPaid(o||null)}
+ if(t){if(o||p.get('resume')){saveToken(t);waitPaid(o||null)}else resumeFrom(t)}
 })();

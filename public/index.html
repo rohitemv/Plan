@@ -351,6 +351,10 @@ var COACH=[
  per:[['Busy professionals, 26–42','Need efficient plans and accountability.','Three workouts a week, 40 minutes each: the plan.'],['Beginners starting out','Want guidance without pressure.','Your first four weeks: what to do and what to skip.'],['Goal-based clients','Training toward a result with a date.','How a 12-week plan is built.']],
  ang:[['Plan walkthrough','How a week looks.'],['Form checks','Short coaching clips.'],['Client journey','Consent-based and realistic.'],['Nutrition basics','Simple habits, no extreme claims.']],
  pil:[['Training basics','Form and plans'],['Habit building','Routines'],['Client journeys','Consent'],['Q&A','Answers to common questions']]},
+{n:'health coaches',cta:'book a free consultation',flag:'health',cpl:[150,600],conv:[2,6],gap:'realistic, habit-based guidance with no medical or cure claims',
+ per:[['Busy adults, 28–45','Want to build healthier routines that fit a full schedule.','A simple weekly routine you can keep, even on busy days.'],['People starting their health journey','Want a clear first step without pressure.','Your first two weeks: three small habits that stick.'],['Clients who have tried before','Started and stopped before, and want accountability.','Why plans fail and what a coach changes.']],
+ ang:[['Habit of the week','One small habit explained.'],['Client journey','Consent-based and realistic.'],['How coaching works','Process and boundaries.'],['Myth vs fact','Everyday wellness myths, no claims.']],
+ pil:[['Daily habits','Routines'],['Client journeys','With consent'],['How coaching works','Process'],['Coach story','Approach and credentials']]},
 {n:'therapists',cta:'book an intro session',flag:'health',cpl:[200,800],conv:[2,6],gap:'calm, ethical clarity about what therapy involves',
  per:[['Adults researching therapy, 25–45','Comparing therapy options and formats.','What a first therapy session usually involves.'],['Couples researching support','Looking for a neutral, trained professional.','How couples sessions work.'],['Parents looking for guidance','Seeking help for family dynamics.','How to choose a therapist: five questions to ask.']],
  ang:[['What to expect','First session explained.'],['How to choose a therapist','Education.'],['Approach explained','Method and credentials.'],['Myths about therapy','Facts, no claims.']],
@@ -372,7 +376,7 @@ function catName(){var t=V.bt;var CATS=catOpts();var lbl=CATS[V.cat==null?0:V.ca
 /* ---------- questions ---------- */
 function catOpts(){return V.bt===0?['Fashion / apparel','Home decor','Health & wellness','Skincare / beauty','Food & beverage','Gifting','Spiritual / lifestyle','Other (please specify)']:
  V.bt===1?['Real estate','Education: schools','Education: institute','Dental clinic','Skin clinic','Salon','Gym','Retreat center','Other (please specify)']:
- ['Finance','Business coach','Life coach','Fitness coach','Therapist','Other (please specify)']}
+ ['Finance','Business coach','Life coach','Fitness coach','Health coach','Therapist','Other (please specify)']}
 function bandsBudget(){return IN()?['Under ₹30k','₹30k–60k','₹60k–1.5 lakh','₹1.5 lakh+','Not decided yet']:['Under $700','$700–1,500','$1,500–5,000','$5,000+','Not decided yet']}
 function bandsRev(){return IN()?['Under ₹2 lakh','₹2–5 lakh','₹5–15 lakh','₹15–50 lakh','₹50 lakh+']:['Under $3k','$3k–10k','$10k–30k','$30k–100k','$100k+']}
 function bandsPrice(){return IN()?['Under ₹10k','₹10k–50k','₹50k–2 lakh','₹2 lakh+']:['Under $200','$200–1,000','$1,000–5,000','$5,000+']}
@@ -405,7 +409,11 @@ def('webdrop',{t:'c',q:'Where is the biggest drop in your website journey?',o:['
 def('target',{t:'c',q:function(){return V.bt===0?'What do you want to achieve in 6 months?':'How many new clients or sales do you want each month?'},o:function(){return V.bt===0?['Grow revenue 2x','Grow revenue 3x','Grow revenue 5x','Just get profitable on ads']:['1–5','6–15','16–40','40+']},m:'Wonderful. Your growth numbers will be built toward this target.'});
 def('goal',{t:'c',q:function(){return V.bt===0?'What is your goal for the first 6 months?':'What do you want from ads in the first 6 months?'},o:function(){return V.bt===0?['Get my first sales','Reach steady daily orders','Build a serious revenue brand','Not sure yet']:['Get my first leads','Get 10–20 booked calls or visits a month','Fill my capacity (clients or seats)','Not sure yet']},m:'A clear goal is what turns a budget into a plan. You are asking the right questions.'});
 def('cres',{t:'c',q:'What creative resources do you have?',o:['None yet','I shoot on my phone','A freelancer or in-house designer','A professional shoot or video team'],m:'Good. Creative is the biggest lever in Meta ads, so planning it early gives you a real head start.'});
-def('wres',{t:'c',q:function(){return V.bt===0?'What does your website look like today?':'What do you have to capture leads today?'},o:function(){return V.bt===0?['No website yet','A basic site, not tested','A store that is live and working','A fully optimised store']:['No website or landing page','A basic website','Landing page(s) built for ads','A full funnel: page, form and follow-up']},m:'Smart to think about this early. Traffic is wasted on a page that does not convert.'});
+function nowOpts(){return V.bt===0?['Social media, organically','Offline: stores, exhibitions, walk-ins','Marketplaces (Amazon, Flipkart, Myntra and others)','My own website, without ads','Not getting sales yet']:V.bt===1?['Social media, organically','Offline: walk-ins, referrals, events','Marketplaces or directories (Justdial, Urban Company, Practo and others)','Not getting clients yet']:['Social media, organically','Offline: referrals, events, workshops','Marketplaces or platforms (Topmate, Superprofile, Udemy and others)','Not getting clients yet']}
+def('now',{t:'c',q:function(){return V.bt===0?'How are you getting sales today?':'How are you getting clients today?'},o:nowOpts,m:'Very useful. Knowing where you start from lets us build a plan that grows what already works.'});
+def('nowfor',{t:'c',q:'How long have you been getting business this way?',o:['Under 3 months','3–6 months','6–12 months','1–3 years','More than 3 years'],m:'Good. That tells us how steady this source is and how much to build on it.'});
+def('nownum',{t:'n',q:function(){return V.bt===0?'What is your approximate monthly revenue from this today?':'How many quality leads or new customers does this bring you in a month?'},ph:function(){return V.bt===0?(IN()?'Amount in ₹ per month, for example 80000':'Amount in $ per month, for example 1500'):'A number, for example 12'},parse:function(s){return V.bt===0?amt(s):num(s)},hint:function(){return V.bt===0?'An approximate figure is fine.':'Count only people who were a real fit.'},m:'Perfect. This is the baseline your 6-month growth plan will be measured against.'});
+def('wres',{t:'c',q:function(){return V.bt===0?'What does your website look like today?':'What do you use to capture leads today?'},o:function(){return V.bt===0?['No website yet','A basic site, not tested','A Shopify store that is live and working','A fully optimised Shopify store']:['No website or landing page','A basic website','Landing page(s) built for ads','A full funnel: page, form and follow-up','Phone calls','Google My Business','WhatsApp messages','A WhatsApp group','Instagram organic messages (from your posts)']},m:'Smart to think about this early. Traffic is wasted on a page that does not convert.'});
 def('serious',{t:'c',q:'How soon do you want to start?',o:['This week','Within a month','Within 3 months','Just exploring'],m:'Love it. We will tune your plan to your timeline.'});
 def('funnel',{t:'c',q:function(){return V.ran===0?'Which funnel do you use to get leads?':'How do you plan to capture leads?'},o:function(){var a=['Meta lead form','Website lead form','WhatsApp lead','VSL (video sales letter)'];if(V.bt===2)a.push('Webinar or masterclass');if(V.ran===1)a.push('Not sure yet');return a},m:'Good. The funnel decides your follow-up and what your ad should promise.'});
 def('price',{t:'c',q:'What is the typical price of what you sell?',o:bandsPrice,m:'This tells us how many leads you need to hit your target. You are nearly there.'});
@@ -414,20 +422,65 @@ def('qualify',{t:'c',q:'How do you qualify leads today?',o:['Phone call by my te
 def('comps',{ms:'No problem. You can add competitors later and we will complete that section.',t:'m',q:function(){return V.bt===0?'Which competitor brands do you look up to?':'Which competitors do you look up to?'},ph:'One per line, up to 3. Names or website links.',m:'Great picks. Knowing who you look up to helps us find the gap you can own.'});
 var BR={
  'd2c-ran':['aov','revenue','budget','runner','challenge','creatives','ctypes','channels','tracking','repeat','breakeven','web','webopt','webdrop','target','comps'],
- 'd2c-new':['aov','budget','goal','cres','wres','serious','comps'],
+ 'd2c-new':['now','aov','budget','goal','cres','wres','serious','comps'],
  'svc-ran':['funnel','price','crm','runner','budget','challenge','creatives','ctypes','tracking','qualify','target','comps'],
- 'svc-new':['funnel','price','budget','goal','cres','wres','crm','serious','comps'],
+ 'svc-new':['now','funnel','price','budget','goal','cres','wres','crm','serious','comps'],
  'coach-ran':['funnel','price','crm','runner','budget','challenge','creatives','ctypes','tracking','qualify','target','comps'],
- 'coach-new':['funnel','price','budget','goal','cres','wres','crm','serious','comps']
+ 'coach-new':['now','funnel','price','budget','goal','cres','wres','crm','serious','comps']
 };
 function path(){if(V.bt==null||V.ran==null)return null;return ['d2c','svc','coach'][V.bt]+'-'+(V.ran===0?'ran':'new')}
 function isD2C(){return V.bt===0}
 function isRan(){return V.ran===0}
-function order(){var a=['bt','cat'];if(V.bt===2)a.push('offer');a.push('site','insta','market','ran');var p=path();return p?a.concat(BR[p]):a}
-function lab(k){if(k==='budget')return V.budgetAmt?money(V.budgetAmt):'Not decided yet';var q=Q[k];var o=typeof q.o==='function'?q.o():q.o;return V[k]==null||!o?'':o[V[k]]}
+function order(){var a=['bt','cat'];if(V.bt===2)a.push('offer');a.push('site','insta','market','ran');var p=path();var r=p?a.concat(BR[p]):a;if(V.ran===1&&V.now!=null&&V.now<nowOpts().length-1){var k=r.indexOf('now');r.splice(k+1,0,'nowfor','nownum')}return r}
+function lab(k){if(k==='nownum')return V.nownum==null?'':(V.bt===0?money(V.nownum):String(V.nownum));if(k==='budget')return V.budgetAmt?money(V.budgetAmt):'Not decided yet';var q=Q[k];var o=typeof q.o==='function'?q.o():q.o;return V[k]==null||!o?'':o[V[k]]}
 
 </script>
 <script>
+'use strict';
+// Pure format checks for phone numbers and email addresses. Runs in the browser and on the server.
+(function (root) {
+  var TYPOS = { 'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gamil.com': 'gmail.com', 'gmail.co': 'gmail.com', 'gmail.con': 'gmail.com', 'gnail.com': 'gmail.com', 'gmaill.com': 'gmail.com', 'gmail.in': 'gmail.com', 'yahooo.com': 'yahoo.com', 'yaho.com': 'yahoo.com', 'yahoo.con': 'yahoo.com', 'yahoo.co': 'yahoo.com', 'hotmial.com': 'hotmail.com', 'hotmail.con': 'hotmail.com', 'outlok.com': 'outlook.com', 'outlook.con': 'outlook.com', 'icloud.con': 'icloud.com', 'rediffmai.com': 'rediffmail.com' };
+  var DISPOSABLE = ['mailinator.com', '10minutemail.com', 'guerrillamail.com', 'tempmail.com', 'temp-mail.org', 'yopmail.com', 'trashmail.com', 'sharklasers.com', 'getnada.com', 'throwawaymail.com', 'maildrop.cc', 'dispostable.com', 'fakeinbox.com', 'mintemail.com', 'mohmal.com', 'emailondeck.com', 'tempail.com', 'moakt.com'];
+
+  function checkEmail(raw) {
+    var e = String(raw || '').trim().toLowerCase();
+    if (!e) return { ok: false, error: 'Please add your email.' };
+    if (e.length > 160 || !/^[a-z0-9._%+\-']+@([a-z0-9\-]+\.)+[a-z]{2,}$/.test(e) || /\.\./.test(e) || /^\./.test(e) || /\.@/.test(e)) return { ok: false, error: 'This email does not look right. Please check it.' };
+    var d = e.split('@')[1];
+    if (TYPOS[d]) return { ok: false, error: 'Did you mean ' + e.split('@')[0] + '@' + TYPOS[d] + '?', suggest: e.split('@')[0] + '@' + TYPOS[d] };
+    if (DISPOSABLE.indexOf(d) > -1) return { ok: false, error: 'Please use a real email address that you check, not a temporary one.' };
+    return { ok: true, email: e, domain: d };
+  }
+
+  // Returns { ok, e164, error }. Digits only checks, by country where the rules are well known.
+  function checkPhone(raw) {
+    var s = String(raw || '').trim(), plus = s.charAt(0) === '+', d = s.replace(/\D/g, '');
+    if (!d) return { ok: false, error: 'Please add your WhatsApp number.' };
+    var bad = 'Please enter a valid WhatsApp number, with the country code.';
+    if (/^(\d)\1+$/.test(d) || /^(0123456789|1234567890|9876543210|0987654321)$/.test(d.slice(-10))) return { ok: false, error: bad };
+    var cc, nat;
+    if (plus || d.length > 10) {
+      if (!plus && d.length === 11 && d.charAt(0) === '0') { cc = '91'; nat = d.slice(1); }
+      else {
+        var codes = ['971', '91', '44', '61', '1'];
+        for (var i = 0; i < codes.length; i++) if (d.indexOf(codes[i]) === 0) { cc = codes[i]; nat = d.slice(codes[i].length); break; }
+        if (!cc) { if (d.length < 8 || d.length > 15) return { ok: false, error: bad }; return { ok: true, e164: '+' + d }; }
+      }
+    } else { cc = '91'; nat = d; }
+    var ok = true;
+    if (cc === '91') ok = /^[6-9]\d{9}$/.test(nat);
+    else if (cc === '971') ok = /^5\d{8}$/.test(nat);
+    else if (cc === '44') ok = /^7\d{9}$/.test(nat);
+    else if (cc === '61') ok = /^4\d{8}$/.test(nat);
+    else if (cc === '1') ok = /^[2-9]\d{2}[2-9]\d{6}$/.test(nat);
+    if (ok && new Set(nat.split('')).size <= 2) ok = false;
+    return ok ? { ok: true, e164: '+' + cc + nat } : { ok: false, error: bad };
+  }
+
+  var api = { checkEmail: checkEmail, checkPhone: checkPhone };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.ContactCheck = api;
+})(typeof window !== 'undefined' ? window : this);
+
 function flagSvg(k){
   const star=(cx,cy,R,n,r2)=>{let p=[];for(let i=0;i<n*2;i++){const a=Math.PI*i/n-Math.PI/2,r=i%2?R*(r2||.4):R;p.push((cx+r*Math.cos(a)).toFixed(2)+','+(cy+r*Math.sin(a)).toFixed(2));}return `<polygon points="${p.join(' ')}" fill="#fff"/>`;};
   const uj=`<rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="7"/><path d="M0 0L60 40M60 0L0 40" stroke="#C8102E" stroke-width="2.4"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="12"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="7"/>`;
@@ -609,7 +662,7 @@ var SC={
 };
 SC['coach-ran']=SC['svc-ran'].map(function(x){return x.slice()});
 SC['coach-ran'][5]=['funnel',[7,9,8,10,9],'funnel'];
-SC['svc-new']=[['budget',[8,14,18,20,6],'budget'],['goal',[12,13,15,5],'goal'],['cres',[2,8,14,20],'cres'],['wres',[0,8,16,20],'wres'],['crm',[10,8,3,0],'crm'],['serious',[15,12,6,2],'serious']];
+SC['svc-new']=[['budget',[8,14,18,20,6],'budget'],['goal',[12,13,15,5],'goal'],['cres',[2,8,14,20],'cres'],['wres',[0,8,16,20,8,8,8,8,8],'wres'],['crm',[10,8,3,0],'crm'],['serious',[15,12,6,2],'serious']];
 SC['coach-new']=SC['svc-new'];
 function ptsOf(it){if(it[0]==='comps')return L.comps.length?10:0;var a=it[1],v=V[it[0]];return (v==null?0:(a[v]||0))}
 function maxOf(it){return it[0]==='comps'?10:Math.max.apply(null,it[1])}
@@ -842,6 +895,7 @@ function pGrowth(){
  var kp=isD2C()?[[money(spendAt(0)),'Month 1 ad budget'],[money(spendAt(5)),'Month 6 budget, if targets hold'],[money(V.aov),'Average order value'],[money(volume().cpr),'Target cost per order (planning)']]:[[money(spendAt(0)),'Month 1 ad budget'],[money(spendAt(5)),'Month 6 budget, if targets hold'],[mS(cplRange()[0])+' to '+mS(cplRange()[1]),'Planning cost per lead'],[PACK().conv[0]+'% to '+PACK().conv[1]+'%','Planning lead-to-client rate']];
  k+='<div class="kpis">'+kp.map(function(x){return '<div class="kpi"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join('')+'</div>';
  var tn=targetNote();if(tn)k+=call('<b>Against your target:</b> '+esc(tn));
+ if(V.ran===1&&V.now!=null&&V.now<nowOpts().length-1)k+=call('<b>Where you start:</b> you get business today from '+esc(lab('now').toLowerCase())+', for '+esc(lab('nowfor').toLowerCase())+(V.nownum?', about '+esc(lab('nownum'))+(V.bt===0?' a month':' a month')+'':'')+'. Your plan builds on this.');
  k+='<h3>Campaign structure</h3>'+(isD2C()?tbl(['Campaign','Share of budget','Job'],qualified()?[['Scaling (broad, proven creatives)','70%','Spend where results are proven'],['Creative testing','20%','Find new winning concepts'],['Retargeting','10%','Bring back viewers, cart and checkout abandoners']]:[['Creative testing','60%','Find the first winning concepts'],['Retargeting','30%','Bring back viewers, cart and checkout abandoners'],['Reserve','10%','Hold until orders arrive at a steady weekly rhythm']]):tbl(['Campaign','Share of budget','Job'],[['Lead generation (broad, proven creatives)','70%','Generate leads at your target cost'],['Creative testing','20%','Find new winning concepts'],['Retargeting','10%','Bring back viewers and past enquirers']]));
  k+='<h3>Next 30 days</h3>'+tbl(['Week','Focus','What happens'],wk30());
  k+='<h3>6-month roadmap</h3><div class="g2">'+mo.map(function(x,i){return '<div class="dcard"><span class="tag">'+MONTHS[i]+'</span><h4 style="margin-top:8px">'+x[0]+'</h4><ul class="notes" style="margin:6px 0 0">'+x[1].map(function(a){return '<li>'+a+'</li>'}).join('')+'</ul></div>'}).join('')+'</div>';
@@ -917,7 +971,7 @@ sample=function(){return ''};
 function getCookie(n){var m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)'));return m?decodeURIComponent(m[1]):''}
 function utm(){var o={},p=new URLSearchParams(location.search);['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid'].forEach(function(k){if(p.get(k))o[k]=p.get(k)});return o}
 function tracking(){return {fbp:getCookie('_fbp'),fbc:getCookie('_fbc'),url:location.href.split('#')[0],utm:utm()}}
-function api(path,opt){return fetch(path,opt).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Request failed');return j})})}
+function api(path,opt){return fetch(path,opt).then(function(r){return r.json().then(function(j){if(!r.ok){var er=new Error(j.error||'Request failed');er.suggest=j.suggest;throw er}return j})})}
 function post(path,body){return api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}
 function track(name,data,id){try{if(window.fbq)fbq('track',name,data||{},id?{eventID:id}:undefined)}catch(e){}}
 function saveToken(t){TOKEN=t;try{localStorage.setItem('bg_token',t)}catch(e){}}
@@ -928,25 +982,49 @@ function initPixel(id){
  fbq('init',id);fbq('track','PageView');
 }
 
+function answerText(k){var q=Q[k];if(k==='site'||k==='insta')return V[k]||'Skipped';
+ if(k==='comps')return L.comps&&L.comps.length?L.comps.join(', '):'Skipped';
+ if(k==='web'){var w=V.web||{},p=[];if(w.bounce)p.push('Bounce '+w.bounce+'%');if(w.atc)p.push('Add-to-cart '+w.atc+'%');if(w.dur)p.push('Session '+w.dur+'s');if(w.cr)p.push('Conversion '+w.cr+'%');return p.join(', ')||'Skipped'}
+ if(k==='aov')return V.aov?money(V.aov):'';
+ var a=lab(k);if(V[k+'x'])a+=' ('+V[k+'x']+')';return a}
+function qaList(){var out=[];try{order().forEach(function(k){var q=Q[k];out.push({q:typeof q.q==='function'?q.q():q.q,a:answerText(k)})})}catch(e){}return out}
 function answersPayload(){
  var labels={};try{order().forEach(function(k){labels[k]=lab(k)})}catch(e){}
- return {site:V.site||'',insta:V.insta||'',comps:L.comps||[],labels:labels,marketLabel:mktName(),catLabel:catName(),offerLabel:V.bt===2?lab('offer'):'',raw:V};
+ return {qa:qaList(),site:V.site||'',insta:V.insta||'',comps:L.comps||[],labels:labels,marketLabel:mktName(),catLabel:catName(),offerLabel:V.bt===2?lab('offer'):'',raw:V};
 }
 
-/* lead capture: save on the server, then show the score */
-var _capture=capture;
+/* lead capture: check the details, save a partial lead once they are valid and consented, then show the score */
+var _capture=capture,PTOKEN=null,pSent=false,pTimer=null,CC=window.ContactCheck;
+function trackCustom(n){try{if(window.fbq)fbq('trackCustom',n)}catch(e){}}
+function showErr(m,suggest){var e=$('#err');e.textContent=m||'';if(suggest){var b=document.createElement('button');b.type='button';b.className='link';b.style.cssText='display:inline;padding:0 0 0 6px;font-weight:700';b.textContent='Use '+suggest;b.onclick=function(){$('#f4').value=suggest;e.textContent=''};e.appendChild(b)}}
+function formProblem(){
+ var n=$('#f1').value.trim(),b=$('#f2').value.trim(),ph=CC.checkPhone($('#f3').value),em=CC.checkEmail($('#f4').value);
+ if(!n)return {m:'Please add your name.'};if(!b)return {m:'Please add your business name.'};
+ if(!ph.ok)return {m:ph.error};if(!em.ok)return {m:em.error,s:em.suggest};
+ return null}
 capture=function(){
- _capture();
+ _capture();trackCustom('QuizCompleted');
  var err=$('#err');err.insertAdjacentHTML('beforebegin','<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:10px 0"><input type="checkbox" id="cns" style="margin-top:3px"><span>I agree to receive my score, plan and follow-up from Emveto on WhatsApp and email. I can opt out any time.</span></label>');
+ $('#f3').setAttribute('placeholder','+91 98123 45678');
+ function maybePartial(){
+  if(pSent||!$('#cns').checked)return;
+  var n=$('#f1').value.trim(),ph=CC.checkPhone($('#f3').value),em=CC.checkEmail($('#f4').value);
+  if(!n||!ph.ok||!em.ok)return;
+  pSent=true;
+  post('/api/partial',{consent:true,contact:{name:n,brand:$('#f2').value.trim(),phone:$('#f3').value.trim(),email:$('#f4').value.trim()},path:path(),score:score(),qualified:qualified(),answers:answersPayload(),tracking:tracking()})
+   .then(function(r){PTOKEN=r.token}).catch(function(){pSent=false});
+ }
+ ['f1','f2','f3','f4','cns'].forEach(function(id){var el=$('#'+id);el.addEventListener('input',function(){clearTimeout(pTimer);pTimer=setTimeout(maybePartial,1500)});el.addEventListener('change',function(){clearTimeout(pTimer);pTimer=setTimeout(maybePartial,800)})});
+ $('#f3').addEventListener('blur',function(){var r=CC.checkPhone($('#f3').value);if($('#f3').value.trim().length>4)showErr(r.ok?'':r.error)});
+ $('#f4').addEventListener('blur',function(){var r=CC.checkEmail($('#f4').value);if($('#f4').value.trim())showErr(r.ok?'':r.error,r.suggest)});
  $('#sub').onclick=function(){
-  var n=$('#f1').value.trim(),b=$('#f2').value.trim(),p=$('#f3').value.replace(/[^\d+]/g,''),e=$('#f4').value.trim(),m='';
-  if(!n)m='Please add your name.';else if(!b)m='Please add your business name.';else if(p.replace(/\D/g,'').length<10)m='Please add a valid WhatsApp number.';else if(!/^\S+@\S+\.\S+$/.test(e))m='Please add a valid email.';else if(!$('#cns').checked)m='Please tick the box to continue.';
-  if(m){$('#err').textContent=m;return}
-  L.name=n;L.brand=b;L.phone=$('#f3').value.trim();L.email=e;
-  var btn=$('#sub');btn.disabled=true;btn.textContent='Saving...';
-  post('/api/lead',{consent:true,contact:{name:L.name,brand:L.brand,phone:L.phone,email:L.email},path:path(),score:score(),qualified:qualified(),answers:answersPayload(),tracking:tracking()})
+  var pr=formProblem();if(pr){showErr(pr.m,pr.s);return}
+  if(!$('#cns').checked){showErr('Please tick the box to continue.');return}
+  L.name=$('#f1').value.trim();L.brand=$('#f2').value.trim();L.phone=$('#f3').value.trim();L.email=$('#f4').value.trim();
+  var btn=$('#sub');btn.disabled=true;btn.textContent='Checking and saving...';
+  post('/api/lead',{consent:true,token:PTOKEN||undefined,contact:{name:L.name,brand:L.brand,phone:L.phone,email:L.email},path:path(),score:score(),qualified:qualified(),answers:answersPayload(),tracking:tracking()})
    .then(function(r){saveToken(r.token);LEAD_EVT=r.eventId;track('Lead',{},r.eventId);preview()})
-   .catch(function(err){btn.disabled=false;btn.textContent='Show my score';$('#err').textContent=err.message||'Could not save. Please try again.'});
+   .catch(function(e){btn.disabled=false;btn.textContent='Show my score';showErr(e.message||'Could not save. Please try again.',e.suggest)});
  };
 };
 
@@ -1028,12 +1106,24 @@ bookAction=function(){
  if(CFG.bookingUrl){try{window.open(CFG.bookingUrl,'_blank','noopener')}catch(e){}}
 };
 
+/* reminder links: continue where the person stopped */
+function resumeFrom(t){
+ api('/api/report?token='+encodeURIComponent(t)).then(function(r){
+  if(r.status==='paid')return applyReport(r,null);
+  return api('/api/resume?token='+encodeURIComponent(t)).then(function(d){
+   var a=d.answers||{};V=a.raw||{};L={comps:a.comps||[],name:d.contact.name,brand:d.contact.brand,phone:d.contact.phone,email:d.contact.email};
+   saveToken(t);PTOKEN=t;pSent=true;root.hidden=false;
+   if(d.status==='lead')preview();else capture();
+  });
+ }).catch(function(){hook()});
+}
+
 /* start: resume after a payment redirect or a returning visit */
 (function init(){
  api('/api/config').then(function(c){CFG=c;initPixel(c.pixelId)}).catch(function(){});
  var p=new URLSearchParams(location.search),t=p.get('t'),o=p.get('o');
  if(!t){try{t=localStorage.getItem('bg_token')}catch(e){}if(t&&!p.get('resume')){t=null}}
- if(t){saveToken(t);waitPaid(o||null)}
+ if(t){if(o||p.get('resume')){saveToken(t);waitPaid(o||null)}else resumeFrom(t)}
 })();
 
 </script>

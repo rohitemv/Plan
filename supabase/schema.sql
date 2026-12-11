@@ -9,15 +9,22 @@ create table if not exists leads (
   answers jsonb not null,
   contact jsonb not null,
   tracking jsonb default '{}'::jsonb,
-  status text not null default 'lead',       -- lead | paid
+  status text not null default 'lead',       -- partial | lead | paid
   order_id text unique,
   cf_payment_id text,
   paid_at timestamptz,
   offer_deadline timestamptz,
   report jsonb,
   report_status text default 'none',         -- none | pending | ready | failed
-  events jsonb default '[]'::jsonb
+  events jsonb default '[]'::jsonb,
+  scored_at timestamptz,                     -- when the score was shown
+  interested_at timestamptz,                 -- clicked Book a call, or marked booked
+  stage text,                                -- null | call_done | booked | won | lost (set by the team)
+  stage_at timestamptz,
+  unsub boolean not null default false,      -- stops all automated messages
+  sent jsonb not null default '{}'::jsonb    -- follow-up steps already sent
 );
+create index if not exists leads_status_idx on leads(status, created_at);
 create index if not exists leads_order_idx on leads(order_id);
 -- The browser never talks to Supabase. Only the server uses the service role key.
 alter table leads enable row level security;
@@ -26,3 +33,13 @@ alter table leads enable row level security;
 -- Only the server's secret key (service_role) gets access. Browser roles stay locked out.
 grant usage on schema public to service_role;
 grant all on table public.leads to service_role;
+
+-- ALREADY RAN THE OLD SCHEMA? Run just this block once (it is safe to run again):
+-- alter table leads add column if not exists scored_at timestamptz;
+-- alter table leads add column if not exists interested_at timestamptz;
+-- alter table leads add column if not exists stage text;
+-- alter table leads add column if not exists stage_at timestamptz;
+-- alter table leads add column if not exists unsub boolean not null default false;
+-- alter table leads add column if not exists sent jsonb not null default '{}'::jsonb;
+-- create index if not exists leads_status_idx on leads(status, created_at);
+-- update leads set scored_at = created_at where scored_at is null and status in ('lead','paid');

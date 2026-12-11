@@ -138,7 +138,7 @@ var SC={
 };
 SC['coach-ran']=SC['svc-ran'].map(function(x){return x.slice()});
 SC['coach-ran'][5]=['funnel',[7,9,8,10,9],'funnel'];
-SC['svc-new']=[['budget',[8,14,18,20,6],'budget'],['goal',[12,13,15,5],'goal'],['cres',[2,8,14,20],'cres'],['wres',[0,8,16,20],'wres'],['crm',[10,8,3,0],'crm'],['serious',[15,12,6,2],'serious']];
+SC['svc-new']=[['budget',[8,14,18,20,6],'budget'],['goal',[12,13,15,5],'goal'],['cres',[2,8,14,20],'cres'],['wres',[0,8,16,20,8,8,8,8,8],'wres'],['crm',[10,8,3,0],'crm'],['serious',[15,12,6,2],'serious']];
 SC['coach-new']=SC['svc-new'];
 function ptsOf(it){if(it[0]==='comps')return L.comps.length?10:0;var a=it[1],v=V[it[0]];return (v==null?0:(a[v]||0))}
 function maxOf(it){return it[0]==='comps'?10:Math.max.apply(null,it[1])}

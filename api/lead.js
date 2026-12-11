@@ -1,44 +1,40 @@
 'use strict';
 const U = require('../lib/util');
 const I = require('../lib/integrations');
+const L = require('../lib/leadin');
+const F = require('../lib/flows');
+const N = require('../lib/notify');
 
-const PATHS = ['d2c-ran', 'd2c-new', 'svc-ran', 'svc-new', 'coach-ran', 'coach-new'];
-const s = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
-
+// Final step of the form: validates contact details, saves the lead (or upgrades the partial one) and starts the follow-up.
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return U.send(res, 405, { error: 'POST only' });
   if (U.limited(req, 'lead', 20, 10 * 60 * 1000)) return U.send(res, 429, { error: 'Too many requests' });
   let b;
-  try { b = await U.readJson(req, 24 * 1024); } catch (e) { return U.send(res, e.code || 400, { error: e.message }); }
-
-  const c = b.contact || {}, a = b.answers || {};
-  const contact = { name: s(c.name, 100), brand: s(c.brand, 120), phone: s(c.phone, 30), email: s(c.email, 160).toLowerCase() };
-  if (!contact.name || !contact.brand || contact.phone.replace(/\D/g, '').length < 10 || !/^\S+@\S+\.\S+$/.test(contact.email)) return U.send(res, 400, { error: 'Check your details' });
-  if (b.consent !== true) return U.send(res, 400, { error: 'Please tick the consent box' });
-  if (!PATHS.includes(b.path)) return U.send(res, 400, { error: 'Unknown path' });
-
-  const answers = {
-    site: s(a.site, 200), insta: s(a.insta, 120), comps: (Array.isArray(a.comps) ? a.comps : []).slice(0, 5).map((x) => s(x, 80)).filter(Boolean),
-    labels: Object.fromEntries(Object.entries(a.labels || {}).slice(0, 40).map(([k, v]) => [s(k, 30), s(v, 120)])),
-    marketLabel: s(a.marketLabel, 60), catLabel: s(a.catLabel, 80), offerLabel: s(a.offerLabel, 80),
-    raw: JSON.stringify(a.raw || {}).length < 6000 ? (a.raw || {}) : {},
-  };
-  const t = b.tracking || {};
-  const tracking = {
-    fbp: s(t.fbp, 120), fbc: s(t.fbc, 200), url: s(t.url, 300), utm: Object.fromEntries(Object.entries(t.utm || {}).slice(0, 8).map(([k, v]) => [s(k, 30), s(v, 100)])),
-    ip: (req.headers['x-forwarded-for'] || '').split(',')[0].trim(), ua: s(req.headers['user-agent'], 300),
-  };
+  try { b = await U.readJson(req, 28 * 1024); } catch (e) { return U.send(res, e.code || 400, { error: e.message }); }
+  const p = await L.parse(b, req, { needBrand: true });
+  if (p.error) return U.send(res, 400, { error: p.error, field: p.field, suggest: p.suggest });
   try {
-    const row = (await U.sb('POST', 'leads', {
-      token: U.newToken(), path: b.path, score: Math.max(0, Math.min(100, parseInt(b.score, 10) || 0)), qualified: !!b.qualified,
-      answers, contact, tracking: Object.assign(tracking, { consent_at: new Date().toISOString() }),
-    }))[0];
+    const now = new Date().toISOString();
+    let row = null;
+    const prev = b.token ? await U.getLeadByToken(String(b.token).slice(0, 64)) : null;
+    if (prev && prev.status === 'partial') {   // same person finishing the form: upgrade instead of creating a second row
+      const r = await U.sb('PATCH', 'leads?id=eq.' + encodeURIComponent(prev.id) + '&status=eq.partial', {
+        status: 'lead', scored_at: now, path: p.path, score: p.score, qualified: p.qualified, answers: p.answers, contact: p.contact, tracking: Object.assign({}, prev.tracking, p.tracking),
+      });
+      row = r && r[0];
+    }
+    if (!row) {
+      const base = { token: U.newToken(), path: p.path, score: p.score, qualified: p.qualified, answers: p.answers, contact: p.contact, tracking: p.tracking };
+      try { row = (await U.sb('POST', 'leads', Object.assign({ scored_at: now }, base)))[0]; }
+      catch (e) { if (!/scored_at|column/i.test(e.message)) throw e; row = (await U.sb('POST', 'leads', base))[0]; } // migration not run yet
+    }
     const log = await I.fanOut([
       ['crm:lead', () => I.crmPush(row.qualified ? 'qualified_lead' : 'lead', row)],
       ['meta:Lead', () => I.metaEvent({ name: 'Lead', eventId: 'lead_' + row.id, lead: row })],
-      ['interakt:lead', () => I.interaktTemplate({ templateEnv: 'INTERAKT_TEMPLATE_LEAD', lead: row, values: [contact.name.split(' ')[0], String(row.score)] })],
+      ['score_0', () => F.sendStep(row, 'score_0')],
+      ['team:scored', () => N.teamScored(row)],
     ]);
-    await U.patchLead(row.id, { events: log }).catch(() => {});
+    await U.patchLead(row.id, { events: (row.events || []).concat(log) }).catch(() => {});
     U.send(res, 200, { token: row.token, eventId: 'lead_' + row.id });
   } catch (e) {
     console.error('lead', e.message);

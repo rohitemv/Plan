@@ -37,3 +37,22 @@ Rebuild the page after editing `src/`: `python3 build.py`. Run the checks: `node
 - Competitor ad data is not collected. The deck links to Meta Ad Library and Google Ads Transparency instead.
 - If a competitor's site cannot be read, the report says so rather than guessing.
 - Interakt only sends approved templates, and Meta's WhatsApp pricing applies per message.
+
+## Follow-ups, team inbox and contact checks (added Dec 2026)
+
+**Run first:** the ALTER TABLE block at the bottom of `supabase/schema.sql` in the Supabase SQL editor, before deploying.
+
+**Env vars (Vercel):** `RESEND_API_KEY`, `MAIL_FROM`, `TEAM_EMAIL`, `REPLY_TO`, `CRON_SECRET`, `ADMIN_KEY` (see `.env.example`). Verify the sending domain in Resend.
+
+**Scheduler:** call `https://<site>/api/cron` every 5 minutes with header `Authorization: Bearer <CRON_SECRET>` (cron-job.org is free; Vercel Hobby cannot run it more often than daily).
+
+**Flows** (all stop when the person pays / books / is marked won or lost / unsubscribes):
+- form: partial lead (consent ticked, valid phone + email) gets a message at once, +12h, +24h
+- score: scored, unpaid: at once, +12h, +24h, +48h
+- paid: strategy link by WhatsApp + email at once
+- book: paid, no booking click: +12h, +24h, +48h
+- call: after `POST /api/stage` with `x-admin-key` and `{ "email": "...", "stage": "call_done" }`: 6 follow-ups over 12 days. Stages: call_done, booked, won, lost, unsub, clear.
+
+WhatsApp texts go out only between 9am and 9pm in the recipient's time zone. The 17 WhatsApp templates are in `lib/messages.js` (name `bg_<key>`); create them in Interakt and get them approved.
+
+**Contact checks:** `lib/contactcheck.js` (browser and server) and `lib/validate.js` (adds an MX lookup on the email domain). Tests: `node test/run.js`.
