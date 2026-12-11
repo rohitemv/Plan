@@ -207,7 +207,7 @@ pRet=function(){
  h+='<h3>Consent and channel rules</h3>'+lis(['<b>WhatsApp:</b> business-initiated messages need opt-in and an approved template, and are billed by category and country.',IN()?'<b>SMS in India:</b> needs DLT registration and an opt-out. India’s data protection consent duties start in May 2027, so keep consent records from now.':'<b>Elsewhere:</b> check local law for your market, such as GDPR and PECR, or TCPA and CAN-SPAM.','Stop every flow the moment the person buys, and never message bought or scraped lists.']);
  return h};
 /* ---------- free first section: competition analysis, then locked sections that ask for payment ---------- */
-var FREE_BUSY=false;
+var FREE_BUSY=false,PWV=false;
 function startFreeIntel(cb){
  if(FREE_BUSY||!TOKEN||DEEP.intel.s==='ready'){if(cb)cb();return}
  FREE_BUSY=true;var tries=0;
@@ -233,16 +233,50 @@ var LOCKS=function(){var pk=PACK();return [
  ['Retention marketing','WhatsApp, SMS and email flows built from your answers: who to message, when, and what to say.'],
  ['Growth vision','Your next 30 days, a 6-month roadmap and projections sized to your spend.'],
  ['Media plan','Campaign structure and budget split for your first 30 days on Meta and Google.']]};
+var OFFER_ROWS=[['free_shipping','Free shipping'],['cod','Cash on delivery'],['sale_or_discount','Sale or discount'],['bundles_or_sets','Bundles or sets'],['subscription','Subscription'],['reviews_or_ugc','Reviews or customer photos'],['loyalty_or_referral','Loyalty or referral'],['gifting','Gifting']];
+function cell(v){return v===true?'<span class="mk y" aria-label="Yes">&#10003;</span>':v===false?'<span class="mk n" aria-label="No">&#8212;</span>':'<span class="mk u" aria-label="Not shown">?</span>'}
+function chips(a){return a&&a.length?'<div class="chips">'+a.map(function(x){return '<span class="chip">'+esc(x)+'</span>'}).join('')+'</div>':''}
 function compInner(){
- /* the free view: no wide table, no 'notes still being finalised' box (that is for the paid report) */
- var h=pComp().replace(/^<h2>[^<]*<\/h2>/,'').replace(/<div class="tw"><table>[\s\S]*?<\/table><\/div>/,'__COMPS__').replace(/<div class="call[^"]*"><b>[^<]*<\/b>[^<]*Refresh this page in a minute\.<\/div>|<div class="call[^"]*">Your personalised notes are still being finalised[\s\S]*?<\/div>/,'');
- var c=L.comps||[],rows=c.map(function(n){var d=domainOf(n);return '<div class="cmp"><b>'+esc(n)+'</b><span><a href="'+adlib(n)+'" target="_blank" rel="noopener">Their live Meta ads</a>'+(d?' · <a href="'+gtc(d)+'" target="_blank" rel="noopener">Their live Google ads</a>':'')+'</span></div>'}).join('');
- return h.replace('__COMPS__',rows?'<div class="cmps">'+rows+'</div>':'')}
+ var c=L.comps||[],d=DEEP.intel,D=d&&d.s==='ready'&&d.d?d.d:null,h='';
+ if(!c.length)return '<p class="lede">You skipped the competitor names, so this analysis is left blank. Send us two or three names any time and we will complete it.</p>'+gapBox();
+ if(d&&d.s==='wait')h+=loadingBox('Reading your competitors’ pages...');
+ var cs=D&&D.competitors&&D.competitors.length?D.competitors:null;
+ if(D&&D.headline)h+=call('<b>'+esc(D.headline)+'</b>',true);
+ if(D&&D.takeaways&&D.takeaways.length)h+='<div class="tk">'+D.takeaways.map(function(t,i){return '<div class="tk1"><span class="tkn">'+(i+1)+'</span><p>'+esc(t)+'</p></div>'}).join('')+'</div>';
+ /* offers matrix: who does what, seen on the home pages we read */
+ if(cs){
+  var cols=[{n:L.brand||'You',f:D.own&&D.own.read?D.own.flags:null,me:1}].concat(cs.map(function(x){return {n:x.name,f:x.read?x.flags:null}}));
+  h+='<h3>Who offers what</h3><div class="tw"><table class="mx"><thead><tr><th>Offer</th>'+cols.map(function(x){return '<th'+(x.me?' class="me"':'')+'>'+esc(x.n)+'</th>'}).join('')+'</tr></thead><tbody>'+
+   OFFER_ROWS.map(function(r){return '<tr><td>'+r[1]+'</td>'+cols.map(function(x){return '<td'+(x.me?' class="me"':'')+'>'+cell(x.f?x.f[r[0]]:null)+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>'+
+   '<p class="small legend"><span class="mk y">&#10003;</span> seen on their page &nbsp; <span class="mk n">&#8212;</span> clearly not there &nbsp; <span class="mk u">?</span> not shown or page not read. Based on each home page as read today.</p>';
+  h+='<h3>What each competitor leads with</h3><div class="cmps">'+cs.map(function(x){
+   var dm=domainOf(x.name)||(x.website||'').replace(/^https?:\/\//,'').replace(/\/.*$/,'');
+   var links='<span class="lnk"><a href="'+adlib(x.name)+'" target="_blank" rel="noopener">Their live Meta ads</a>'+(dm?' · <a href="'+gtc(dm)+'" target="_blank" rel="noopener">Their live Google ads</a>':'')+'</span>';
+   if(!x.read)return '<div class="cmp2"><div class="cmh"><b>'+esc(x.name)+'</b>'+links+'</div><p class="small">We could not read their website automatically. Open their live ads above to see what they run. Your full plan reviews them ad by ad.</p></div>';
+   return '<div class="cmp2"><div class="cmh"><b>'+esc(x.name)+'</b>'+links+'</div>'+(x.positioning?'<p>'+esc(x.positioning)+'</p>':'')+
+    (x.offers_found.length?'<p class="mini">Offers on their page</p>'+chips(x.offers_found):'')+
+    (x.hooks.length?'<p class="mini">Messages they lead with</p>'+lis(x.hooks.map(function(t){return '&ldquo;'+esc(t)+'&rdquo;'})):'')+
+    (x.price_signals?'<p class="small">Price signal: '+esc(x.price_signals)+'</p>':'')+
+    (x.they_do_that_you_do_not.length?'<div class="miss"><b>They do this, and your site does not show it:</b>'+lis(x.they_do_that_you_do_not.map(esc))+'</div>':'')+'</div>'}).join('')+'</div>';
+ }else{
+  h+='<h3>Their live ads</h3><div class="cmps">'+c.map(function(n){var dm=domainOf(n);return '<div class="cmp"><b>'+esc(n)+'</b><span><a href="'+adlib(n)+'" target="_blank" rel="noopener">Their live Meta ads</a>'+(dm?' · <a href="'+gtc(dm)+'" target="_blank" rel="noopener">Their live Google ads</a>':'')+'</span></div>'}).join('')+'</div>'}
+ if(D&&D.missing_out&&D.missing_out.length)h+='<div class="miss big"><h4>What you may be missing out on</h4>'+lis(D.missing_out.map(esc))+'</div>';
+ h+=gapBox();
+ /* ad counts cannot be read automatically: say so, and show what the full plan adds */
+ h+='<div class="adnote"><b>How many ads are they running?</b><p>Ad counts, creative formats and hooks are only visible inside Meta and Google’s ad libraries, so we do not guess them. Use the live ad links above to see them today. Your full plan reviews them ad by ad and turns them into angles for you to test.</p></div>';
+ if(D&&D.leaders&&D.leaders.length){
+  h+='<h3>Who leads '+esc(catName())+' and how they win</h3>'+(D.leaders_headline?'<p>'+esc(D.leaders_headline)+'</p>':'')+'<p class="small">Every figure comes with its source. Where we found no reliable figure, we show none.</p>'+
+  D.leaders.map(function(l){return '<div class="dcard" style="margin-bottom:12px"><h4>'+esc(l.name)+'</h4><p>'+esc(l.why_leader)+'</p>'+
+   (l.facts.length?lis(l.facts.map(function(f){return esc(f.stat)+' (<a href="'+esc(f.source)+'" target="_blank" rel="noopener">source</a>)'})):'')+
+   (l.how_they_win.length?'<p><b>How they do it:</b></p>'+lis(l.how_they_win.map(esc)):'')+
+   (l.gap_for_you?'<p class="small"><b>What it means for '+esc(L.brand)+':</b> '+esc(l.gap_for_you)+'</p>':'')+'</div>'}).join('')}
+ return h}
+function gapBox(){return '<h3>The gap to own</h3>'+call('In '+esc(catName())+', the opening is usually <b>'+esc(PACK().gap)+'</b>. Build your ads and pages around what the competitors you named do not show.')}
 function paintComp(){var el=$('#pvc');if(el)el.innerHTML=compInner()}
 function lockPanel(i){var t=LOCKS()[i];
  return '<h3 style="margin:0 0 6px">'+esc(t[0])+'</h3><p>'+t[1]+'</p><div class="lockbox"><span class="locktag"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><rect x="1" y="6" width="10" height="7" rx="2" fill="#5E17EB"/><path d="M3 6V4a3 3 0 0 1 6 0v2" fill="none" stroke="#5E17EB" stroke-width="1.6"/></svg> Locked</span>'+
   '<div class="bars" aria-hidden="true"><i></i><i></i><i class="s"></i><i></i><i></i><i class="s"></i></div></div>'+
-  '<div class="unl"><b>Unlock your full 6-month strategy</b><p class="small">All '+LOCKS().length+' sections above, built from your answers. One payment of ₹588.82 (₹499 + 18% GST). It opens on this page at once, and a copy goes to your WhatsApp and email.</p><button class="btn" type="button" data-unlock="1">Unlock my strategy</button></div>'}
+  '<div class="unl"><b>Unlock your full 6-month strategy</b><div class="price">₹499 <small>+ 18% GST</small></div><p class="small" style="margin:0 0 10px">One payment of ₹588.82. All '+LOCKS().length+' sections above, built from your answers.</p><ol class="stp"><li>Pay securely by UPI, card or netbanking.</li><li>Your strategy opens on this page straight away.</li><li>A copy goes to your WhatsApp and email within 15 minutes, and you can book a strategy call from inside the plan.</li></ol><button class="btn" type="button" data-unlock="1">Unlock my strategy for ₹588.82</button><p class="small" style="margin:10px 0 0">Includes what Emveto would cost, if you want expert help. Secure payment by Cashfree.</p></div>'}
 previewCard=function(){
  var tabs=LOCKS().map(function(t,i){return '<button class="ptab" type="button" role="tab" aria-selected="false" data-lk="'+i+'"><svg width="10" height="12" viewBox="0 0 12 14" aria-hidden="true"><rect x="1" y="6" width="10" height="7" rx="2" fill="currentColor"/><path d="M3 6V4a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg> '+esc(t[0])+'</button>'}).join('');
  return '<div class="card prev"><div class="eyebrow">Now the solution</div><h3>Part 1 of your strategy: competition analysis</h3><p class="small" style="margin:0 0 8px">Free. The rest of your strategy follows below.</p>'+
@@ -255,7 +289,7 @@ function bindPreview(){
  function show(i){
   Array.prototype.forEach.call(tabs,function(b){var on=+b.dataset.lk===i;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
   if(i<0){pc.hidden=false;pl.hidden=true;nx.hidden=false;return}
-  pc.hidden=true;pl.hidden=false;pl.innerHTML=lockPanel(i);nx.hidden=true;stepBeacon('evt:locked_tab_view',913);
+  pc.hidden=true;pl.hidden=false;pl.innerHTML=lockPanel(i);nx.hidden=true;stepBeacon('evt:locked_tab_view',913);if(!PWV){PWV=true;stepBeacon('evt:paywall_view',912)}
   var u=pl.querySelector('[data-unlock]');if(u)u.onclick=function(){checkout()};
   var t=document.querySelector('.ptab.on');if(t&&t.scrollIntoView)t.scrollIntoView({block:'nearest',inline:'center'})}
  Array.prototype.forEach.call(tabs,function(b){b.onclick=function(){show(+b.dataset.lk)}});
@@ -320,7 +354,6 @@ function stepBeacon(step,idx){try{var b=JSON.stringify({sid:SID,step:step,idx:id
  capture=function(){stepBeacon('contact',900);return _c.apply(this,arguments)};
  preview=function(){stepBeacon('result',910);stepBeacon('evt:score_view',911);var r=_p.apply(this,arguments);
   try{bindPreview();if(DEEP.intel.s==='wait')startFreeIntel()}catch(e){}
-  try{var pb=$('#pay');if(pb&&window.IntersectionObserver){var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){stepBeacon('evt:paywall_view',912);io.disconnect()}});io.observe(pb)}}catch(e){}
   return r};
  checkout=function(){stepBeacon('checkout',920);stepBeacon('evt:checkout_open',921);return _k.apply(this,arguments)};
 })();

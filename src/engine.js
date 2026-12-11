@@ -36,6 +36,7 @@ function hook(){
  '<div class="ab-h">What founders say about working with Emveto</div>'+abTest(3)+
  '<div class="ab-h">Experience across 5 markets</div>'+abMarkets()+
  '<div class="ab-h">Meet the founders</div>'+abFounders()+
+ '<div class="card faq" style="margin-top:56px"><h4>Common questions</h4><h5>Is my score really free?</h5><p>Yes. You get your score, what is wrong and the first section of your strategy free. The full 6-month strategy is paid, and you see the price only after your score.</p><h5>How long does it take?</h5><p>About 8 minutes for the questions. Your score and first section are ready straight after.</p><h5>Is this generic advice?</h5><p>No. The groups, hooks and messages in your plan are built from your own answers, including your category, spend and numbers.</p><h5>What if my ads already work?</h5><p>Then the plan is about scale: which audiences to add, what to test next, and where the budget is leaking.</p><h5>How do I get the full strategy?</h5><p>It opens on the page as soon as you pay, and a copy goes to your WhatsApp and email.</p></div>'+
  '<div class="ab-final"><div class="cta"><button class="btn" id="go2">Start My Growth Journey</button><p class="small">Your score is free. Pay only if you want the full 6-month strategy.</p></div></div>'+
  '<div class="stick" id="stick"><button class="btn" id="go3">Start My Growth Journey</button></div></div>';
  $('#go').onclick=$('#go2').onclick=$('#go3').onclick=function(){ev('QuizStart');question(0)};
@@ -311,15 +312,8 @@ function preview(){
  '<div class="subs" role="group" aria-label="Your score by area">'+rows+'</div>'+
  (spendCapped()&&s>=70?'<p class="small" style="text-align:center;margin:8px 0 0">Your ad spend is under ₹60,000 a month, so your plan fixes the base before it scales.</p>':'')+
  (isNew()?'<div class="leak" aria-live="polite"><h4>'+ZERO.h+'</h4><ol class="mv">'+ZERO.moves.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol><p class="small">'+ZERO.close+'</p></div>':lk?'<div class="leak" aria-live="polite"><p>'+LEAK[lk.key]+'</p><p class="small">That is one of three. The other two, and the fix for each, are in your plan.</p></div>':'<p style="text-align:center;color:var(--muted)">Most accounts at your stage have a few fixable leaks. Your strategy shows exactly where yours are and how to close them, step by step.</p>')+
- previewCard()+
- '<div class="next3"><h4>What happens next</h4><ol><li>You pay ₹588.82 securely (₹499 + 18% GST).</li><li>Your 6-month strategy opens on this page straight away.</li><li>A copy goes to your WhatsApp and email within 15 minutes, and you can book a strategy call from inside the plan.</li></ol></div>'+
- '<div class="card" style="text-align:center"><p class="costline">Also included: '+cost.charAt(0).toLowerCase()+cost.slice(1)+'.</p><div class="price">₹499 <small>+ 18% GST</small></div><p class="small">One-time payment. Instant access on this page, plus a copy on WhatsApp and email.</p><button class="btn" id="pay">Unlock my 6-month strategy</button><p class="small" style="margin-top:10px">UPI, cards and netbanking. Secure payment by Cashfree.</p></div>'+
- '<div class="card"><h4 style="margin-bottom:8px">Your strategy for '+esc(L.brand)+' includes</h4><ul class="incl">'+inc.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div>'+
- '<div class="card pgex"><h4>What a page in your plan looks like</h4><picture><source srcset="/sample-plan.webp" type="image/webp"><img class="pgimg" src="/sample-plan.png" width="488" height="1056" loading="lazy" alt="A page from a real Emveto strategy: why focus groups matter on Meta now, then one buyer persona with who they are, why they buy, how the brand stands apart and three ad angles."></picture><p class="small">A page from a real strategy (client details hidden). Yours is built from your own answers.</p></div>'+
- /* No refund line: there is no refund policy. */
- '<div class="card faq"><h4>Common questions</h4><h5>How long does my strategy take?</h5><p>Instantly on the page, plus a copy on WhatsApp and by email.</p><h5>Is this generic advice?</h5><p>No. The groups, hooks and messages in your plan are built from your own answers, including your category, spend and numbers.</p><h5>What if my ads already work?</h5><p>Then the plan is about scale: which audiences to add, what to test next, and where the budget is leaking.</p></div></div>';
+ previewCard()+'</div>';
  root.innerHTML=h;
- $('#pay').onclick=checkout;
  var lv=document.createElement('div');lv.className='sr';lv.setAttribute('role','status');lv.setAttribute('aria-live','polite');root.appendChild(lv);setTimeout(function(){lv.textContent='Your '+scoreName()+' is '+s+' out of 100. '+b[1]+'.'},400);
 }
 function checkout(){
