@@ -166,7 +166,7 @@ const payload = (oid) => JSON.stringify({ type: 'PAYMENT_SUCCESS_WEBHOOK', data:
     const em = calls.filter((c) => c.host === 'api.resend.com' && c.body.to[0] === 'a@b.co' && /strategy is ready/.test(c.body.subject)); assert.ok(em.length >= 1);
     assert.ok(em[0].body.html.includes('/?t=' + token + '&amp;utm_source=email')); assert.ok(em[0].body.headers['List-Unsubscribe']);
     const team = calls.find((c) => c.host === 'api.resend.com' && /PAID/.test(c.body.subject)); assert.ok(team && /Strategy written for them/.test(team.body.html));
-    assert.ok(calls.some((c) => c.host === 'crm.test' && c.body.stage === 'strategy_ready' && c.body.report && c.body.answers));
+    assert.ok(calls.some((c) => c.host === 'crm.test' && c.body.stage === 'strategy_ready' && c.body.report && c.body.answers && typeof c.body.answers_text === 'string' && c.body.report_text.includes('COMPETITORS')));
     assert.strictEqual(rows[0].sent.paid_0 !== undefined, true);
   });
   await test('partial lead: saved once with consent, form_0 sent at once, finishing upgrades the same row (no duplicate)', async () => {
