@@ -1094,7 +1094,7 @@ function pMedia(){
 </script>
 <script>
 /* ---------- live mode: replaces the prototype's mock capture and checkout ---------- */
-var CFG={pixelId:'',cashfreeMode:'sandbox',bookingUrl:''},AI=null,TOKEN=null,LEAD_EVT=null;
+var CFG={pixelId:'',cashfreeMode:'sandbox',bookingUrl:''},AI=null,TOKEN=null,LEAD_EVT=null,TV=(function(){try{return new URLSearchParams(location.search).get('tv')||''}catch(e){return ''}})();
 sample=function(){return ''};
 
 function getCookie(n){var m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)'));return m?decodeURIComponent(m[1]):''}
@@ -1203,6 +1203,7 @@ function applyReport(r,orderId){
  AI=r.ai||null;st.paid=true;DEEP={cro:{s:'wait'},intel:{s:'wait'},ret:{s:'wait'}};loadDeep(r.parts);st.deadline=r.deadline?new Date(r.deadline).getTime():Date.now()+72*3600*1000;
  if(orderId)track('Purchase',{value:588.82,currency:'INR'},orderId);
  openDeck();
+ if(r.teamPreview)root.insertAdjacentHTML('afterbegin','<div class="qnote" style="margin:10px"><b>Team preview.</b> This person has not paid yet. This is the strategy they will get after paying. Nothing here is sent to them.</div>');
 }
 
 /* AI-written sections, shown only when the report is ready */
@@ -1303,7 +1304,7 @@ function loadDeep(parts){
   if(parts&&parts[k]){DEEP[k]={s:'ready',d:parts[k]};return}
   var tries=0;
   (function go(){
-   api('/api/deep?token='+encodeURIComponent(TOKEN)+'&part='+k).then(function(r){
+   api('/api/deep?token='+encodeURIComponent(TOKEN)+'&part='+k+(TV?'&tv='+encodeURIComponent(TV):'')).then(function(r){
     if(r.status==='ready'){DEEP[k]={s:'ready',d:r.data};refreshDeep()}
     else if(r.status==='failed'){DEEP[k]={s:'failed'};refreshDeep()}
     else if(++tries<30)setTimeout(go,r.status==='pending'?3000:5000);
@@ -1321,8 +1322,8 @@ bookAction=function(){
 
 /* reminder links: continue where the person stopped */
 function resumeFrom(t){
- api('/api/report?token='+encodeURIComponent(t)).then(function(r){
-  if(r.status==='paid')return applyReport(r,null);
+ api('/api/report?token='+encodeURIComponent(t)+(TV?'&tv='+encodeURIComponent(TV):'')).then(function(r){
+  if(r.status==='paid'){TOKEN=t;return applyReport(r,null)}
   return api('/api/resume?token='+encodeURIComponent(t)).then(function(d){
    var a=d.answers||{};V=a.raw||{};L={comps:a.comps||[],name:d.contact.name,brand:d.contact.brand,phone:d.contact.phone,email:d.contact.email};
    saveToken(t);PTOKEN=t;pSent=true;root.hidden=false;

@@ -238,6 +238,18 @@ const payload = (oid) => JSON.stringify({ type: 'PAYMENT_SUCCESS_WEBHOOK', data:
     const before = calls.length; await FL.sendStep(Object.assign({}, row, { status: 'paid' }), 'paid_0');
     process.env.INTERAKT_TEMPLATE_PAID = keep; assert.ok(waTo(before).includes('bg_strategy_unlocked'), waTo(before).join());
   });
+  await test('team preview link: signed link opens the strategy of an unpaid lead; wrong signature or none stays locked; no audit-ready alert', async () => {
+    const TL = require('../lib/teamlink');
+    const r = await run(lead, mk('POST', '/api/lead', Object.assign({}, body, { contact: { name: 'Pia', brand: 'Pia Co', phone: '+91 98444 55667', email: 'pia@brand.in' } })));
+    const tk = r.json.token, row = rows.find((x) => x.token === tk); assert.strictEqual(row.status, 'lead');
+    assert.deepStrictEqual((await run(report, mk('GET', '/api/report?token=' + tk))).json, { status: 'pending' });
+    assert.deepStrictEqual((await run(report, mk('GET', '/api/report?token=' + tk + '&tv=deadbeef'))).json, { status: 'pending' });
+    const ok = await run(report, mk('GET', '/api/report?token=' + tk + '&tv=' + TL.sig(tk)));
+    assert.strictEqual(ok.json.status, 'paid'); assert.strictEqual(ok.json.teamPreview, true); assert.ok(ok.json.contact.brand === 'Pia Co'); assert.strictEqual(row.status, 'lead', 'still unpaid');
+    assert.strictEqual((await run(deepApi, mk('GET', '/api/deep?token=' + tk + '&part=ret'))).json.status, 'pending');
+    const dp = await run(deepApi, mk('GET', '/api/deep?token=' + tk + '&part=ret&tv=' + TL.sig(tk))); assert.ok(['working', 'ready'].includes(dp.json.status), JSON.stringify(dp.json));
+    assert.ok(!(row.events || []).some((e) => e.label === 'deep:done'), 'no audit-ready for unpaid');
+  });
   await test('quiet hours: no marketing WhatsApp between 9pm and 9am; waits instead', async () => {
     const r = await run(partial, mk('POST', '/api/partial', Object.assign({}, body, { contact: { name: 'Night', brand: '', phone: '+91 98567 89012', email: 'night@brand.in' } }))); const row = rows.find((x) => x.token === r.json.token);
     let t = Date.now() + 13 * 3600e3; while (new Date(t + 5.5 * 3600e3).getUTCHours() !== 23) t += 3600e3;

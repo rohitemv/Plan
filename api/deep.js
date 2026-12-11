@@ -3,6 +3,7 @@ const U = require('../lib/util');
 const I = require('../lib/integrations');
 const N = require('../lib/notify');
 const D = require('../lib/deep');
+const TL = require('../lib/teamlink');
 
 // GET /api/deep?token=...&part=cro|intel|ret
 // Builds one personalised part of the strategy after payment. Each part runs in its own request.
@@ -11,7 +12,7 @@ const ago = (iso) => (Date.now() - new Date(iso).getTime()) / 1000;
 
 async function finishIfAll(token) {
   const lead = await U.getLeadByToken(token);
-  if (!lead) return;
+  if (!lead || lead.status !== 'paid') return;   // team previews of unpaid leads never trigger the 'audit ready' alert
   const need = /^d2c/.test(lead.path || '') ? ['cro', 'intel', 'ret'] : ['intel', 'ret'];
   if (!need.every((p) => D.partOf(lead, p))) return;
   if ((lead.events || []).some((e) => e.label === 'deep:done')) return;
@@ -29,7 +30,7 @@ module.exports = async (req, res) => {
   try {
     let lead = token ? await U.getLeadByToken(token) : null;
     if (!lead) return U.send(res, 404, { error: 'Unknown session' });
-    if (lead.status !== 'paid') return U.send(res, 200, { status: 'pending' });
+    if (lead.status !== 'paid' && !TL.verify(token, url.searchParams.get('tv'))) return U.send(res, 200, { status: 'pending' });
     const have = D.partOf(lead, part);
     if (have) return U.send(res, 200, { status: 'ready', data: have });
     const ev = lead.events || [];

@@ -2,6 +2,8 @@
 const U = require('../lib/util');
 const I = require('../lib/integrations');
 const { fulfil, retryReport } = require('../lib/fulfil');
+const TL = require('../lib/teamlink');
+const { generateReport } = require('../lib/generate');
 
 // GET /api/report?token=...&o=orderId
 // Returns the strategy data only after payment is confirmed.
@@ -20,10 +22,13 @@ module.exports = async (req, res) => {
         if (r.ok && r.lead) lead = r.lead;
       } catch (e) { /* keep waiting */ }
     }
-    if (lead.status !== 'paid') return U.send(res, 200, { status: 'pending' });
-    if (lead.report_status === 'failed') lead = await retryReport(lead);
+    // Team preview (signed link from the team emails): show the strategy before payment, building the AI notes on first view.
+    const team = lead.status !== 'paid' && TL.verify(token, url.searchParams.get('tv'));
+    if (team && !lead.report) { try { lead = await U.patchLead(lead.id, { report: await generateReport(lead), report_status: 'ready' }); } catch (e) { console.error('team preview report', e.message); } }
+    if (lead.status !== 'paid' && !team) return U.send(res, 200, { status: 'pending' });
+    if (!team && lead.report_status === 'failed') lead = await retryReport(lead);
     U.send(res, 200, {
-      status: 'paid', reportStatus: lead.report_status, deadline: lead.offer_deadline,
+      status: 'paid', teamPreview: !!team, reportStatus: lead.report_status, deadline: lead.offer_deadline,
       path: lead.path, answers: lead.answers, contact: lead.contact, score: lead.score, ai: lead.report || null,
       parts: { cro: lead.report_cro || null, intel: lead.report_intel || null, ret: lead.report_ret || null },
     });
