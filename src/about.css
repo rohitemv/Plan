@@ -80,3 +80,4 @@
 .land .hero-t .cta{width:100%}
 .land .hero-t .cta .btn{font-size:19px;padding:19px 18px}
 .land .hero-t h1{text-transform:uppercase;font-size:clamp(26px,7.8vw,50px);line-height:1.15;letter-spacing:-.01em;font-weight:800}
+.land .hero-t h1{font-size:clamp(29px,8.8vw,56px)}
