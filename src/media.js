@@ -37,5 +37,9 @@ function leadSix(){
  return '<h3>6-month projection</h3><p class="small">Early months run at a higher cost per lead while the account learns. Budget rises only while cost per lead holds.</p>'+tbl(['Month','Amount spent','Leads','Cost per lead','Lead to client','Clients','Cost per client'],rows)}
 function pMedia(){
  var h='<h2>Media plan for '+esc(L.brand)+'</h2><p class="lede">The first 30 days and the six months after, set out campaign by campaign. These are planning figures built from your budget, price and category, so you can see how the money is meant to move.</p>';
+ var r0=V.revAmt>0?V.revAmt:(isD2C()&&V.nownum>0?V.nownum:0),sp0=spendAt(0);
+ if(r0>0&&sp0>0){var ao=V.aov||priceMid(),rows0=[['Monthly revenue today',money(r0)],['Ad budget in your plan, month 1',money(sp0)],['Revenue for every '+(IN()?'₹1':'$1')+' of ad budget',(r0/sp0).toFixed(1)+'x (blended: includes sales that did not come from ads)']];
+  if(isD2C()&&ao>0)rows0.push(['Orders a month at your order value',String(Math.round(r0/ao))]);
+  h+='<h3>Where you start</h3><p class="small">The revenue you gave us. It anchors the ROAS and CAC planning below, which are estimates until your ad account numbers replace them.</p>'+tbl(['Measure','Value'],rows0)}
  h+=isD2C()?d2cMedia()+d2cSix():leadMedia()+leadSix();
  return h+call('Planning estimates, not guarantees. They are built from your answers and category assumptions, and are replaced with your real numbers once tracking is live.',true)}

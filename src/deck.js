@@ -165,7 +165,7 @@ function projRows(){
 function targetNote(){
  if(isD2C()){
   if(!isRan())return '';
-  var base=(IN()?[100000,350000,1000000,3200000,7500000]:[2000,6500,20000,65000,150000])[V.revenue==null?1:V.revenue],mult=[2,3,5,0][V.target==null?0:V.target];
+  var base=V.revAmt>0?V.revAmt:(IN()?[100000,350000,1000000,3200000,7500000]:[2000,6500,20000,65000,150000])[V.revenue==null?1:V.revenue],mult=[2,3,5,0][V.target==null?0:V.target];
   var m6=spendAt(5),lo=m6*RLO()[5],hi=m6*RHI()[5];
   if(!mult)return 'Your target is to be profitable on ads. The plan holds spend back until tracking is clean and CAC sits under your cap, so profit comes before growth.';
   return 'Your target is '+mult+'x your current revenue of about '+money(base)+', which is about '+money(base*mult)+' a month. Month 6 in this plan reaches '+money(lo)+' to '+money(hi)+' in ad-driven revenue. '+(hi>=base*mult?'That is within reach if tracking, creative and the site all improve.':'That is a stretch at this budget. Raising budget or order value would close the gap.')}

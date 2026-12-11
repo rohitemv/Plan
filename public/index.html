@@ -488,7 +488,8 @@ def('market',{t:'c',q:'Where do you want to grow next?',o:['India','India only f
 def('ran',{t:'c',q:'Have you run ads before?',o:['Yes, and it is working, I want to scale','Yes, but I did not get the results I wanted','No, I want to get started'],vm:[0,0,1],m:'Got it. That tells us which questions will help you most. You are doing great, keep going.'});
 def('cap',{t:'cap',q:'Where should we send your free score?',m:''});
 def('aov',{t:'n',q:'What is the average order value (AOV) of your products?',ph:function(){return IN()?'Amount in ₹, for example 1200':'Amount in $, for example 45'},m:'This is a powerful number. It decides how much you can afford to pay to win each customer.'});
-def('revenue',{t:'c',q:'What is your monthly revenue right now?',o:bandsRev,m:'Great. Your plan will be built for where you are today and where you want to take it.'});
+function revBand(n){var t=IN()?[200000,500000,1500000,5000000]:[3000,10000,30000,100000];return n<t[0]?0:n<t[1]?1:n<t[2]?2:n<t[3]?3:4}
+def('revenue',{t:'n',q:'Roughly what is your monthly revenue right now?',ph:function(){return IN()?'Amount in ₹ per month, for example 350000':'Amount in $ per month, for example 8000'},hint:function(){return 'A rough figure is fine. We use it to size your ROAS, CAC and 6-month projections, so the closer the better.'},parse:amt,set:function(n){V.revAmt=n;V.revenue=revBand(n)},get:function(){return V.revAmt},m:'Great. Your plan will be built for where you are today and where you want to take it.'});
 def('budget',{t:'n',q:function(){return V.ran===0?'Roughly how much do you spend on ads per month?':'Roughly how much do you plan to spend on ads per month?'},ph:function(){return IN()?'Amount in ₹ per month, for example 45000':'Amount in $ per month, for example 1200'},hint:function(){return V.ran===0?'Add up Meta, Google and any other ad platforms. An approximate figure is fine, a number is needed.':'Your best number is fine. We will size the 6-month plan around it.'},parse:amt,set:function(n){V.budgetAmt=n;V.budget=bandOf(n)},get:function(){return V.budgetAmt},skip:function(){return V.ran===1?'I have not decided yet':''},m:function(){return V.ran===0?'That spend level tells us a lot. Next, a few questions on how your ads run, then your numbers.':'Brilliant. An exact number lets us size your plan properly instead of guessing, and your 6-month roadmap will be built around it.'}});
 def('runner',{t:'c',q:'Who runs your ads today?',o:['Me / founder','In-house person','Freelancer','Another agency','Nobody yet'],m:'You are far from alone. Most owners we speak to are in the same spot, and it is very fixable.'});
 def('challenge',{t:'c',multi:2,q:'What are your biggest ad problems right now?',hint:'Pick your top two. The first one you tap is treated as the biggest.',o:function(){return (V.bt===0?['ROAS dropped and I do not know why','CAC keeps rising','Creatives stop working fast','Cannot scale past current spend','Ads get clicks but few orders']:['High cost per lead and low quality leads','Not getting any leads','Leads come in but few become clients']).concat(['Other (please specify)'])},m:'Thank you for being honest. This is the first thing your plan will go after.'});
@@ -531,16 +532,16 @@ def('past',{t:'c',q:'Do you stay in touch with past clients for referrals and re
 var BR={
  'd2c-ran':['aov','revenue','budget','runner','challenge','creatives','ctypes','channels','tracking','repeat','breakeven','web','webopt','webdrop','rtools','rflows','rrate','rcycle','rreview','rcod','target','hero','cust','comps'],
  'd2c-new':['now','aov','budget','goal','cres','wres','rcycle','rtools','rcod','serious','hero','cust','comps'],
- 'svc-ran':['funnel','price','crm','runner','budget','challenge','creatives','ctypes','tracking','qualify','follow','nurture','past','target','hero','cust','comps'],
+ 'svc-ran':['funnel','price','revenue','crm','runner','budget','challenge','creatives','ctypes','tracking','qualify','follow','nurture','past','target','hero','cust','comps'],
  'svc-new':['now','funnel','price','budget','goal','cres','wres','crm','follow','nurture','serious','hero','cust','comps'],
- 'coach-ran':['funnel','price','crm','runner','budget','challenge','creatives','ctypes','tracking','qualify','follow','nurture','past','target','hero','cust','comps'],
+ 'coach-ran':['funnel','price','revenue','crm','runner','budget','challenge','creatives','ctypes','tracking','qualify','follow','nurture','past','target','hero','cust','comps'],
  'coach-new':['now','funnel','price','budget','goal','cres','wres','crm','follow','nurture','serious','hero','cust','comps']
 };
 function path(){if(V.bt==null||V.ran==null)return null;return ['d2c','svc','coach'][V.bt]+'-'+(V.ran===0?'ran':'new')}
 function isD2C(){return V.bt===0}
 function isRan(){return V.ran===0}
 function order(){var a=['bt','cat'];if(V.bt===2)a.push('offer');a.push('site','insta','market','ran','cap');var p=path();var r=p?a.concat(BR[p]):a;if(!IN())r=r.filter(function(k){return k!=='rcod'});if(V.ran===1&&V.now!=null&&V.now<nowOpts().length-1){var k=r.indexOf('now');r.splice(k+1,0,'nowfor','nownum')}return r}
-function lab(k){if(k==='nownum')return V.nownum==null?'':(V.bt===0?money(V.nownum):String(V.nownum));if(k==='budget')return V.budgetAmt?money(V.budgetAmt):'Not decided yet';var q=Q[k];var o=typeof q.o==='function'?q.o():q.o;if(!o)return '';if(q.multi){var al=V[k+'all']||(V[k]!=null?[V[k]]:[]);return al.map(function(j){return /^Other/.test(o[j])&&V[k+'x']?V[k+'x']:o[j]}).join(' and ')}if(V[k]==null)return '';if(q.vm){var dj=V[k+'d'];return dj!=null&&o[dj]?o[dj]:o[q.vm.indexOf(V[k])]}return o[V[k]]}
+function lab(k){if(k==='nownum')return V.nownum==null?'':(V.bt===0?money(V.nownum):String(V.nownum));if(k==='revenue')return V.revAmt?money(V.revAmt):'';if(k==='budget')return V.budgetAmt?money(V.budgetAmt):'Not decided yet';var q=Q[k];var o=typeof q.o==='function'?q.o():q.o;if(!o)return '';if(q.multi){var al=V[k+'all']||(V[k]!=null?[V[k]]:[]);return al.map(function(j){return /^Other/.test(o[j])&&V[k+'x']?V[k+'x']:o[j]}).join(' and ')}if(V[k]==null)return '';if(q.vm){var dj=V[k+'d'];return dj!=null&&o[dj]?o[dj]:o[q.vm.indexOf(V[k])]}return o[V[k]]}
 
 </script>
 <script>
@@ -1155,7 +1156,7 @@ function projRows(){
 function targetNote(){
  if(isD2C()){
   if(!isRan())return '';
-  var base=(IN()?[100000,350000,1000000,3200000,7500000]:[2000,6500,20000,65000,150000])[V.revenue==null?1:V.revenue],mult=[2,3,5,0][V.target==null?0:V.target];
+  var base=V.revAmt>0?V.revAmt:(IN()?[100000,350000,1000000,3200000,7500000]:[2000,6500,20000,65000,150000])[V.revenue==null?1:V.revenue],mult=[2,3,5,0][V.target==null?0:V.target];
   var m6=spendAt(5),lo=m6*RLO()[5],hi=m6*RHI()[5];
   if(!mult)return 'Your target is to be profitable on ads. The plan holds spend back until tracking is clean and CAC sits under your cap, so profit comes before growth.';
   return 'Your target is '+mult+'x your current revenue of about '+money(base)+', which is about '+money(base*mult)+' a month. Month 6 in this plan reaches '+money(lo)+' to '+money(hi)+' in ad-driven revenue. '+(hi>=base*mult?'That is within reach if tracking, creative and the site all improve.':'That is a stretch at this budget. Raising budget or order value would close the gap.')}
@@ -1292,6 +1293,10 @@ function leadSix(){
  return '<h3>6-month projection</h3><p class="small">Early months run at a higher cost per lead while the account learns. Budget rises only while cost per lead holds.</p>'+tbl(['Month','Amount spent','Leads','Cost per lead','Lead to client','Clients','Cost per client'],rows)}
 function pMedia(){
  var h='<h2>Media plan for '+esc(L.brand)+'</h2><p class="lede">The first 30 days and the six months after, set out campaign by campaign. These are planning figures built from your budget, price and category, so you can see how the money is meant to move.</p>';
+ var r0=V.revAmt>0?V.revAmt:(isD2C()&&V.nownum>0?V.nownum:0),sp0=spendAt(0);
+ if(r0>0&&sp0>0){var ao=V.aov||priceMid(),rows0=[['Monthly revenue today',money(r0)],['Ad budget in your plan, month 1',money(sp0)],['Revenue for every '+(IN()?'₹1':'$1')+' of ad budget',(r0/sp0).toFixed(1)+'x (blended: includes sales that did not come from ads)']];
+  if(isD2C()&&ao>0)rows0.push(['Orders a month at your order value',String(Math.round(r0/ao))]);
+  h+='<h3>Where you start</h3><p class="small">The revenue you gave us. It anchors the ROAS and CAC planning below, which are estimates until your ad account numbers replace them.</p>'+tbl(['Measure','Value'],rows0)}
  h+=isD2C()?d2cMedia()+d2cSix():leadMedia()+leadSix();
  return h+call('Planning estimates, not guarantees. They are built from your answers and category assumptions, and are replaced with your real numbers once tracking is live.',true)}
 
