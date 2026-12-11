@@ -212,6 +212,31 @@ const payload = (oid) => JSON.stringify({ type: 'PAYMENT_SUCCESS_WEBHOOK', data:
     row2.status = 'paid'; row2.paid_at = new Date().toISOString(); before = calls.length; await FL.runDue(istAt(13));
     assert.ok(!waTo(before).some((n) => /^bg_score_/.test(n)), 'no score reminders after payment');
   });
+  await test('no repeats to someone who moved on: paid person with an old unfinished attempt gets no form or score nudges', async () => {
+    const ph = { name: 'Dev', brand: '', phone: '+91 98111 22334', email: 'dev@brand.in' };
+    const r1 = await run(partial, mk('POST', '/api/partial', Object.assign({}, body, { contact: ph }))); const old = rows.find((x) => x.token === r1.json.token);
+    // same person, new attempt on another browser: separate row, finishes and pays
+    const r2 = await run(lead, mk('POST', '/api/lead', Object.assign({}, body, { contact: { name: 'Dev', brand: 'Dev Co', phone: '+91 98111 22334', email: 'dev@brand.in' } })));
+    const fresh = rows.find((x) => x.token === r2.json.token); assert.notStrictEqual(fresh.id, old.id);
+    fresh.status = 'paid'; fresh.paid_at = new Date().toISOString();
+    const before = calls.length; await FL.runDue(istAt(13)); await FL.runDue(istAt(25));
+    assert.ok(!waTo(before).some((n) => /^bg_(form|score)_/.test(n)), 'no nudges: ' + waTo(before).join());
+    assert.ok(/skipped/.test(old.sent.form_12 || ''), 'old attempt marked skipped');
+  });
+  await test('unsubscribing on one attempt stops messages on the other attempts of the same person', async () => {
+    const ph = { name: 'Uma', brand: '', phone: '+91 98222 33445', email: 'uma@brand.in' };
+    const r1 = await run(partial, mk('POST', '/api/partial', Object.assign({}, body, { contact: ph }))); const a = rows.find((x) => x.token === r1.json.token);
+    const r2 = await run(lead, mk('POST', '/api/lead', Object.assign({}, body, { contact: Object.assign({}, ph, { brand: 'Uma Co' }) }))); const b = rows.find((x) => x.token === r2.json.token);
+    b.unsub = true; const before = calls.length; await FL.runDue(istAt(13));
+    assert.ok(!waTo(before).some((n) => /^bg_form_/.test(n)), 'old row stays silent'); assert.ok(a.sent.form_12 === undefined || /skipped/.test(a.sent.form_12));
+  });
+  await test('payment WhatsApp still goes with the default template name when the env var is unset', async () => {
+    const keep = process.env.INTERAKT_TEMPLATE_PAID; delete process.env.INTERAKT_TEMPLATE_PAID;
+    const ph = { name: 'Zed', brand: 'Zed Co', phone: '+91 98333 44556', email: 'zed@brand.in' };
+    const r = await run(lead, mk('POST', '/api/lead', Object.assign({}, body, { contact: ph }))); const row = rows.find((x) => x.token === r.json.token);
+    const before = calls.length; await FL.sendStep(Object.assign({}, row, { status: 'paid' }), 'paid_0');
+    process.env.INTERAKT_TEMPLATE_PAID = keep; assert.ok(waTo(before).includes('bg_strategy_unlocked'), waTo(before).join());
+  });
   await test('quiet hours: no marketing WhatsApp between 9pm and 9am; waits instead', async () => {
     const r = await run(partial, mk('POST', '/api/partial', Object.assign({}, body, { contact: { name: 'Night', brand: '', phone: '+91 98567 89012', email: 'night@brand.in' } }))); const row = rows.find((x) => x.token === r.json.token);
     let t = Date.now() + 13 * 3600e3; while (new Date(t + 5.5 * 3600e3).getUTCHours() !== 23) t += 3600e3;
