@@ -21,7 +21,7 @@ function answerText(k){var q=Q[k];if(k==='site'||k==='insta'||k==='hero'||k==='c
  if(k==='comps')return L.comps&&L.comps.length?L.comps.join(', '):'Skipped';
  if(k==='web'){var w=V.web||{},p=[];if(w.bounce)p.push('Bounce '+w.bounce+'%');if(w.atc)p.push('Add-to-cart '+w.atc+'%');if(w.dur)p.push('Session '+w.dur+'s');if(w.cr)p.push('Conversion '+w.cr+'%');return p.join(', ')||'Skipped'}
  if(k==='aov')return V.aov?money(V.aov):'';
- var a=lab(k);if(V[k+'x'])a+=' ('+V[k+'x']+')';return a}
+ var a=lab(k);if(V[k+'x']&&!(Q[k]&&Q[k].multi))a+=' ('+V[k+'x']+')';return a}
 function qaList(){var out=[];try{order().forEach(function(k){if(k==='cap')return;var q=Q[k];out.push({q:typeof q.q==='function'?q.q():q.q,a:answerText(k)})})}catch(e){}return out}
 function answersPayload(){
  var labels={};try{order().forEach(function(k){labels[k]=lab(k)})}catch(e){}

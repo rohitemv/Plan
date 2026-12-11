@@ -23,8 +23,8 @@ function hook(){
  setBar(0);window.scrollTo(0,0);setTitle('');
  var sv=loadProg();
  root.innerHTML='<div class="land"><div class="hero-t">'+(sv?'<div class="resume" id="resume" role="region" aria-label="Quiz in progress"><p>You have a quiz in progress. Pick up where you left off?</p><div class="rb"><button class="btn" id="rs">Resume</button><button class="link" id="ro">Start over</button></div></div>':'')+'<div class="eyebrow">Brand Growth: get your free score</div>'+
- '<h1>Are you spending money to <span class="hl">grow your brand</span> or contributing to Meta’s / Google’s revenue?</h1>'+
- '<p class="sub">Still thinking about it? Answer a few questions to define your challenges and numbers, then get your score to see exactly where you stand and what steps to take next.</p>'+
+ '<h1>Find the <span class="hl">3 leaks</span> costing your D2C brand orders</h1>'+
+ '<p class="sub"><b>You already know something is leaking. This tells you where.</b> A free 100-point ad health score in about 8 minutes, then the exact fixes, built from your own spend, category and numbers.</p>'+
  '<div class="cta"><button class="btn" id="go">Start My Growth Journey</button><p class="small">24 to 30 questions, about 8 minutes. Your score is free.</p></div></div>'+
  abStats()+
  '<div class="ab-h">Trusted by D2C brands, service businesses and coaches</div>'+abMarquee()+
@@ -45,11 +45,11 @@ function hook(){
  }catch(e){$('#stick').classList.add('on')}
 }
 var DEMOS=[
- {name:'1. D2C: ran ads, no results',v:{bt:0,cat:3,site:'sampleskincare.in',market:0,ran:0,aov:1200,revenue:2,budget:2,runner:1,challenge:2,creatives:1,ctypes:1,channels:1,tracking:1,repeat:2,breakeven:2,webopt:1,webdrop:3,target:1},web:{bounce:'62',atc:'3.1',dur:'74',cr:'1.2'},comps:['Competitor One','competitortwo.com']},
+ {name:'1. D2C: ran ads, no results',v:{bt:0,cat:3,site:'sampleskincare.in',market:0,ran:0,rand:1,aov:1200,revenue:2,budget:2,runner:1,challenge:2,creatives:1,ctypes:1,channels:1,tracking:1,repeat:2,breakeven:2,webopt:1,webdrop:3,target:1},web:{bounce:'62',atc:'3.1',dur:'74',cr:'1.2'},comps:['Competitor One','competitortwo.com']},
  {name:'2. D2C: never ran ads',v:{bt:0,cat:4,site:'samplefoods.in',market:0,ran:1,aov:650,budget:1,goal:1,cres:1,wres:2,serious:1},comps:['Rival Foods']},
- {name:'3. Coach: ran ads, no results',v:{bt:2,cat:1,offer:1,site:'@samplecoach',market:1,ran:0,funnel:3,price:2,crm:1,runner:2,budget:2,challenge:0,creatives:2,ctypes:0,tracking:1,qualify:2,target:1},comps:['Coach Rival']},
+ {name:'3. Coach: ran ads, no results',v:{bt:2,cat:1,offer:1,site:'@samplecoach',market:1,ran:0,rand:1,funnel:3,price:2,crm:1,runner:2,budget:2,challenge:0,creatives:2,ctypes:0,tracking:1,qualify:2,target:1},comps:['Coach Rival']},
  {name:'4. Coach: never ran ads',v:{bt:2,cat:0,offer:0,site:'@samplefinance',market:2,ran:1,funnel:0,price:1,budget:1,goal:1,cres:1,wres:1,crm:1,serious:1},comps:['Money Rival One','Money Rival Two']},
- {name:'5. Service: ran ads, no results',v:{bt:1,cat:3,site:'sampledental.in',market:0,ran:0,funnel:0,price:1,crm:2,runner:3,budget:1,challenge:0,creatives:1,ctypes:1,tracking:1,qualify:1,target:1},comps:['Clinic Rival']},
+ {name:'5. Service: ran ads, no results',v:{bt:1,cat:3,site:'sampledental.in',market:0,ran:0,rand:1,funnel:0,price:1,crm:2,runner:3,budget:1,challenge:0,creatives:1,ctypes:1,tracking:1,qualify:1,target:1},comps:['Clinic Rival']},
  {name:'6. Service: never ran ads',v:{bt:1,cat:0,site:'samplehomes.in',market:4,ran:1,funnel:2,price:3,budget:3,goal:2,cres:2,wres:1,crm:1,serious:0},comps:['Builder Rival']}
 ];
 function loadDemo(i){var d=DEMOS[i];V={};L={comps:[]};for(var k in d.v)V[k]=d.v[k];if(d.web)V.web=d.web;L.comps=d.comps.slice();
@@ -64,9 +64,11 @@ function question(i){
  var lbl=stepLabel(i);setTitle(lbl.split(' · ')[0]);
  var carry=q.t==='cap'?'':CARRY;CARRY='';
  var born=Date.now(),tooSoon=function(){return Date.now()-born<350};   // ignore a second tap that lands on the new screen
- var h='<div class="screen"><div class="nav2"><button class="link" id="back">'+(i?'← Back':'← Start')+'</button><span class="small steplbl">'+esc(lbl)+'</span></div>'+(carry?'<div class="carry" role="status"><span class="ck">✓</span>'+esc(carry)+'</div>':'')+'<h2 class="q">'+esc(qt)+'</h2>'+(i===0?'<div class="qnote"><b>Please take this quiz seriously.</b> Your score and your 6-month strategy are built only from your answers. Rushed or guessed answers will give you a weaker score and a weaker plan, and you will never find out what you are really missing out on.</div>':'');
+ var h='<div class="screen"><div class="nav2"><button class="link" id="back">'+(i?'← Back':'← Start')+'</button><span class="small steplbl">'+esc(lbl)+'</span></div>'+(carry?'<div class="carry" role="status"><span class="ck">✓</span>'+esc(carry)+'</div>':'')+'<h2 class="q">'+esc(qt)+'</h2>'+(q.hint&&q.t!=='n'?'<p class="small qhint">'+esc(typeof q.hint==='function'?q.hint():q.hint)+'</p>':'');
  if(q.t==='cap')return capStep(i,h,tooSoon);
- if(q.t==='c'){h+='<div class="opts">'+o.map(function(x,j){return '<button class="opt'+(V[id]===j?' sel':'')+'" data-j="'+j+'">'+esc(x)+'</button>'}).join('')+'</div><div class="sp" id="spx" hidden><input class="in" id="spi" type="text" placeholder="Please specify" autocomplete="off"><button class="btn" id="spb">Continue</button></div>'}
+ if(q.t==='c'){
+  var picks=V[id+'all']||[],isSel=function(j){if(q.multi)return picks.indexOf(j)>-1;var dj=V[id+'d'];if(dj!=null)return dj===j;return V[id]===(q.vm?q.vm[j]:j)};
+  h+='<div class="opts"'+(q.multi?' role="group" aria-label="Pick up to '+q.multi+'"':' role="radiogroup"')+'>'+o.map(function(x,j){var on=isSel(j);return '<button class="opt'+(on?' sel':'')+'" data-j="'+j+'" '+(q.multi?'aria-pressed="'+on+'"':'role="radio" aria-checked="'+on+'"')+'>'+esc(x)+'</button>'}).join('')+'</div><div class="sp" id="spx" hidden><input class="in" id="spi" type="text" placeholder="Please specify" autocomplete="off" value="'+esc(V[id+'x']||'')+'">'+(q.multi?'':'<button class="btn" id="spb">Continue</button>')+'</div>'+(q.multi?'<div class="err" id="err"></div><button class="btn" id="next">Continue</button>':'')}
  else if(q.t==='t'){h+='<input class="in" id="tin" type="text" autocomplete="off" maxlength="160" placeholder="'+esc(typeof q.ph==='function'?q.ph():q.ph)+'" value="'+esc(V[id]||'')+'"><div class="err" id="err"></div><button class="btn" id="next">Continue</button>'+(q.skipTxt?'<button class="link" id="skip">'+esc(q.skipTxt)+'</button>':'')}
  else if(q.t==='n'){var ph=typeof q.ph==='function'?q.ph():q.ph,sk=q.skip?q.skip():'',cur=q.get?q.get():V[id];h+='<input class="in" id="nin" type="text" inputmode="decimal" autocomplete="off" placeholder="'+esc(ph)+'" value="'+esc(cur||'')+'">'+(q.hint?'<p class="small" style="margin:8px 0 0">'+esc(q.hint())+'</p>':'')+'<div class="err" id="err"></div><button class="btn" id="next">Continue</button>'+(sk?'<button class="link" id="skip">'+esc(sk)+'</button>':'')}
  else if(q.t==='f'){h+='<div class="fld">'+q.fields.map(function(f,j){return '<div><label class="lbl" for="fl'+j+'">'+esc(f.l)+'</label><input class="in" id="fl'+j+'" type="text" inputmode="decimal" placeholder="'+esc(f.ph)+'" value="'+esc((V.web&&V.web[f.k])||'')+'"></div>'}).join('')+'</div><button class="btn" id="next">Continue</button><button class="link" id="skip">'+esc(q.skip)+'</button>'}
@@ -75,14 +77,27 @@ function question(i){
  root.innerHTML=h;
  $('#back').onclick=function(){i?question(i-1):hook()};
  function advance(){ev('Q'+(i+1)+' '+id);question(i+1)}
- function mirror(sk){var rem=V.ran==null?-1:order().length-i-1,nud=rem>1?' Just '+rem+' more to go.':rem===1?' One last question to go.':rem===0?' That was the last one. Your score is next.':'';var t=((sk&&q.ms)?q.ms:q.m)||'';return t?t+nud:''}
+ function mirror(sk){var rem=V.ran==null?-1:order().length-i-1,nud=rem>1?' Just '+rem+' more to go.':rem===1?' One last question to go.':rem===0?' That was the last one. Your score is next.':'';var t=((sk&&q.ms)?q.ms:(typeof q.m==='function'?q.m():q.m))||'';return t?t+nud:''}
  function done(sk){CARRY=mirror(sk);advance()}
  function skipPop(title,body,addTxt,onAdd,onSkip){var md=$('#modal');md.setAttribute('aria-label',title);$('#sheet').innerHTML='<h3 style="margin-bottom:8px">'+esc(title)+'</h3><p style="font-size:15px;color:var(--muted)">'+esc(body)+'</p><button class="btn" id="spadd" style="margin-top:14px">'+esc(addTxt)+'</button><button class="link" id="spskip" style="width:100%">Skip anyway</button>';md.classList.add('on');$('#spadd').onclick=function(){md.classList.remove('on');onAdd()};$('#spskip').onclick=function(){md.classList.remove('on');onSkip()}}
  if(q.t==='c'){
   var btns=document.querySelectorAll('.opt');
-  Array.prototype.forEach.call(btns,function(b){b.onclick=function(){if(tooSoon())return;
-   var j=+b.dataset.j;V[id]=j;
-   Array.prototype.forEach.call(btns,function(x){x.classList.remove('sel')});b.classList.add('sel');
+  if(q.multi){
+   var otherJ=o.length-1,all=(V[id+'all']||[]).slice(),paint=function(){Array.prototype.forEach.call(btns,function(x){var on=all.indexOf(+x.dataset.j)>-1;x.classList.toggle('sel',on);x.setAttribute('aria-pressed',on)});$('#spx').hidden=all.indexOf(otherJ)<0};
+   paint();
+   Array.prototype.forEach.call(btns,function(b){b.onclick=function(){if(tooSoon())return;var j=+b.dataset.j,at=all.indexOf(j);$('#err').textContent='';
+    if(at>-1)all.splice(at,1);else{if(all.length>=q.multi)all.shift();all.push(j)}
+    paint();if(j===otherJ&&all.indexOf(j)>-1)$('#spi').focus()}});
+   $('#next').onclick=function(){if(tooSoon())return;
+    if(!all.length){$('#err').textContent='Please pick at least one.';return}
+    var ox=$('#spi').value.trim();
+    if(all.indexOf(otherJ)>-1&&!ox){$('#err').textContent='Please say what the problem is, or pick another option.';$('#spi').focus();return}
+    V[id+'all']=all;V[id+'x']=all.indexOf(otherJ)>-1?ox:'';
+    var first=all.filter(function(x){return x!==otherJ})[0];V[id]=all[0]!==otherJ?all[0]:(first==null?null:first);
+    Array.prototype.forEach.call(btns,function(x){x.disabled=true});$('#next').disabled=true;done()};
+  }else Array.prototype.forEach.call(btns,function(b){b.onclick=function(){if(tooSoon())return;
+   var j=+b.dataset.j;V[id]=q.vm?q.vm[j]:j;if(q.vm)V[id+'d']=j;if(id==='ran')V.ranScale=(j===0);
+   Array.prototype.forEach.call(btns,function(x){x.classList.remove('sel');x.setAttribute('aria-checked','false')});b.classList.add('sel');b.setAttribute('aria-checked','true');
    if(/^Other/.test(o[j])){$('#spx').hidden=false;$('#spi').focus();$('#spb').onclick=function(){if(tooSoon())return;var v=$('#spi').value.trim();if(!v){$('#spi').focus();return}V[id+'x']=v;Array.prototype.forEach.call(btns,function(x){x.disabled=true});$('#spb').disabled=true;done()};return}
    Array.prototype.forEach.call(btns,function(x){x.disabled=true});done();
   }});
@@ -218,7 +233,7 @@ var FX={
  comps:['Name 2 or 3 competitors to learn from','Competitors show you what the market already responds to and what nobody is saying.']
 };
 var SC={
- 'd2c-ran':[['creatives',[0,5,10,16,20],'creative'],['tracking',[20,8,0],'tracking'],['breakeven',[15,8,0],'breakeven'],['repeat',[10,5,0],'repeat'],['channels',[6,4,8,10,0],'channel'],['webopt',[8,4,0],'webopt'],['webdrop',[7,7,7,7,7,0],'webdrop'],['runner',[3,5,2,4,0],'runner'],['ctypes',[4,2,2,5],'ctypes']],
+ 'd2c-ran':[['creatives',[0,5,10,16,20],'creative'],['tracking',[20,8,0],'tracking'],['breakeven',[15,8,0],'breakeven'],['repeat',[10,5,0],'repeat'],['channels',[6,4,8,10,0,4,8,10],'channel'],['webopt',[8,4,0],'webopt'],['webdrop',[7,7,7,7,7,0],'webdrop'],['runner',[3,5,2,4,0],'runner'],['ctypes',[4,2,2,5],'ctypes']],
  'd2c-new':[['budget',[8,14,18,20,6],'budget'],['goal',[12,13,15,5],'goal'],['cres',[2,8,14,20],'cres'],['wres',[0,8,16,20],'wres'],['serious',[15,12,6,2],'serious'],['comps',null,'comps']],
  'svc-ran':[['tracking',[20,8,0],'tracking'],['qualify',[15,12,6,0],'qualify'],['crm',[15,7,0],'crm'],['creatives',[0,5,10,16,20],'creative'],['ctypes',[4,2,2,5],'ctypes'],['funnel',[7,9,8,10],'funnel'],['runner',[3,5,2,4,0],'runner'],['budget',[3,6,9,10],'budget']],
  'coach-ran':null,'svc-new':null,'coach-new':null
@@ -286,7 +301,7 @@ function preview(){
  (isNew()?'<div class="leak" aria-live="polite"><h4>'+ZERO.h+'</h4><ol class="mv">'+ZERO.moves.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol><p class="small">'+ZERO.close+'</p></div>':lk?'<div class="leak" aria-live="polite"><p>'+LEAK[lk.key]+'</p><p class="small">That is one of three. The other two, and the fix for each, are in your plan.</p></div>':'<p style="text-align:center;color:var(--muted)">Most accounts at your stage have a few fixable leaks. Your strategy shows exactly where yours are and how to close them, step by step.</p>')+
  '<div class="card"><h4 style="margin-bottom:8px">Your strategy for '+esc(L.brand)+' includes</h4><ul class="incl">'+inc.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div>'+
  /* TODO(Rohit): swap this text excerpt for an anonymised screenshot captioned "A page from a real strategy (client details hidden)" once you send one. Until then the caption does not claim it is a real client page. */
- '<div class="card pgex"><h4>What a page in your plan looks like</h4><div class="xcp"><p><b>Fix 1: '+FX.tracking[0]+'</b></p><p>'+FX.tracking[1]+'</p><p><b>Fix 2: '+FX.creative[0]+'</b></p><p>'+FX.creative[1]+'</p><p><b>Fix 3: '+FX.breakeven[0]+'</b></p><p>'+FX.breakeven[1]+'</p></div><p class="small">Sample wording from the plan template. Your plan is built from your own answers.</p></div>'+
+ '<div class="card pgex"><h4>What a page in your plan looks like</h4><picture><source srcset="/sample-plan.webp" type="image/webp"><img class="pgimg" src="/sample-plan.png" width="488" height="1056" loading="lazy" alt="A page from a real Emveto strategy: why focus groups matter on Meta now, then one buyer persona with who they are, why they buy, how the brand stands apart and three ad angles."></picture><p class="small">A page from a real strategy (client details hidden). Yours is built from your own answers.</p></div>'+
  /* No refund line: there is no refund policy. */
  '<div class="card faq"><h4>Common questions</h4><h5>How long does my strategy take?</h5><p>Instantly on the page, plus a copy on WhatsApp.</p><h5>Is this generic advice?</h5><p>No. The groups, hooks and messages in your plan are built from your own answers, including your category, spend and numbers.</p><h5>What if my ads already work?</h5><p>Then the plan is about scale: which audiences to add, what to test next, and where the budget is leaking.</p></div>'+
  '<div class="card" style="text-align:center"><p class="costline">Also included: '+cost.charAt(0).toLowerCase()+cost.slice(1)+'.</p><div class="price">₹499 <small>+ 18% GST</small></div><p class="small">One-time payment. Instant access on this page and on WhatsApp.</p><button class="btn" id="pay">Unlock my 6-month strategy</button><p class="small" style="margin-top:10px">UPI, cards and netbanking. Secure payment by Cashfree.</p></div></div>';
