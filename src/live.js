@@ -63,7 +63,7 @@ capture=function(){
   L.name=$('#f1').value.trim();L.brand=$('#f2').value.trim();L.phone=$('#f3').value.trim();L.email=$('#f4').value.trim();
   var btn=$('#sub');btn.disabled=true;btn.textContent='Checking and saving...';
   post('/api/lead',{consent:true,token:PTOKEN||undefined,contact:{name:L.name,brand:L.brand,phone:L.phone,email:L.email},path:path(),score:score(),qualified:qualified(),answers:answersPayload(),tracking:tracking()})
-   .then(function(r){saveToken(r.token);LEAD_EVT=r.eventId;track('Lead',{},r.eventId);preview()})
+   .then(function(r){saveToken(r.token);LEAD_EVT=r.eventId;track('Lead',{},r.eventId);analyse(preview)})
    .catch(function(e){btn.disabled=false;btn.textContent='Show my score';showErr(e.message||'Could not save. Please try again.',e.suggest)});
  };
 };
@@ -206,6 +206,60 @@ pRet=function(){
  if(r.kpis.length)h+='<h3>Numbers to track</h3>'+lis(r.kpis.map(esc));
  h+='<h3>Consent and channel rules</h3>'+lis(['<b>WhatsApp:</b> business-initiated messages need opt-in and an approved template, and are billed by category and country.',IN()?'<b>SMS in India:</b> needs DLT registration and an opt-out. India’s data protection consent duties start in May 2027, so keep consent records from now.':'<b>Elsewhere:</b> check local law for your market, such as GDPR and PECR, or TCPA and CAN-SPAM.','Stop every flow the moment the person buys, and never message bought or scraped lists.']);
  return h};
+/* ---------- free first section: competition analysis, then locked sections that ask for payment ---------- */
+var FREE_BUSY=false;
+function startFreeIntel(cb){
+ if(FREE_BUSY||!TOKEN||DEEP.intel.s==='ready'){if(cb)cb();return}
+ FREE_BUSY=true;var tries=0;
+ var end=function(s,d){DEEP.intel=s==='ready'?{s:'ready',d:d}:{s:'failed'};FREE_BUSY=false;paintComp();if(cb)cb()};
+ (function go(){
+  api('/api/deep?token='+encodeURIComponent(TOKEN)+'&part=intel').then(function(r){
+   if(r.status==='ready')end('ready',r.data);else if(r.status==='failed')end('failed');
+   else if(++tries<20)setTimeout(go,4000);else end('failed');
+  }).catch(function(){if(++tries<20)setTimeout(go,5000);else end('failed')})})()}
+function analyse(next){
+ var cat=catName(),mk=mktName(),steps=['Reading the competitors you named','Finding who leads '+cat+' in '+mk,'Checking how they win and where the gap is','Scoring your ad health'];
+ root.innerHTML='<div class="screen load"><h2 class="q">Analysing your competition...</h2><p class="small">About 30 seconds. Your score and your first strategy section are being built from your answers.</p><ol class="anl">'+steps.map(function(t,i){return '<li id="an'+i+'" class="'+(i===0?'on':'')+'">'+esc(t)+'</li>'}).join('')+'</ol></div>';
+ var done=false,t0=Date.now(),k=0;
+ var tick=setInterval(function(){var a=$('#an'+k);if(a){a.className='ok'}k++;var b=$('#an'+k);if(b)b.className='on'},6500);
+ var fin=function(){if(done)return;done=true;clearInterval(tick);next()};
+ DEEP.intel={s:'wait'};
+ startFreeIntel(function(){setTimeout(fin,Math.max(0,6000-(Date.now()-t0)))});
+ setTimeout(fin,32000)}
+var LOCKS=function(){var pk=PACK();return [
+ ['Focus groups and ad angles','Your plan names '+pk.per.length+' focus groups for '+esc(catName())+' in '+esc(mktName())+', with the hooks, formats and offers for each stage of the funnel, and '+pk.ang.length+' ad angles to test first.'],
+ ['Content pillars','The content pillars to build, and how many new creatives to launch each week at your spend.'],
+ isD2C()?['Website CRO','Your store checked page by page against Emveto’s conversion checklist, starting where shoppers drop off.']:['Funnels','Your lead funnel step by step: where leads are lost and what to change.'],
+ ['Retention marketing','WhatsApp, SMS and email flows built from your answers: who to message, when, and what to say.'],
+ ['Growth vision','Your next 30 days, a 6-month roadmap and projections sized to your spend.'],
+ ['Media plan','Campaign structure and budget split for your first 30 days on Meta and Google.']]};
+function compInner(){
+ /* the free view: no wide table, no 'notes still being finalised' box (that is for the paid report) */
+ var h=pComp().replace(/^<h2>[^<]*<\/h2>/,'').replace(/<div class="tw"><table>[\s\S]*?<\/table><\/div>/,'__COMPS__').replace(/<div class="call[^"]*"><b>[^<]*<\/b>[^<]*Refresh this page in a minute\.<\/div>|<div class="call[^"]*">Your personalised notes are still being finalised[\s\S]*?<\/div>/,'');
+ var c=L.comps||[],rows=c.map(function(n){var d=domainOf(n);return '<div class="cmp"><b>'+esc(n)+'</b><span><a href="'+adlib(n)+'" target="_blank" rel="noopener">Their live Meta ads</a>'+(d?' · <a href="'+gtc(d)+'" target="_blank" rel="noopener">Their live Google ads</a>':'')+'</span></div>'}).join('');
+ return h.replace('__COMPS__',rows?'<div class="cmps">'+rows+'</div>':'')}
+function paintComp(){var el=$('#pvc');if(el)el.innerHTML=compInner()}
+function lockPanel(i){var t=LOCKS()[i];
+ return '<h3 style="margin:0 0 6px">'+esc(t[0])+'</h3><p>'+t[1]+'</p><div class="lockbox"><span class="locktag"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><rect x="1" y="6" width="10" height="7" rx="2" fill="#5E17EB"/><path d="M3 6V4a3 3 0 0 1 6 0v2" fill="none" stroke="#5E17EB" stroke-width="1.6"/></svg> Locked</span>'+
+  '<div class="bars" aria-hidden="true"><i></i><i></i><i class="s"></i><i></i><i></i><i class="s"></i></div></div>'+
+  '<div class="unl"><b>Unlock your full 6-month strategy</b><p class="small">All '+LOCKS().length+' sections above, built from your answers. One payment of ₹588.82 (₹499 + 18% GST). It opens on this page at once, and a copy goes to your WhatsApp and email.</p><button class="btn" type="button" data-unlock="1">Unlock my strategy</button></div>'}
+previewCard=function(){
+ var tabs=LOCKS().map(function(t,i){return '<button class="ptab" type="button" role="tab" aria-selected="false" data-lk="'+i+'"><svg width="10" height="12" viewBox="0 0 12 14" aria-hidden="true"><rect x="1" y="6" width="10" height="7" rx="2" fill="currentColor"/><path d="M3 6V4a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg> '+esc(t[0])+'</button>'}).join('');
+ return '<div class="card prev"><div class="eyebrow">Now the solution</div><h3>Part 1 of your strategy: competition analysis</h3><p class="small" style="margin:0 0 8px">Free. The rest of your strategy follows below.</p>'+
+  '<div class="ptabs" role="tablist"><button class="ptab on" type="button" role="tab" aria-selected="true" data-lk="-1">Competition analysis</button>'+tabs+'</div>'+
+  '<div id="pvc" class="pvc" role="tabpanel">'+compInner()+'</div><div id="pvl" class="pvl" role="tabpanel" hidden></div>'+
+  '<button class="btn" type="button" id="pvnext" style="margin-top:16px">Next: '+esc(LOCKS()[0][0])+'</button></div>'};
+function bindPreview(){
+ var tabs=document.querySelectorAll('.ptab'),pc=$('#pvc'),pl=$('#pvl'),nx=$('#pvnext');
+ if(!pc)return;
+ function show(i){
+  Array.prototype.forEach.call(tabs,function(b){var on=+b.dataset.lk===i;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+  if(i<0){pc.hidden=false;pl.hidden=true;nx.hidden=false;return}
+  pc.hidden=true;pl.hidden=false;pl.innerHTML=lockPanel(i);nx.hidden=true;stepBeacon('evt:locked_tab_view',913);
+  var u=pl.querySelector('[data-unlock]');if(u)u.onclick=function(){checkout()};
+  var t=document.querySelector('.ptab.on');if(t&&t.scrollIntoView)t.scrollIntoView({block:'nearest',inline:'center'})}
+ Array.prototype.forEach.call(tabs,function(b){b.onclick=function(){show(+b.dataset.lk)}});
+ nx.onclick=function(){show(0);var c=$('.prev');if(c&&c.scrollIntoView)c.scrollIntoView({block:'start'})}}
 function refreshDeep(){
  if(!PANES||!PANES.length||$('#deckroot').hidden)return;
  ['comp','cro','ret'].forEach(function(id){var el=$('#p-'+id);if(!el)return;for(var i=0;i<PANES.length;i++)if(PANES[i][0]===id){var y=window.scrollY;el.innerHTML=PANES[i][2]();if(CUR===id)window.scrollTo(0,y)}})}
@@ -265,6 +319,7 @@ function stepBeacon(step,idx){try{var b=JSON.stringify({sid:SID,step:step,idx:id
  question=function(i){var id=order()[i];if(id)stepBeacon('q:'+id,i);return _q.apply(this,arguments)};
  capture=function(){stepBeacon('contact',900);return _c.apply(this,arguments)};
  preview=function(){stepBeacon('result',910);stepBeacon('evt:score_view',911);var r=_p.apply(this,arguments);
+  try{bindPreview();if(DEEP.intel.s==='wait')startFreeIntel()}catch(e){}
   try{var pb=$('#pay');if(pb&&window.IntersectionObserver){var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){stepBeacon('evt:paywall_view',912);io.disconnect()}});io.observe(pb)}}catch(e){}
   return r};
  checkout=function(){stepBeacon('checkout',920);stepBeacon('evt:checkout_open',921);return _k.apply(this,arguments)};

@@ -30,7 +30,9 @@ module.exports = async (req, res) => {
   try {
     let lead = token ? await U.getLeadByToken(token) : null;
     if (!lead) return U.send(res, 404, { error: 'Unknown session' });
-    if (lead.status !== 'paid' && !TL.verify(token, url.searchParams.get('tv'))) return U.send(res, 200, { status: 'pending' });
+    // The competition insight (intel) is the free first section of the strategy: allowed before payment, once the quiz is finished (an email is on the lead). Every other part stays behind payment.
+    const freeIntel = part === 'intel' && lead.status !== 'paid' && !!(lead.contact && lead.contact.email);
+    if (lead.status !== 'paid' && !freeIntel && !TL.verify(token, url.searchParams.get('tv'))) return U.send(res, 200, { status: 'pending' });
     const have = D.partOf(lead, part);
     if (have) return U.send(res, 200, { status: 'ready', data: have });
     const ev = lead.events || [];
