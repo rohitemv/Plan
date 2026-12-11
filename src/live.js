@@ -75,7 +75,7 @@ checkout=function(){
  var gst=499*0.18,tot=499+gst;
  $('#sheet').innerHTML='<h3 style="margin-bottom:4px">Checkout</h3><p class="small">Secure payment by Cashfree. Your strategy unlocks as soon as the payment is confirmed.</p>'+
  '<div class="sum"><span>6-month growth strategy</span><span>₹499.00</span></div><div class="sum"><span>GST (18%)</span><span>₹'+gst.toFixed(2)+'</span></div><div class="sum t"><span>Total</span><span>₹'+tot.toFixed(2)+'</span></div>'+
- '<p class="small" style="margin:10px 0 0">You get: your personalised 6-month strategy, unlocked on this page as soon as payment is confirmed, plus a copy on WhatsApp.</p><div class="err" id="perr" role="alert"></div><button class="btn" id="ok" style="margin-top:14px">Pay ₹'+tot.toFixed(2)+'</button><button class="btn2" id="cx">Cancel</button>'+(legalLine(['terms','refund','privacy'])?'<p class="legal">'+legalLine(['terms','refund','privacy'])+'</p>':'');
+ '<p class="small" style="margin:10px 0 0">You get: your personalised 6-month strategy, unlocked on this page as soon as payment is confirmed, plus a copy on WhatsApp and email.</p><div class="err" id="perr" role="alert"></div><button class="btn" id="ok" style="margin-top:14px">Pay ₹'+tot.toFixed(2)+'</button><button class="btn2" id="cx">Cancel</button>'+(legalLine(['terms','refund','privacy'])?'<p class="legal">'+legalLine(['terms','refund','privacy'])+'</p>':'');
  $('#modal').setAttribute('aria-label','Checkout');$('#modal').classList.add('on');
  $('#cx').onclick=function(){$('#modal').classList.remove('on')};
  $('#ok').onclick=function(){
