@@ -39,8 +39,7 @@ function formProblem(){
 capture=function(){
  _capture();trackCustom('QuizCompleted');
  var err=$('#err');err.insertAdjacentHTML('beforebegin','<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:10px 0"><input type="checkbox" id="cns" style="margin-top:3px"><span>I agree to receive my score, plan and follow-up from Emveto on WhatsApp and email. I can opt out any time.</span></label>');
- $('#f3').setAttribute('placeholder','+91 98123 45678');
- function maybePartial(){
+  function maybePartial(){
   if(pSent||!$('#cns').checked)return;
   var n=$('#f1').value.trim(),ph=CC.checkPhone($('#f3').value),em=CC.checkEmail($('#f4').value);
   if(!n||!ph.ok||!em.ok)return;
@@ -49,7 +48,7 @@ capture=function(){
    .then(function(r){PTOKEN=r.token}).catch(function(){pSent=false});
  }
  ['f1','f2','f3','f4','cns'].forEach(function(id){var el=$('#'+id);el.addEventListener('input',function(){clearTimeout(pTimer);pTimer=setTimeout(maybePartial,1500)});el.addEventListener('change',function(){clearTimeout(pTimer);pTimer=setTimeout(maybePartial,800)})});
- $('#f3').addEventListener('blur',function(){var r=CC.checkPhone($('#f3').value);if($('#f3').value.trim().length>4)showErr(r.ok?'':r.error)});
+ $('#f3n').addEventListener('blur',function(){var r=CC.checkPhone($('#f3').value);if($('#f3n').value.trim().length>4)showErr(r.ok?'':r.error)});
  $('#f4').addEventListener('blur',function(){var r=CC.checkEmail($('#f4').value);if($('#f4').value.trim())showErr(r.ok?'':r.error,r.suggest)});
  $('#sub').onclick=function(){
   var pr=formProblem();if(pr){showErr(pr.m,pr.s);return}
@@ -243,4 +242,18 @@ function resumeFrom(t){
  var p=new URLSearchParams(location.search),t=p.get('t'),o=p.get('o');
  if(!t){try{t=localStorage.getItem('bg_token')}catch(e){}if(t&&!p.get('resume')){t=null}}
  if(t){if(o||p.get('resume')){saveToken(t);waitPaid(o||null)}else resumeFrom(t)}
+})();
+
+/* ---------- drop-off analytics: anonymous step beacons (see api/track.js and api/funnel.js) ---------- */
+var SID=(function(){var k='bg_sid',v=null;try{v=sessionStorage.getItem(k)}catch(e){}if(!v){v=(Math.random().toString(36).slice(2)+Date.now().toString(36)+Math.random().toString(36).slice(2)).slice(0,28);try{sessionStorage.setItem(k,v)}catch(e){}}return v})();
+function stepBeacon(step,idx){try{var b=JSON.stringify({sid:SID,step:step,idx:idx,path:path()});
+ if(navigator.sendBeacon&&navigator.sendBeacon('/api/track',new Blob([b],{type:'application/json'})))return;
+ fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:b,keepalive:true}).catch(function(){})}catch(e){}}
+(function(){
+ var _h=hook,_q=question,_c=capture,_p=preview,_k=checkout;
+ hook=function(){stepBeacon('landing',-1);return _h.apply(this,arguments)};
+ question=function(i){var id=order()[i];if(id)stepBeacon('q:'+id,i);return _q.apply(this,arguments)};
+ capture=function(){stepBeacon('contact',900);return _c.apply(this,arguments)};
+ preview=function(){stepBeacon('result',910);return _p.apply(this,arguments)};
+ checkout=function(){stepBeacon('checkout',920);return _k.apply(this,arguments)};
 })();

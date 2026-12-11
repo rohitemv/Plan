@@ -49,3 +49,21 @@ grant all on table public.leads to service_role;
 -- alter table leads add column if not exists report_ret jsonb;
 -- create index if not exists leads_status_idx on leads(status, created_at);
 -- update leads set scored_at = created_at where scored_at is null and status in ('lead','paid');
+
+-- Quiz drop-off analytics (run once). Anonymous: only a random session id and the screen reached.
+create table if not exists quiz_steps (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  sid text not null,
+  step text not null,
+  idx int not null,
+  path text
+);
+create index if not exists quiz_steps_step_idx on quiz_steps (step, created_at);
+alter table quiz_steps enable row level security;
+create or replace view quiz_funnel as
+  select path, step, min(idx) as idx,
+         count(distinct sid) as sessions,
+         count(distinct sid) filter (where created_at > now() - interval '7 days') as sessions_7d
+  from quiz_steps group by path, step;
+revoke all on quiz_funnel from anon, authenticated;

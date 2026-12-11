@@ -130,6 +130,7 @@ button{font-family:inherit}
 .mirror.on{display:block}
 .in{width:100%;border:2px solid var(--line);border-radius:14px;padding:14px 16px;font:600 16px var(--f);margin:0 0 10px}
 .in:focus{outline:none;border-color:var(--p)}
+.ph{display:flex;gap:8px}.ph select.in{width:46%;flex:none;padding:14px 8px;background:#fff}.ph input.in{flex:1;min-width:0}
 textarea.in{min-height:110px;resize:vertical}
 .lbl{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:10px 0 4px}
 .err{color:var(--clay);font-size:13px;min-height:18px;margin:2px 0}
@@ -645,15 +646,42 @@ function loader(){
   for(var n=0;n<lis.length;n++){if(p>=(n+1)*20)lis[n].className='done'}
   if(p>=100){clearInterval(t);setTimeout(capture,400)}},200);
 }
+
+/* WhatsApp field: country code dropdown + number, joined into one "+CC number" value in the hidden #f3 */
+var CCS=[['91','🇮🇳 India'],['971','🇦🇪 UAE'],['1','🇺🇸 USA / Canada'],['44','🇬🇧 UK'],['61','🇦🇺 Australia'],['65','🇸🇬 Singapore'],['966','🇸🇦 Saudi Arabia'],['974','🇶🇦 Qatar'],['965','🇰🇼 Kuwait'],['968','🇴🇲 Oman'],['973','🇧🇭 Bahrain'],['49','🇩🇪 Germany'],['33','🇫🇷 France'],['64','🇳🇿 New Zealand'],['27','🇿🇦 South Africa'],['60','🇲🇾 Malaysia'],['94','🇱🇰 Sri Lanka'],['977','🇳🇵 Nepal'],['880','🇧🇩 Bangladesh'],['92','🇵🇰 Pakistan']];
+function phoneField(){
+ var sel=$('#f3c'),inp=$('#f3n'),hid=$('#f3'),hint=$('#f3h');
+ var dflt=[ '91','1','44','61','971','49','91' ][V.market==null?0:V.market];
+ var cc=dflt,nat='';
+ if(L.phone){var m=String(L.phone).replace(/[^\d+]/g,'');if(m.charAt(0)==='+'){var best='';CCS.forEach(function(c){if(m.indexOf('+'+c[0])===0&&c[0].length>best.length)best=c[0]});if(best){cc=best;nat=m.slice(best.length+1)}}}
+ sel.value=cc;inp.value=nat;
+ function fmt(n){return cc==='91'&&n.length>5?n.slice(0,5)+' '+n.slice(5):n}
+ function sync(){
+  var raw=inp.value,d=raw.replace(/\D/g,'');
+  if(raw.trim().charAt(0)==='+'){var best='';CCS.forEach(function(c){if(d.indexOf(c[0])===0&&c[0].length>best.length)best=c[0]});if(best){cc=best;sel.value=best;d=d.slice(best.length)}}
+  else if(cc==='91'&&d.length===12&&d.indexOf('91')===0)d=d.slice(2);
+  d=d.replace(/^0+/,'');
+  if(cc==='91')d=d.slice(0,10);else d=d.slice(0,13);
+  if(inp.value!==fmt(d))inp.value=fmt(d);
+  hid.value=d?'+'+cc+' '+fmt(d):'';
+  var r=d&&window.ContactCheck?ContactCheck.checkPhone(hid.value):null;
+  hint.textContent=!d?'':(r&&r.ok?'We will WhatsApp +'+cc+' '+fmt(d)+'. Please check it is right.':(cc==='91'?'Enter the 10-digit mobile number ('+d.length+' so far).':''));
+  hint.style.color=r&&r.ok?'#17803d':'var(--muted)';
+  hid.dispatchEvent(new Event('input',{bubbles:true}));
+ }
+ sel.onchange=function(){cc=sel.value;sync()};
+ inp.oninput=sync;sync();
+}
 function capture(){
  setBar(97);
  root.innerHTML='<div class="screen"><h2 class="q">Your score is ready. Where should we send your plan?</h2>'+
  '<label class="lbl" for="f1">Your name</label><input class="in" id="f1" value="'+esc(L.name||'')+'" autocomplete="name">'+
  '<label class="lbl" for="f2">Business name</label><input class="in" id="f2" value="'+esc(L.brand||'')+'">'+
- '<label class="lbl" for="f3">WhatsApp number</label><input class="in" id="f3" value="'+esc(L.phone||(IN()?'+91 ':'+'))+'" inputmode="tel" autocomplete="tel">'+
+ '<label class="lbl" for="f3n">WhatsApp number</label><div class="ph"><select class="in" id="f3c" aria-label="Country code">'+CCS.map(function(c){return '<option value="'+c[0]+'">'+c[1]+' +'+c[0]+'</option>'}).join('')+'</select><input class="in" id="f3n" inputmode="numeric" autocomplete="tel-national" placeholder="'+(IN()?'98123 45678':'Phone number')+'"></div><input type="hidden" id="f3" value=""><div class="small" id="f3h" aria-live="polite"></div>'+
  '<label class="lbl" for="f4">Email</label><input class="in" id="f4" value="'+esc(L.email||'')+'" inputmode="email" autocomplete="email">'+
  '<div class="err" id="err"></div><button class="btn" id="sub">Show my score</button>'+
  '<p class="small" style="margin-top:10px">We send your score and unlock link on WhatsApp. No spam.</p></div>';
+ phoneField();
  $('#sub').onclick=function(){
   var n=$('#f1').value.trim(),b=$('#f2').value.trim(),p=$('#f3').value.replace(/[^\d+]/g,''),e=$('#f4').value.trim(),m='';
   if(!n)m='Please add your name.';else if(!b)m='Please add your business name.';else if(p.replace(/\D/g,'').length<10)m='Please add a valid WhatsApp number.';else if(!/^\S+@\S+\.\S+$/.test(e))m='Please add a valid email.';
@@ -1095,8 +1123,7 @@ function formProblem(){
 capture=function(){
  _capture();trackCustom('QuizCompleted');
  var err=$('#err');err.insertAdjacentHTML('beforebegin','<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:10px 0"><input type="checkbox" id="cns" style="margin-top:3px"><span>I agree to receive my score, plan and follow-up from Emveto on WhatsApp and email. I can opt out any time.</span></label>');
- $('#f3').setAttribute('placeholder','+91 98123 45678');
- function maybePartial(){
+  function maybePartial(){
   if(pSent||!$('#cns').checked)return;
   var n=$('#f1').value.trim(),ph=CC.checkPhone($('#f3').value),em=CC.checkEmail($('#f4').value);
   if(!n||!ph.ok||!em.ok)return;
@@ -1105,7 +1132,7 @@ capture=function(){
    .then(function(r){PTOKEN=r.token}).catch(function(){pSent=false});
  }
  ['f1','f2','f3','f4','cns'].forEach(function(id){var el=$('#'+id);el.addEventListener('input',function(){clearTimeout(pTimer);pTimer=setTimeout(maybePartial,1500)});el.addEventListener('change',function(){clearTimeout(pTimer);pTimer=setTimeout(maybePartial,800)})});
- $('#f3').addEventListener('blur',function(){var r=CC.checkPhone($('#f3').value);if($('#f3').value.trim().length>4)showErr(r.ok?'':r.error)});
+ $('#f3n').addEventListener('blur',function(){var r=CC.checkPhone($('#f3').value);if($('#f3n').value.trim().length>4)showErr(r.ok?'':r.error)});
  $('#f4').addEventListener('blur',function(){var r=CC.checkEmail($('#f4').value);if($('#f4').value.trim())showErr(r.ok?'':r.error,r.suggest)});
  $('#sub').onclick=function(){
   var pr=formProblem();if(pr){showErr(pr.m,pr.s);return}
@@ -1299,6 +1326,20 @@ function resumeFrom(t){
  var p=new URLSearchParams(location.search),t=p.get('t'),o=p.get('o');
  if(!t){try{t=localStorage.getItem('bg_token')}catch(e){}if(t&&!p.get('resume')){t=null}}
  if(t){if(o||p.get('resume')){saveToken(t);waitPaid(o||null)}else resumeFrom(t)}
+})();
+
+/* ---------- drop-off analytics: anonymous step beacons (see api/track.js and api/funnel.js) ---------- */
+var SID=(function(){var k='bg_sid',v=null;try{v=sessionStorage.getItem(k)}catch(e){}if(!v){v=(Math.random().toString(36).slice(2)+Date.now().toString(36)+Math.random().toString(36).slice(2)).slice(0,28);try{sessionStorage.setItem(k,v)}catch(e){}}return v})();
+function stepBeacon(step,idx){try{var b=JSON.stringify({sid:SID,step:step,idx:idx,path:path()});
+ if(navigator.sendBeacon&&navigator.sendBeacon('/api/track',new Blob([b],{type:'application/json'})))return;
+ fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:b,keepalive:true}).catch(function(){})}catch(e){}}
+(function(){
+ var _h=hook,_q=question,_c=capture,_p=preview,_k=checkout;
+ hook=function(){stepBeacon('landing',-1);return _h.apply(this,arguments)};
+ question=function(i){var id=order()[i];if(id)stepBeacon('q:'+id,i);return _q.apply(this,arguments)};
+ capture=function(){stepBeacon('contact',900);return _c.apply(this,arguments)};
+ preview=function(){stepBeacon('result',910);return _p.apply(this,arguments)};
+ checkout=function(){stepBeacon('checkout',920);return _k.apply(this,arguments)};
 })();
 
 </script>

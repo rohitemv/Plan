@@ -94,15 +94,42 @@ function loader(){
   for(var n=0;n<lis.length;n++){if(p>=(n+1)*20)lis[n].className='done'}
   if(p>=100){clearInterval(t);setTimeout(capture,400)}},200);
 }
+
+/* WhatsApp field: country code dropdown + number, joined into one "+CC number" value in the hidden #f3 */
+var CCS=[['91','🇮🇳 India'],['971','🇦🇪 UAE'],['1','🇺🇸 USA / Canada'],['44','🇬🇧 UK'],['61','🇦🇺 Australia'],['65','🇸🇬 Singapore'],['966','🇸🇦 Saudi Arabia'],['974','🇶🇦 Qatar'],['965','🇰🇼 Kuwait'],['968','🇴🇲 Oman'],['973','🇧🇭 Bahrain'],['49','🇩🇪 Germany'],['33','🇫🇷 France'],['64','🇳🇿 New Zealand'],['27','🇿🇦 South Africa'],['60','🇲🇾 Malaysia'],['94','🇱🇰 Sri Lanka'],['977','🇳🇵 Nepal'],['880','🇧🇩 Bangladesh'],['92','🇵🇰 Pakistan']];
+function phoneField(){
+ var sel=$('#f3c'),inp=$('#f3n'),hid=$('#f3'),hint=$('#f3h');
+ var dflt=[ '91','1','44','61','971','49','91' ][V.market==null?0:V.market];
+ var cc=dflt,nat='';
+ if(L.phone){var m=String(L.phone).replace(/[^\d+]/g,'');if(m.charAt(0)==='+'){var best='';CCS.forEach(function(c){if(m.indexOf('+'+c[0])===0&&c[0].length>best.length)best=c[0]});if(best){cc=best;nat=m.slice(best.length+1)}}}
+ sel.value=cc;inp.value=nat;
+ function fmt(n){return cc==='91'&&n.length>5?n.slice(0,5)+' '+n.slice(5):n}
+ function sync(){
+  var raw=inp.value,d=raw.replace(/\D/g,'');
+  if(raw.trim().charAt(0)==='+'){var best='';CCS.forEach(function(c){if(d.indexOf(c[0])===0&&c[0].length>best.length)best=c[0]});if(best){cc=best;sel.value=best;d=d.slice(best.length)}}
+  else if(cc==='91'&&d.length===12&&d.indexOf('91')===0)d=d.slice(2);
+  d=d.replace(/^0+/,'');
+  if(cc==='91')d=d.slice(0,10);else d=d.slice(0,13);
+  if(inp.value!==fmt(d))inp.value=fmt(d);
+  hid.value=d?'+'+cc+' '+fmt(d):'';
+  var r=d&&window.ContactCheck?ContactCheck.checkPhone(hid.value):null;
+  hint.textContent=!d?'':(r&&r.ok?'We will WhatsApp +'+cc+' '+fmt(d)+'. Please check it is right.':(cc==='91'?'Enter the 10-digit mobile number ('+d.length+' so far).':''));
+  hint.style.color=r&&r.ok?'#17803d':'var(--muted)';
+  hid.dispatchEvent(new Event('input',{bubbles:true}));
+ }
+ sel.onchange=function(){cc=sel.value;sync()};
+ inp.oninput=sync;sync();
+}
 function capture(){
  setBar(97);
  root.innerHTML='<div class="screen"><h2 class="q">Your score is ready. Where should we send your plan?</h2>'+
  '<label class="lbl" for="f1">Your name</label><input class="in" id="f1" value="'+esc(L.name||'')+'" autocomplete="name">'+
  '<label class="lbl" for="f2">Business name</label><input class="in" id="f2" value="'+esc(L.brand||'')+'">'+
- '<label class="lbl" for="f3">WhatsApp number</label><input class="in" id="f3" value="'+esc(L.phone||(IN()?'+91 ':'+'))+'" inputmode="tel" autocomplete="tel">'+
+ '<label class="lbl" for="f3n">WhatsApp number</label><div class="ph"><select class="in" id="f3c" aria-label="Country code">'+CCS.map(function(c){return '<option value="'+c[0]+'">'+c[1]+' +'+c[0]+'</option>'}).join('')+'</select><input class="in" id="f3n" inputmode="numeric" autocomplete="tel-national" placeholder="'+(IN()?'98123 45678':'Phone number')+'"></div><input type="hidden" id="f3" value=""><div class="small" id="f3h" aria-live="polite"></div>'+
  '<label class="lbl" for="f4">Email</label><input class="in" id="f4" value="'+esc(L.email||'')+'" inputmode="email" autocomplete="email">'+
  '<div class="err" id="err"></div><button class="btn" id="sub">Show my score</button>'+
  '<p class="small" style="margin-top:10px">We send your score and unlock link on WhatsApp. No spam.</p></div>';
+ phoneField();
  $('#sub').onclick=function(){
   var n=$('#f1').value.trim(),b=$('#f2').value.trim(),p=$('#f3').value.replace(/[^\d+]/g,''),e=$('#f4').value.trim(),m='';
   if(!n)m='Please add your name.';else if(!b)m='Please add your business name.';else if(p.replace(/\D/g,'').length<10)m='Please add a valid WhatsApp number.';else if(!/^\S+@\S+\.\S+$/.test(e))m='Please add a valid email.';

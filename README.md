@@ -56,3 +56,5 @@ Rebuild the page after editing `src/`: `python3 build.py`. Run the checks: `node
 WhatsApp texts go out only between 9am and 9pm in the recipient's time zone. The 17 WhatsApp templates are in `lib/messages.js` (name `bg_<key>`); create them in Interakt and get them approved.
 
 **Contact checks:** `lib/contactcheck.js` (browser and server) and `lib/validate.js` (adds an MX lookup on the email domain). Tests: `node test/run.js`.
+
+**Drop-off analytics:** run the "Quiz drop-off analytics" block at the end of `supabase/schema.sql` once. Then open `https://<site>/api/funnel?key=<ADMIN_KEY>` to see how many visitors reached each screen and where they leave. Data is anonymous (random session id + screen name).
