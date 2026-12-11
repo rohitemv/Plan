@@ -134,6 +134,13 @@ button{font-family:inherit}
 @media(min-width:760px){.land .stick{display:none}.land{padding-bottom:60px}}
 .land .ab-tm{align-items:start;gap:20px}.land .ab-fo{gap:20px}.land .ab-fo .f{padding:20px}
 @media(max-width:759px){.land .ab-press{gap:10px 12px}.land .ab-press div{width:100px;height:48px}}
+/* mobile: the hero no longer fills the whole screen, so there is no empty band under the button */
+@media(max-width:759px){
+ .land .hero-t{min-height:0;padding:20px 0 8px}
+ .land .hero-t .sub{margin-bottom:22px}
+ .land .ab-stats{margin-top:28px}
+ .land .ab-h,.land .ab-hs{margin-top:40px}
+}
 .log{display:none}.ai{border:1px solid var(--line);border-left:4px solid var(--p);border-radius:12px;padding:6px 16px 12px;margin:22px 0;background:#faf8ff}
 </style>
 </head>
