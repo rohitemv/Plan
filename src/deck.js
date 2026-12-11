@@ -186,14 +186,20 @@ function pGrowth(){
 
 /* ---------- commercials ---------- */
 function allServices(){
- var q=function(){return IN()?'Quoted on scope after your call':'Quoted on scope'};
+ var q=IN()?'Quoted on scope after your call':'Quoted on scope';
  var rows=[['Meta and Google ads management','Campaign structure, creative testing, optimisation and reporting','In the packages above'],
- ['UGC and ad creatives','Creator videos, UGC, static ads and carousels, briefed from your personas and hooks',IN()?'Unlimited creatives in Package 2 and above; stand-alone UGC '+q().toLowerCase():q()],
- ['Shopify development','New store build, theme setup, product pages, checkout and speed fixes from the audit in this plan',IN()?q():'From $999'],
- ['Social media management','Monthly content calendar, reels, carousels, posting and community replies',IN()?q():'$499 and $649 a month'],
+ ['UGC and ad creatives','Creator videos, UGC, static ads and carousels, briefed from your personas and hooks',IN()?'Unlimited creatives in Package 2 and above. UGC reel packs below.':q],
+ ['Shopify development','New store build, theme setup, product pages, checkout and speed fixes from the audit in this plan',IN()?q:'From $999'],
+ ['Social media management','Monthly content calendar, reels, carousels, posting and community replies',IN()?'From ₹30,000 a month. Plans below.':'$499 and $649 a month'],
  ['Retention marketing','WhatsApp and email flows, broadcasts, CRM set-up',IN()?'In Package 3 and above':'In every slab'],
  ['Website CRO and management','Fixes from your page-by-page audit, A/B tests, ongoing updates',IN()?'In Package 3 and above':'In every slab']];
- return '<h3>All services</h3>'+tbl(['Service','What you get','Fee'],rows)+'<p class="small">Services with no fixed price are quoted once we know your scope. We will go through them on your strategy call.</p>'}
+ var h='<h3>All services</h3>'+tbl(['Service','What you get','Fee'],rows);
+ if(IN()){
+  h+='<h3>UGC reels</h3><p class="small">User-generated-style reels for your top-of-funnel and scaling campaigns, priced per batch. Pick the batch that matches your monthly creative volume.</p><div class="pg">'+[['Starter','₹40,000','5 reels · ₹8,000 per reel'],['Growth','₹65,000','10 reels · ₹6,500 per reel'],['Scale','₹1,00,000','20 reels · ₹5,000 per reel']].map(function(p){return '<div class="pbox"><span class="bt">UGC · '+p[0]+'</span><span class="bp">'+p[1]+'</span><span class="bd">'+p[2]+'</span></div>'}).join('')+'</div>';
+  h+='<p class="small">Process: you pick a batch, we share scripts for approval, you send the products, a 50% advance starts the shoot, reels are delivered within 10 working days, and up to 2 rounds of changes are free.</p>';
+  h+='<h3>Social media management</h3><p class="small">Running your Instagram, so the page behind your ads looks active to new visitors. Priced per month.</p><div class="pg">'+[['₹30,000','/mo','15 posts a month: 5 reels and 10 posts. Stories on alternate days.'],['₹45,000','/mo','20 posts a month: 8 reels and 12 posts. Stories every day.']].map(function(p){return '<div class="pbox"><span class="bt">Social media</span><span class="bp">'+p[0]+'<small>'+p[1]+'</small></span><span class="bd">'+p[2]+'</span></div>'}).join('')+'</div>';
+ }
+ return h+'<p class="small">Services with no fixed price are quoted once we know your scope. We will go through them on your strategy call. GST extra.</p>'}
 function pComm(){
  var q=qualified(),h='<h2>Commercials</h2><p class="lede">If you would like Emveto to run this plan with you, here is how the work and fees are structured. Look through the commercials, then book your strategy call at the end.</p>';
  h+='<div class="xo" id="xo"><div class="xo-l"><span class="xo-tag">Limited time offer</span><div class="xo-big">1 MONTH FREE</div><p>Commit for 2 months and get the third month free. Confirm before the timer ends: we bill the retainer for 2 months and the third month is on us.</p></div><div class="xo-r"><div class="xo-lab">Offer ends in</div><div class="xo-clock">'+['Hours','Mins','Secs'].map(function(u){return '<div class="xo-u"><b>--</b><span>'+u+'</span></div>'}).join('')+'</div><div class="xo-end" id="xoend"></div></div></div>';
