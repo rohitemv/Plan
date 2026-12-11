@@ -2,22 +2,41 @@ var root=$('#root'),bar=$('#bar').firstElementChild;
 function setBar(p){bar.style.width=Math.max(0,Math.min(100,p))+'%'}
 function num(s){var n=parseFloat(String(s).replace(/[^\d.]/g,''));return isFinite(n)?n:NaN}
 
+
+/* ---------- progress (survives a reload), page title, step label ---------- */
+var PROG_KEY='plan.quiz.v1';
+function setTitle(t){try{document.title=t?t+' | Brand Growth':'Brand Growth'}catch(e){}}
+function saveProg(i){try{localStorage.setItem(PROG_KEY,JSON.stringify({v:1,i:i,V:V,L:{name:L.name||'',brand:L.brand||'',phone:L.phone||'',email:L.email||'',comps:L.comps||[]},tok:(window.PTOKEN_GET?PTOKEN_GET():null),at:Date.now()}))}catch(e){}}
+function loadProg(){try{var d=JSON.parse(localStorage.getItem(PROG_KEY)||'null');if(d&&d.v===1&&d.i>0&&d.V&&typeof d.V==='object')return d}catch(e){}return null}
+function clearProg(){try{localStorage.removeItem(PROG_KEY)}catch(e){}}
+/* Total steps for the label. Until "have you run ads" is answered we show the longest path for the business type picked so far. */
+function stepTotal(){
+ if(V.ran!=null)return order().length;
+ var r=V.ran,b=V.bt;V.ran=0;if(V.bt==null)V.bt=0;var n=order().length;V.ran=r;V.bt=b;return n}
+function stepLabel(i){var t=stepTotal(),s='Question '+(i+1)+' of '+t;
+ if(i>=9){var m=Math.max(1,Math.round((t-i)*0.2));s+=' · About '+m+(m===1?' minute':' minutes')+' left'}
+ return s}
+var CARRY='';   // the short acknowledgement from the last answer, shown at the top of the next question so the tap never waits
+
 /* ---------- screens ---------- */
 function hook(){
- setBar(0);window.scrollTo(0,0);
- root.innerHTML='<div class="land"><div class="hero-t"><div class="eyebrow">Brand Growth: get your free score</div>'+
+ setBar(0);window.scrollTo(0,0);setTitle('');
+ var sv=loadProg();
+ root.innerHTML='<div class="land"><div class="hero-t">'+(sv?'<div class="resume" id="resume" role="region" aria-label="Quiz in progress"><p>You have a quiz in progress. Pick up where you left off?</p><div class="rb"><button class="btn" id="rs">Resume</button><button class="link" id="ro">Start over</button></div></div>':'')+'<div class="eyebrow">Brand Growth: get your free score</div>'+
  '<h1>Are you spending money to <span class="hl">grow your brand</span> or contributing to Meta’s / Google’s revenue?</h1>'+
  '<p class="sub">Still thinking about it? Answer a few questions to define your challenges and numbers, then get your score to see exactly where you stand and what steps to take next.</p>'+
- '<div class="cta"><button class="btn" id="go">Start My Growth Journey</button><p class="small">Takes 3 to 5 minutes. Your score is free.</p></div></div>'+
+ '<div class="cta"><button class="btn" id="go">Start My Growth Journey</button><p class="small">24 to 30 questions, about 8 minutes. Your score is free.</p></div></div>'+
  abStats()+
  '<div class="ab-h">Trusted by D2C brands, service businesses and coaches</div>'+abMarquee()+
- '<div class="ab-h">As featured in</div>'+abPress()+
+ /* TODO(Rohit): "As featured in" strip removed from the landing page because one logo has no name ("Featured publication"). Restore abPress() once every logo is named. */
  '<div class="ab-h">What founders say about working with Emveto</div>'+abTest(3)+
  '<div class="ab-h">Experience across 5 markets</div>'+abMarkets()+
  '<div class="ab-h">Meet the founders</div>'+abFounders()+
  '<div class="ab-final"><div class="cta"><button class="btn" id="go2">Start My Growth Journey</button><p class="small">Your score is free. Pay only if you want the full 6-month strategy.</p></div></div>'+
  '<div class="stick" id="stick"><button class="btn" id="go3">Start My Growth Journey</button></div></div>';
  $('#go').onclick=$('#go2').onclick=$('#go3').onclick=function(){ev('QuizStart');question(0)};
+ if(sv){$('#rs').onclick=function(){V=sv.V;L=L||{};L.name=sv.L.name;L.brand=sv.L.brand;L.phone=sv.L.phone;L.email=sv.L.email;L.comps=sv.L.comps||[];if(sv.tok&&window.PTOKEN_SET)PTOKEN_SET(sv.tok);ev('QuizResume','from question '+(sv.i+1));question(sv.i)};
+  $('#ro').onclick=function(){clearProg();V={};L={comps:[]};if(window.PTOKEN_SET)PTOKEN_SET(null);var r=$('#resume');if(r)r.parentNode.removeChild(r)}}
  try{var st=$('#stick'),vis={a:true,b:false};
   var upd=function(){st.classList.toggle('on',!vis.a&&!vis.b)};
   var io=new IntersectionObserver(function(es){es.forEach(function(e){vis[e.target.id==='go'?'a':'b']=e.isIntersecting});upd()});
@@ -36,57 +55,84 @@ function loadDemo(i){var d=DEMOS[i];V={};L={comps:[]};for(var k in d.v)V[k]=d.v[
  L.name='Asha Rao';L.brand='Sample Business';L.phone='+91 98765 43210';L.email='asha@example.com';ev('QuizStart','sample path '+path());capture()}
 
 function question(i){
- var ord=order(),id=ord[i];if(!id){return loader()}
+ var ord=order(),id=ord[i];if(!id){saveProg(i);return loader()}
+ saveProg(i);
+ var m0=$('#modal');if(m0)m0.classList.remove('on');   // a dialog from the last step must never follow you to this one
  var q=Q[id],qt=typeof q.q==='function'?q.q():q.q,o=typeof q.o==='function'?q.o():q.o;
  var total=ord.length+(V.ran==null?9:0);setBar(((i+1)/(total+2))*100);
- var h='<div class="screen"><div class="nav2"><button class="link" id="back">'+(i?'← Back':'← Start')+'</button><span class="small">'+(V.ran==null?'Question '+(i+1):(i+1)+' of '+ord.length)+'</span></div><h2 class="q">'+esc(qt)+'</h2>'+(i===0?'<div class="qnote"><b>Please take this quiz seriously.</b> Your score and your 6-month strategy are built only from your answers. Rushed or guessed answers will give you a weaker score and a weaker plan, and you will never find out what you are really missing out on.</div>':'');
+ var lbl=stepLabel(i);setTitle(lbl.split(' · ')[0]);
+ var carry=q.t==='cap'?'':CARRY;CARRY='';
+ var born=Date.now(),tooSoon=function(){return Date.now()-born<350};   // ignore a second tap that lands on the new screen
+ var h='<div class="screen"><div class="nav2"><button class="link" id="back">'+(i?'← Back':'← Start')+'</button><span class="small steplbl">'+esc(lbl)+'</span></div>'+(carry?'<div class="carry" role="status"><span class="ck">✓</span>'+esc(carry)+'</div>':'')+'<h2 class="q">'+esc(qt)+'</h2>'+(i===0?'<div class="qnote"><b>Please take this quiz seriously.</b> Your score and your 6-month strategy are built only from your answers. Rushed or guessed answers will give you a weaker score and a weaker plan, and you will never find out what you are really missing out on.</div>':'');
+ if(q.t==='cap')return capStep(i,h,tooSoon);
  if(q.t==='c'){h+='<div class="opts">'+o.map(function(x,j){return '<button class="opt'+(V[id]===j?' sel':'')+'" data-j="'+j+'">'+esc(x)+'</button>'}).join('')+'</div><div class="sp" id="spx" hidden><input class="in" id="spi" type="text" placeholder="Please specify" autocomplete="off"><button class="btn" id="spb">Continue</button></div>'}
  else if(q.t==='t'){h+='<input class="in" id="tin" type="text" autocomplete="off" maxlength="160" placeholder="'+esc(typeof q.ph==='function'?q.ph():q.ph)+'" value="'+esc(V[id]||'')+'"><div class="err" id="err"></div><button class="btn" id="next">Continue</button>'+(q.skipTxt?'<button class="link" id="skip">'+esc(q.skipTxt)+'</button>':'')}
  else if(q.t==='n'){var ph=typeof q.ph==='function'?q.ph():q.ph,sk=q.skip?q.skip():'',cur=q.get?q.get():V[id];h+='<input class="in" id="nin" type="text" inputmode="decimal" autocomplete="off" placeholder="'+esc(ph)+'" value="'+esc(cur||'')+'">'+(q.hint?'<p class="small" style="margin:8px 0 0">'+esc(q.hint())+'</p>':'')+'<div class="err" id="err"></div><button class="btn" id="next">Continue</button>'+(sk?'<button class="link" id="skip">'+esc(sk)+'</button>':'')}
  else if(q.t==='f'){h+='<div class="fld">'+q.fields.map(function(f,j){return '<div><label class="lbl" for="fl'+j+'">'+esc(f.l)+'</label><input class="in" id="fl'+j+'" type="text" inputmode="decimal" placeholder="'+esc(f.ph)+'" value="'+esc((V.web&&V.web[f.k])||'')+'"></div>'}).join('')+'</div><button class="btn" id="next">Continue</button><button class="link" id="skip">'+esc(q.skip)+'</button>'}
  else{h+='<textarea class="in" id="min" placeholder="'+esc(q.ph)+'">'+esc(L.comps.join('\n'))+'</textarea><button class="btn" id="next">Continue</button><button class="link" id="skip">Skip, I am not sure</button>'}
- h+='<div class="mirror" id="mir" aria-live="polite"></div></div>';
+ h+='</div>';
  root.innerHTML=h;
  $('#back').onclick=function(){i?question(i-1):hook()};
  function advance(){ev('Q'+(i+1)+' '+id);question(i+1)}
- function mirror(sk){var m=$('#mir'),rem=V.ran==null?-1:order().length-i-1,nud=rem>1?' Just '+rem+' more to go.':rem===1?' One last question to go.':rem===0?' That was the last one. Your score is next.':'';m.innerHTML='<span class="ck">✓</span>'+esc((sk&&q.ms)?q.ms:q.m)+esc(nud);m.className='mirror on'}
- function done(sk){mirror(sk);setTimeout(advance,1700)}
- function skipPop(title,body,addTxt,onAdd,onSkip){$('#sheet').innerHTML='<h3 style="margin-bottom:8px">'+esc(title)+'</h3><p style="font-size:15px;color:var(--muted)">'+esc(body)+'</p><button class="btn" id="spadd" style="margin-top:14px">'+esc(addTxt)+'</button><button class="link" id="spskip" style="width:100%">Skip anyway</button>';$('#modal').classList.add('on');$('#spadd').onclick=function(){$('#modal').classList.remove('on');onAdd()};$('#spskip').onclick=function(){$('#modal').classList.remove('on');onSkip()}}
+ function mirror(sk){var rem=V.ran==null?-1:order().length-i-1,nud=rem>1?' Just '+rem+' more to go.':rem===1?' One last question to go.':rem===0?' That was the last one. Your score is next.':'';var t=((sk&&q.ms)?q.ms:q.m)||'';return t?t+nud:''}
+ function done(sk){CARRY=mirror(sk);advance()}
+ function skipPop(title,body,addTxt,onAdd,onSkip){var md=$('#modal');md.setAttribute('aria-label',title);$('#sheet').innerHTML='<h3 style="margin-bottom:8px">'+esc(title)+'</h3><p style="font-size:15px;color:var(--muted)">'+esc(body)+'</p><button class="btn" id="spadd" style="margin-top:14px">'+esc(addTxt)+'</button><button class="link" id="spskip" style="width:100%">Skip anyway</button>';md.classList.add('on');$('#spadd').onclick=function(){md.classList.remove('on');onAdd()};$('#spskip').onclick=function(){md.classList.remove('on');onSkip()}}
  if(q.t==='c'){
   var btns=document.querySelectorAll('.opt');
-  Array.prototype.forEach.call(btns,function(b){b.onclick=function(){
+  Array.prototype.forEach.call(btns,function(b){b.onclick=function(){if(tooSoon())return;
    var j=+b.dataset.j;V[id]=j;
    Array.prototype.forEach.call(btns,function(x){x.classList.remove('sel')});b.classList.add('sel');
-   if(/^Other/.test(o[j])){$('#spx').hidden=false;$('#spi').focus();$('#spb').onclick=function(){var v=$('#spi').value.trim();if(!v){$('#spi').focus();return}V[id+'x']=v;Array.prototype.forEach.call(btns,function(x){x.disabled=true});$('#spb').disabled=true;done()};return}
+   if(/^Other/.test(o[j])){$('#spx').hidden=false;$('#spi').focus();$('#spb').onclick=function(){if(tooSoon())return;var v=$('#spi').value.trim();if(!v){$('#spi').focus();return}V[id+'x']=v;Array.prototype.forEach.call(btns,function(x){x.disabled=true});$('#spb').disabled=true;done()};return}
    Array.prototype.forEach.call(btns,function(x){x.disabled=true});done();
   }});
  }else if(q.t==='t'){
-  $('#next').onclick=function(){var v=$('#tin').value.trim(),ok;
+  $('#next').onclick=function(){if(tooSoon())return;var v=$('#tin').value.trim(),ok;
    if(q.kind==='text')ok=v.length>=2;
    else if(q.kind==='ig')ok=/^@?[A-Za-z0-9._]{2,30}$/.test(v)||/instagram\.com\/[A-Za-z0-9._]+/i.test(v);
    else ok=/^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(\/\S*)?$/i.test(v);
    if(!ok){$('#err').textContent=q.kind==='text'?'Please type a short answer, or skip this one.':q.kind==='ig'?'Please enter your Instagram link or handle, like @yourbrand.':'Please enter your website, like yourbrand.com.';return}
    V[id]=v;$('#next').disabled=true;done()};
-  if(q.skipTxt)$('#skip').onclick=function(){V[id]='';$('#skip').disabled=true;done()};
+  if(q.skipTxt)$('#skip').onclick=function(){if(tooSoon())return;V[id]='';$('#skip').disabled=true;done()};
  }else if(q.t==='n'){
-  $('#next').onclick=function(){var n=(q.parse||num)($('#nin').value);if(!(n>0)){$('#err').textContent='Please enter a number greater than zero.';return}
+  $('#next').onclick=function(){if(tooSoon())return;var n=(q.parse||num)($('#nin').value);if(!(n>0)){$('#err').textContent='Please enter a number greater than zero.';return}
    if(q.set&&n<(IN()?1000:50)){$('#err').textContent='Please enter the full monthly amount, for example '+(IN()?'45000':'1200')+'.';return}
    if(q.set)q.set(n);else V[id]=n;$('#next').disabled=true;done()};
-  if(sk)$('#skip').onclick=function(){V.budgetAmt=null;V.budget=4;$('#skip').disabled=true;done()};
+  if(sk)$('#skip').onclick=function(){if(tooSoon())return;V.budgetAmt=null;V.budget=4;$('#skip').disabled=true;done()};
  }else if(q.t==='f'){
   function webGo(){var w={};q.fields.forEach(function(f,j){var x=$('#fl'+j).value.trim();if(x)w[f.k]=x});
    if(!Object.keys(w).length){skipPop('Skip your website numbers?','Your strategy includes an analysis of your website numbers. If you skip this, that analysis will be left blank.','Add my numbers',function(){$('#fl0').focus()},function(){V.web={};$('#next').disabled=true;$('#skip').disabled=true;done(true)});return}
    V.web=w;$('#next').disabled=true;$('#skip').disabled=true;done()}
-  $('#next').onclick=webGo;$('#skip').onclick=webGo;
+  $('#next').onclick=function(){if(!tooSoon())webGo()};$('#skip').onclick=function(){if(!tooSoon())webGo()};
  }else{
   function fin(list){if(!list.length){skipPop('Skip competitor names?','Your strategy includes a competition analysis built from the competitors you name. If you skip this, the competition analysis will be left blank.','Add competitors',function(){$('#min').focus()},function(){L.comps=[];$('#next').disabled=true;$('#skip').disabled=true;done(true)});return}
    L.comps=list;$('#next').disabled=true;$('#skip').disabled=true;done()}
-  $('#next').onclick=function(){fin($('#min').value.split(/\n|,/).map(function(s){return s.trim()}).filter(Boolean).slice(0,3))};
-  $('#skip').onclick=function(){fin([])};
+  $('#next').onclick=function(){if(tooSoon())return;fin($('#min').value.split(/\n|,/).map(function(s){return s.trim()}).filter(Boolean).slice(0,3))};
+  $('#skip').onclick=function(){if(tooSoon())return;fin([])};
  }
 }
+
+function phoneMarkup(){return '<div class="ph"><select class="in" id="f3c" aria-label="Country code">'+CCS.map(function(c){return '<option value="'+c[0]+'">'+c[1]+' +'+c[0]+'</option>'}).join('')+'</select><input class="in" id="f3n" inputmode="numeric" autocomplete="tel-national" placeholder="'+(IN()?'98123 45678':'Phone number')+'"></div><input type="hidden" id="f3" value=""><div class="small" id="f3h" aria-live="polite"></div>'}
+/* Overwritten in live.js: saves the partial lead (name + WhatsApp) with stage "quiz_partial". */
+function capPartial(){}
+/* Capture step after the "about your business" block, before the diagnostic questions. Email and consent stay on the final screen. */
+function capStep(i,h,tooSoon){
+ h+='<p class="small" style="margin:-4px 0 14px">We will send your score to this number. No spam.</p>'+
+ '<label class="lbl" for="f1">Your name</label><input class="in" id="f1" value="'+esc(L.name||'')+'" autocomplete="name">'+
+ '<label class="lbl" for="f3n">WhatsApp number</label>'+phoneMarkup()+
+ '<label class="lbl" for="f2">Business name</label><input class="in" id="f2" value="'+esc(L.brand||'')+'" autocomplete="organization">'+
+ '<div class="err" id="err" role="alert"></div><button class="btn" id="next">Continue</button></div>';
+ root.innerHTML=h;phoneField();
+ $('#back').onclick=function(){question(i-1)};
+ $('#next').onclick=function(){
+  if(tooSoon())return;
+  var n=$('#f1').value.trim(),b=$('#f2').value.trim(),p=$('#f3').value.trim(),m='',cc=window.ContactCheck?ContactCheck.checkPhone(p):null;
+  if(!n)m='Please add your name.';else if(cc?!cc.ok:p.replace(/\D/g,'').length<10)m=cc&&cc.error?cc.error:'Please add a valid WhatsApp number.';else if(!b)m='Please add your business name.';
+  if(m){$('#err').textContent=m;return}
+  L.name=n;L.brand=b;L.phone=p;$('#next').disabled=true;
+  capPartial();ev('Q'+(i+1)+' cap');CARRY='';question(i+1)};
+}
 function loader(){
- setBar(94);
+ setBar(94);CARRY='';setTitle('Building your plan');
  var steps=['Reading your answers','Reading your website','Mapping audiences and creative angles','Building your funnel and budget split','Plan ready'];
  root.innerHTML='<div class="screen load"><h2 class="q">Building your plan…</h2><div class="pb"><i id="pbi"></i></div><ul class="ticks" id="tk">'+steps.map(function(s){return '<li>'+esc(s)+'</li>'}).join('')+'</ul></div>';
  var p=0,lis=document.querySelectorAll('#tk li');
@@ -121,15 +167,19 @@ function phoneField(){
  inp.oninput=sync;sync();
 }
 function capture(){
- setBar(97);
+ setBar(97);setTitle('Your details');
+ var pre=!!(L.name&&L.brand&&L.phone);
  root.innerHTML='<div class="screen"><h2 class="q">Your score is ready. Where should we send your plan?</h2>'+
+ (pre?'<div id="cdet" hidden>':'')+
  '<label class="lbl" for="f1">Your name</label><input class="in" id="f1" value="'+esc(L.name||'')+'" autocomplete="name">'+
  '<label class="lbl" for="f2">Business name</label><input class="in" id="f2" value="'+esc(L.brand||'')+'">'+
- '<label class="lbl" for="f3n">WhatsApp number</label><div class="ph"><select class="in" id="f3c" aria-label="Country code">'+CCS.map(function(c){return '<option value="'+c[0]+'">'+c[1]+' +'+c[0]+'</option>'}).join('')+'</select><input class="in" id="f3n" inputmode="numeric" autocomplete="tel-national" placeholder="'+(IN()?'98123 45678':'Phone number')+'"></div><input type="hidden" id="f3" value=""><div class="small" id="f3h" aria-live="polite"></div>'+
+ '<label class="lbl" for="f3n">WhatsApp number</label>'+phoneMarkup()+
+ (pre?'</div><p class="small" id="csum" style="margin:0 0 4px">Your score goes to <b id="csn"></b> on WhatsApp. <button class="link" id="cedit" style="display:inline;padding:0 0 0 4px;font-weight:700">Change</button></p>':'')+
  '<label class="lbl" for="f4">Email</label><input class="in" id="f4" value="'+esc(L.email||'')+'" inputmode="email" autocomplete="email">'+
  '<div class="err" id="err"></div><button class="btn" id="sub">Show my score</button>'+
  '<p class="small" style="margin-top:10px">We send your score and unlock link on WhatsApp. No spam.</p></div>';
  phoneField();
+ if(pre){$('#csn').textContent=$('#f3').value||L.phone;$('#cedit').onclick=function(){$('#cdet').hidden=false;$('#csum').hidden=true;$('#f1').focus()}}
  $('#sub').onclick=function(){
   var n=$('#f1').value.trim(),b=$('#f2').value.trim(),p=$('#f3').value.replace(/[^\d+]/g,''),e=$('#f4').value.trim(),m='';
   if(!n)m='Please add your name.';else if(!b)m='Please add your business name.';else if(p.replace(/\D/g,'').length<10)m='Please add a valid WhatsApp number.';else if(!/^\S+@\S+\.\S+$/.test(e))m='Please add a valid email.';
@@ -192,18 +242,44 @@ function fixes(){
 }
 function spend0(){if(V.budgetAmt>0)return V.budgetAmt;var i=V.budget==null?0:V.budget;return (IN()?SPEND0_IN:SPEND0_US)[i]}
 function spendAt(m){var mul=[1,1,1.25,1.5,1.75,2];var step=IN()?5000:100;if(m===0)return Math.round(spend0());return Math.round(spend0()*mul[m]/step)*step}
+
+/* ---------- free score: four sub-scores out of 25 and the single biggest leak (deterministic) ---------- */
+/* TODO(Rohit): sub-score weights are a first pass. Each area is the average of the scored answers that belong to it, scaled to 25.
+   Open question: do you want to set per-answer weights, and what leak copy should people who have never run ads see? */
+var SUBS=[['Tracking and measurement','Tracking',['tracking','breakeven']],['Creative and content','Creative',['creatives','ctypes','cres','comps']],['Conversion','Conversion',['webopt','webdrop','wres','qualify','funnel','follow']],['Retention and repeat','Retention',['repeat','channels','crm','rflows','rrate','rtools','rreview','past','nurture']]];
+var SUBX={rflows:[0,0.34,0.67,1],rrate:[0,0.34,0.67,1,null],rtools:[0.5,0.5,1,0],rreview:[1,0.5,0],past:[1,0.5,0],nurture:[0,0.5,1],follow:[1,0.75,0.4,0]};
+var LEAK={
+ Tracking:'Your biggest leak is tracking. You cannot see which ads actually make money, so every budget call is a guess. Fix Pixel and Conversions API events before you spend another rupee on creative, because nothing else compounds until this is right.',
+ Creative:'Your biggest leak is creative. You are running too few variations to learn anything, so the algorithm never finds your buyer. Your plan starts with a weekly creative test, not a bigger budget.',
+ Conversion:'Your biggest leak is the site. Traffic is arriving and leaving, and the fix is on the page, not in the ad account. Your plan starts with the drop-off points that cost the most orders.',
+ Retention:'Your biggest leak is repeat purchase. You are paying to acquire customers you never sell to twice. Your plan starts with the post-purchase sequence that turns one order into three.'
+};
+function itemFrac(k){
+ var it=null;SC[path()].forEach(function(x){if(x[0]===k)it=x});
+ if(k==='comps')return (L.comps&&L.comps.length)?1:null;     // skipped: unknown, not zero
+ if(it){var v=V[k];if(v==null)return null;var mx=maxOf(it);return mx?((it[1][v]||0)/mx):null}
+ var a=SUBX[k];if(!a||V[k]==null)return null;var f=a[V[k]];return f==null?null:f}
+function subScores(){var ord=order();return SUBS.map(function(g){var t=0,n=0;g[2].forEach(function(k){if(ord.indexOf(k)<0)return;var f=itemFrac(k);if(f==null)return;t+=f;n++});return {name:g[0],key:g[1],known:n>0,pts:n?Math.round(25*t/n):12}})}
+function biggestLeak(subs){var lo=null;subs.forEach(function(x){if(x.known&&(lo===null||x.pts<lo.pts))lo=x});return lo}   // ties go to the earlier area; unknown areas are never named
 function pathLabel(){return {'d2c-ran':'a D2C brand that has run ads without the results it wanted','d2c-new':'a D2C brand getting started with ads','svc-ran':'a service business that has run ads without the results it wanted','svc-new':'a service business getting started with ads','coach-ran':'a coach or consultant who has run ads without the results wanted','coach-new':'a coach or consultant getting started with ads'}[path()]}
 
 /* ---------- preview (free) ---------- */
 function preview(){
- setBar(100);ev('ResultViewed');
- var s=score(),b=band(s),C=2*Math.PI*52,off=C*(1-s/100);
+ setBar(100);ev('ResultViewed');clearProg();setTitle('Your score');
+ var s=score(),b=band(s),C=2*Math.PI*52,off=C*(1-s/100),subs=subScores(),lk=isNew()?null:biggestLeak(subs);
+ var inc=deckIncludes(),cost=inc.pop();
+ var rows=subs.map(function(x){return '<div class="sb'+(lk&&lk.key===x.key?' lk':'')+'"><span class="sl">'+x.name+'</span><div class="sbar" role="meter" aria-label="'+x.name+'" aria-valuemin="0" aria-valuemax="25" aria-valuenow="'+x.pts+'"><i style="width:'+(x.pts*4)+'%"></i></div><b>'+x.pts+'/25</b>'+(x.known?'':'<em class="small">Not enough answers</em>')+'</div>'}).join('');
  var h='<div class="screen"><div class="eyebrow">Your '+scoreName()+'</div><h2 class="q">'+esc(L.name.split(' ')[0])+', your score is ready.</h2>'+
  '<svg class="ring" width="150" height="150" viewBox="0 0 120 120" role="img" aria-label="Score '+s+' out of 100"><circle cx="60" cy="60" r="52" fill="none" stroke="#E8E5F0" stroke-width="11"/><circle cx="60" cy="60" r="52" fill="none" stroke="#5E17EB" stroke-width="11" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'" transform="rotate(-90 60 60)"/><text x="60" y="64" text-anchor="middle" font-size="30" font-weight="800" fill="#14082E" font-family="Open Sans,sans-serif">'+s+'</text><text x="60" y="82" text-anchor="middle" font-size="11" fill="#5F5B6B" font-family="Open Sans,sans-serif">out of 100</text></svg>'+
  '<div style="text-align:center"><span class="band '+b[0]+'">'+b[1]+'</span></div>'+
- '<p style="text-align:center;color:var(--muted)">'+(isNew()?'You are planning to start in '+esc(mktName())+'. Here is what to get right before you spend.':'Most accounts at your stage have a few fixable leaks. Your strategy shows exactly where yours are and how to close them, step by step.')+'</p>'+
- '<div class="card"><h4 style="margin-bottom:8px">Your strategy for '+esc(L.brand)+' includes</h4><ul class="incl">'+deckIncludes().map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div>'+
- '<div class="card" style="text-align:center"><div class="price">₹499 <small>+ 18% GST</small></div><p class="small">One-time payment. Instant access on this page and on WhatsApp.</p><button class="btn" id="pay">Unlock my 6-month strategy</button><p class="small" style="margin-top:10px">UPI, cards and netbanking. Secure payment by Cashfree.</p></div></div>';
+ '<div class="subs" role="group" aria-label="Your score by area">'+rows+'</div>'+
+ (lk?'<div class="leak" aria-live="polite"><p>'+LEAK[lk.key]+'</p><p class="small">That is one of three. The other two, and the fix for each, are in your plan.</p></div>':'<p style="text-align:center;color:var(--muted)">'+(isNew()?'You are planning to start in '+esc(mktName())+'. Here is what to get right before you spend.':'Most accounts at your stage have a few fixable leaks. Your strategy shows exactly where yours are and how to close them, step by step.')+'</p>')+
+ '<div class="card"><h4 style="margin-bottom:8px">Your strategy for '+esc(L.brand)+' includes</h4><ul class="incl">'+inc.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div>'+
+ /* TODO(Rohit): swap this text excerpt for an anonymised screenshot captioned "A page from a real strategy (client details hidden)" once you send one. Until then the caption does not claim it is a real client page. */
+ '<div class="card pgex"><h4>What a page in your plan looks like</h4><div class="xcp"><p><b>Fix 1: '+FX.tracking[0]+'</b></p><p>'+FX.tracking[1]+'</p><p><b>Fix 2: '+FX.creative[0]+'</b></p><p>'+FX.creative[1]+'</p><p><b>Fix 3: '+FX.breakeven[0]+'</b></p><p>'+FX.breakeven[1]+'</p></div><p class="small">Sample wording from the plan template. Your plan is built from your own answers.</p></div>'+
+ /* TODO(Rohit): the first answer says nothing about WhatsApp or email delivery until you confirm the channel. No refund line until you confirm the policy. */
+ '<div class="card faq"><h4>Common questions</h4><h5>How long does my strategy take?</h5><p>It unlocks the moment payment clears.</p><h5>Is this generic advice?</h5><p>No. The groups, hooks and messages in your plan are built from your own answers, including your category, spend and numbers.</p><h5>What if my ads already work?</h5><p>Then the plan is about scale: which audiences to add, what to test next, and where the budget is leaking.</p></div>'+
+ '<div class="card" style="text-align:center"><p class="costline">Also included: '+cost.charAt(0).toLowerCase()+cost.slice(1)+'.</p><div class="price">₹499 <small>+ 18% GST</small></div><p class="small">One-time payment. Instant access on this page and on WhatsApp.</p><button class="btn" id="pay">Unlock my 6-month strategy</button><p class="small" style="margin-top:10px">UPI, cards and netbanking. Secure payment by Cashfree.</p></div></div>';
  root.innerHTML=h;
  $('#pay').onclick=checkout;
 }
@@ -213,7 +289,7 @@ function checkout(){
  $('#sheet').innerHTML='<h3 style="margin-bottom:4px">Checkout</h3><p class="small">Prototype only: no real payment happens. The live version opens Cashfree here.</p>'+
  '<div class="sum"><span>6-month growth strategy</span><span>₹499.00</span></div><div class="sum"><span>GST (18%)</span><span>₹'+gst.toFixed(2)+'</span></div><div class="sum t"><span>Total</span><span>₹'+tot.toFixed(2)+'</span></div>'+
  '<button class="btn" id="ok" style="margin-top:14px">Simulate successful payment</button><button class="link" id="cx" style="width:100%">Cancel</button>';
- $('#modal').classList.add('on');
+ $('#modal').setAttribute('aria-label','Checkout');$('#modal').classList.add('on');
  $('#cx').onclick=function(){$('#modal').classList.remove('on')};
  $('#ok').onclick=function(){
   $('#modal').classList.remove('on');st.paid=true;

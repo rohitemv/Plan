@@ -8,6 +8,7 @@ function tracking(){return {fbp:getCookie('_fbp'),fbc:getCookie('_fbc'),url:loca
 function api(path,opt){return fetch(path,opt).then(function(r){return r.json().then(function(j){if(!r.ok){var er=new Error(j.error||'Request failed');er.suggest=j.suggest;throw er}return j})})}
 function post(path,body){return api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}
 function track(name,data,id){try{if(window.fbq)fbq('track',name,data||{},id?{eventID:id}:undefined)}catch(e){}}
+window.PTOKEN_GET=function(){return PTOKEN};window.PTOKEN_SET=function(t){PTOKEN=t};
 function saveToken(t){TOKEN=t;try{localStorage.setItem('bg_token',t)}catch(e){}}
 
 function initPixel(id){
@@ -21,7 +22,7 @@ function answerText(k){var q=Q[k];if(k==='site'||k==='insta'||k==='hero'||k==='c
  if(k==='web'){var w=V.web||{},p=[];if(w.bounce)p.push('Bounce '+w.bounce+'%');if(w.atc)p.push('Add-to-cart '+w.atc+'%');if(w.dur)p.push('Session '+w.dur+'s');if(w.cr)p.push('Conversion '+w.cr+'%');return p.join(', ')||'Skipped'}
  if(k==='aov')return V.aov?money(V.aov):'';
  var a=lab(k);if(V[k+'x'])a+=' ('+V[k+'x']+')';return a}
-function qaList(){var out=[];try{order().forEach(function(k){var q=Q[k];out.push({q:typeof q.q==='function'?q.q():q.q,a:answerText(k)})})}catch(e){}return out}
+function qaList(){var out=[];try{order().forEach(function(k){if(k==='cap')return;var q=Q[k];out.push({q:typeof q.q==='function'?q.q():q.q,a:answerText(k)})})}catch(e){}return out}
 function answersPayload(){
  var labels={};try{order().forEach(function(k){labels[k]=lab(k)})}catch(e){}
  return {qa:qaList(),site:V.site||'',insta:V.insta||'',comps:L.comps||[],labels:labels,marketLabel:mktName(),catLabel:catName(),offerLabel:V.bt===2?lab('offer'):'',raw:V};
@@ -36,6 +37,10 @@ function formProblem(){
  if(!n)return {m:'Please add your name.'};if(!b)return {m:'Please add your business name.'};
  if(!ph.ok)return {m:ph.error};if(!em.ok)return {m:em.error,s:em.suggest};
  return null}
+/* capture step after the business questions: save name + WhatsApp straight away as a partial lead (stage quiz_partial). No email or consent yet, so nothing is sent to them. */
+capPartial=function(){
+ try{post('/api/partial',{stage:'quiz_partial',token:PTOKEN||undefined,contact:{name:L.name,brand:L.brand,phone:L.phone},path:path(),score:score(),qualified:qualified(),answers:answersPayload(),tracking:tracking()})
+  .then(function(r){PTOKEN=r.token;saveProg(order().indexOf('cap')+1)}).catch(function(){})}catch(e){}};
 capture=function(){
  _capture();trackCustom('QuizCompleted');
  var err=$('#err');err.insertAdjacentHTML('beforebegin','<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:10px 0"><input type="checkbox" id="cns" style="margin-top:3px"><span>I agree to receive my score, plan and follow-up from Emveto on WhatsApp and email. I can opt out any time.</span></label>');
@@ -69,7 +74,7 @@ checkout=function(){
  $('#sheet').innerHTML='<h3 style="margin-bottom:4px">Checkout</h3><p class="small">Secure payment by Cashfree. Your strategy unlocks as soon as the payment is confirmed.</p>'+
  '<div class="sum"><span>6-month growth strategy</span><span>₹499.00</span></div><div class="sum"><span>GST (18%)</span><span>₹'+gst.toFixed(2)+'</span></div><div class="sum t"><span>Total</span><span>₹'+tot.toFixed(2)+'</span></div>'+
  '<div class="err" id="perr"></div><button class="btn" id="ok" style="margin-top:14px">Pay ₹'+tot.toFixed(2)+'</button><button class="link" id="cx" style="width:100%">Cancel</button>';
- $('#modal').classList.add('on');
+ $('#modal').setAttribute('aria-label','Checkout');$('#modal').classList.add('on');
  $('#cx').onclick=function(){$('#modal').classList.remove('on')};
  $('#ok').onclick=function(){
   var b=$('#ok');b.disabled=true;b.textContent='Opening payment...';
