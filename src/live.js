@@ -233,7 +233,9 @@ bookAction=function(){
 };
 
 /* reminder links: continue where the person stopped */
-function resumeFrom(t){
+function resumeFrom(t,n){
+ n=n||0;
+ if(!n){root.hidden=false;root.innerHTML='<div class="screen load"><h2 class="q">Opening your strategy...</h2><p class="small">One moment.</p></div>'}
  api('/api/report?token='+encodeURIComponent(t)+(TV?'&tv='+encodeURIComponent(TV):'')).then(function(r){
   if(r.status==='paid'){TOKEN=t;return applyReport(r,null)}
   return api('/api/resume?token='+encodeURIComponent(t)).then(function(d){
@@ -241,7 +243,7 @@ function resumeFrom(t){
    saveToken(t);PTOKEN=t;pSent=true;root.hidden=false;
    if(d.status==='lead')preview();else capture();
   });
- }).catch(function(){hook()});
+ }).catch(function(){if(n<3)return setTimeout(function(){resumeFrom(t,n+1)},2500);hook()});   // a slow or failed call must not drop a paying customer on the landing page
 }
 
 /* start: resume after a payment redirect or a returning visit */
