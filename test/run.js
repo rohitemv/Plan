@@ -42,7 +42,7 @@ const mk = (method, url, body, headers = {}) => {
 };
 const run = (h, req) => new Promise((resolve) => { const res = { headers: {}, setHeader() {}, end(b) { let j = null; try { j = b ? JSON.parse(b) : null; } catch (e) { j = { html: b }; } resolve({ code: res.statusCode, json: j }); } }; h(req, res); });
 
-const lead = require('../api/lead'), order = require('../api/create-order'), hook = require('../api/webhook-cashfree'), report = require('../api/report');
+const deepApi = require('../api/deep'), lead = require('../api/lead'), order = require('../api/create-order'), hook = require('../api/webhook-cashfree'), report = require('../api/report');
 const G = require('../lib/generate'), I = require('../lib/integrations');
 const VAL = require('../lib/validate'); VAL._lookups.resolveMx = async (d) => (d === 'nomail.test' ? Promise.reject(Object.assign(new Error('x'), { code: 'ENOTFOUND' })) : [{ exchange: 'mx.' + d, priority: 1 }]);
 const partial = require('../api/partial'), resume = require('../api/resume'), stage = require('../api/stage'), unsub = require('../api/unsub'), intent = require('../api/intent'), cron = require('../api/cron'), FL = require('../lib/flows'), MSG = require('../lib/messages');
@@ -115,6 +115,15 @@ const payload = (oid) => JSON.stringify({ type: 'PAYMENT_SUCCESS_WEBHOOK', data:
   });
   await test('report after payment: returns strategy data', async () => {
     const r = await run(report, mk('GET', '/api/report?token=' + token)); assert.strictEqual(r.json.status, 'paid'); assert.strictEqual(r.json.ai.site.positioning, 'p'); assert.strictEqual(r.json.contact.brand, 'Sample');
+  });
+  await test('deep parts: unknown part rejected, unpaid is pending, paid builds and stores the part, report returns it', async () => {
+    assert.strictEqual((await run(deepApi, mk('GET', '/api/deep?token=' + token + '&part=zzz'))).code, 400);
+    const unpaid = (await run(lead, mk('POST', '/api/lead', Object.assign({}, JSON.parse(JSON.stringify(body)), { contact: Object.assign({}, body.contact, { email: 'deep@d.co' }) })))).json.token;
+    assert.strictEqual((await run(deepApi, mk('GET', '/api/deep?token=' + unpaid + '&part=ret'))).json.status, 'pending');
+    const r = await run(deepApi, mk('GET', '/api/deep?token=' + token + '&part=ret')); assert.strictEqual(r.json.status, 'ready'); assert.ok(Array.isArray(r.json.data.flows));
+    const row = rows.find((x) => x.token === token); assert.ok(row.report_ret);
+    assert.ok((await run(report, mk('GET', '/api/report?token=' + token))).json.parts.ret);
+    assert.strictEqual((await run(deepApi, mk('GET', '/api/deep?token=nope&part=ret'))).code, 404);
   });
   await test('late webhook: report endpoint confirms with Cashfree itself', async () => {
     const b2 = JSON.parse(JSON.stringify(body)); b2.contact.email = 'c@d.co';

@@ -25,6 +25,7 @@ module.exports = async (req, res) => {
     U.send(res, 200, {
       status: 'paid', reportStatus: lead.report_status, deadline: lead.offer_deadline,
       path: lead.path, answers: lead.answers, contact: lead.contact, score: lead.score, ai: lead.report || null,
+      parts: { cro: lead.report_cro || null, intel: lead.report_intel || null, ret: lead.report_ret || null },
     });
   } catch (e) {
     console.error('report', e.message);

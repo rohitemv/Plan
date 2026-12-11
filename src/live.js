@@ -16,7 +16,7 @@ function initPixel(id){
  fbq('init',id);fbq('track','PageView');
 }
 
-function answerText(k){var q=Q[k];if(k==='site'||k==='insta')return V[k]||'Skipped';
+function answerText(k){var q=Q[k];if(k==='site'||k==='insta'||k==='hero'||k==='cust')return V[k]||'Skipped';
  if(k==='comps')return L.comps&&L.comps.length?L.comps.join(', '):'Skipped';
  if(k==='web'){var w=V.web||{},p=[];if(w.bounce)p.push('Bounce '+w.bounce+'%');if(w.atc)p.push('Add-to-cart '+w.atc+'%');if(w.dur)p.push('Session '+w.dur+'s');if(w.cr)p.push('Conversion '+w.cr+'%');return p.join(', ')||'Skipped'}
  if(k==='aov')return V.aov?money(V.aov):'';
@@ -106,7 +106,7 @@ function waitPaid(orderId){
 function applyReport(r,orderId){
  var a=r.answers||{};V=a.raw||{};
  L.name=r.contact.name;L.brand=r.contact.brand;L.phone=r.contact.phone;L.email=r.contact.email;L.comps=a.comps||[];
- AI=r.ai||null;st.paid=true;st.deadline=r.deadline?new Date(r.deadline).getTime():Date.now()+72*3600*1000;
+ AI=r.ai||null;st.paid=true;DEEP={cro:{s:'wait'},intel:{s:'wait'},ret:{s:'wait'}};loadDeep(r.parts);st.deadline=r.deadline?new Date(r.deadline).getTime():Date.now()+72*3600*1000;
  if(orderId)track('Purchase',{value:588.82,currency:'INR'},orderId);
  openDeck();
 }
@@ -131,6 +131,91 @@ var _pPillars=pPillars;pPillars=function(){
 var _pRet=pRet;pRet=function(){
  var h=_pRet();if(!AI)return h;
  return h+aiBox('Message drafts',tbl(['Flow','Channel','Draft'],AI.retention.map(function(m){return [esc(m.flow),esc(m.channel),esc(m.copy)]}))+'<p class="small">WhatsApp marketing messages need opt-in and an approved template before sending.</p>')};
+
+/* ---------- personalised parts: audit, competitor research, retention ---------- */
+var DEEP={cro:{s:'wait'},intel:{s:'wait'},ret:{s:'wait'}};
+function aovLow(){return isD2C()&&V.aov>0&&V.aov<(IN()?3000:40)}
+function firstHero(){var h=heroList();return h[0]||''}
+function forYou(extra){
+ var hl=heroList(),h=hl.length?'Built around <b>'+esc(hl.join(', '))+'</b>':'Built around your '+esc(catName())+' offer';
+ if(V.cust)h+=' and your best customer: <i>'+esc(V.cust)+'</i>';
+ return call('<b>For '+esc(L.brand)+':</b> '+h+'. '+(extra||''))}
+function loadingBox(t){return '<div class="call"><b>'+t+'</b><br><span class="small">This takes about a minute. The page fills in by itself, so you can read the other tabs meanwhile.</span></div>'}
+function failBox(){return call('We could not finish this part automatically. Our team has been told and will send it to you on WhatsApp.',true)}
+function bl(t,a,c){return '<div class="dcard"><h4>'+t+'</h4>'+(a&&a.length?lis(a.map(esc)):'<p class="small">Nothing to report.</p>')+'</div>'}
+function pageBlock(k,t,p){
+ var h='<h3>'+t+'</h3>';
+ if(!p)return h+'<p class="small">Not available.</p>';
+ if(!p.seen)h+=call('We could not read your '+t.toLowerCase()+' automatically'+(k==='cart'?' (a cart opens empty, so we judge only what a shopper can see)':'')+'. The points below are checks to run, not findings.',true);
+ return h+'<div class="g3">'+bl('Observation',p.observation)+bl('Opportunities',p.opportunities)+bl('Actionables',p.actionables)+'</div>'}
+function aovStatic(){
+ var a=V.aov,th=IN()?Math.ceil(a*1.3/100)*100:Math.ceil(a*1.3/5)*5,hl=heroList(),p=hl[0]||'your best seller',b=esc(L.brand);
+ return {shipping_threshold:'Your average order is '+money(a)+'. A free-shipping threshold of '+money(th)+' (about 30% above it) gives shoppers a reason to add one more item.',ideas:[
+ {title:'Bundle around '+p,how:'Build a "'+b+' starter set" that pairs '+p+(hl[1]?' with '+hl[1]:' with its natural companion')+' and price it a little under the separate total. Show the saving on the product page and in the cart.',why:'A bundle makes the larger basket feel like the sensible choice.'},
+ {title:'Free-shipping bar',how:'Add a cart bar: "Add '+money(th-a)+' more for free delivery". Threshold: '+money(th)+'.',why:'People add small items to clear a visible gap.'},
+ {title:'Quantity breaks',how:'Offer 2 for a slightly lower unit price and 3 for a lower one still, on '+p+'.',why:'Works best on products that are used up or gifted.'},
+ {title:'Add-on in the cart',how:'Show one low-priced item that goes with the cart contents, with one tap to add.',why:'Small add-ons convert at the moment of highest intent.'},
+ {title:'Post-purchase offer',how:'On the thank-you page, offer a related item at a bundle price for the next few minutes, only if the offer is real.',why:'The buyer has already paid, so the extra step is small.'},
+ {title:'Gift sets',how:'Package '+p+' as a gift set with a note card for occasions.',why:'Gift buyers spend more and do not compare prices as hard.'}]}}
+function aovBlock(aov,ai){
+ var h='<h3>Raise your order value</h3>'+call('Your average order value is <b>'+money(V.aov)+'</b>, under '+(IN()?'₹3,000':'$40')+'. At this level, ad costs eat most of the margin on a first order. These ideas raise what each order is worth, so every ad rupee goes further.'.replace(/ad rupee/,IN()?'ad rupee':'ad dollar'));
+ h+=call('<b>Free-shipping threshold:</b> '+esc(aov.shipping_threshold));
+ h+=tbl(['Idea','How to set it up','Why it works'],aov.ideas.map(function(i){return ['<b>'+esc(i.title)+'</b>',esc(i.how),esc(i.why)]}));
+ return h+(ai?'':'<p class="small">Based on your answers. The live audit refines these once it has read your store.</p>')}
+var _pCro=pCro;pCro=function(){
+ var d=DEEP.cro,h='<h2>Website CRO for '+esc(L.brand)+'</h2><p class="lede">We read '+esc(V.site||'your website')+' and matched it page by page against Emveto’s conversion checklist.</p>'+forYou();
+ if(d.s==='wait')return h+loadingBox('Reading your website and matching it to the checklist...')+(aovLow()?aovBlock(aovStatic(),false):'');
+ if(d.s==='failed'||!d.d||!d.d.applies)return h+failBox()+_pCro()+(aovLow()?aovBlock(aovStatic(),false):'');
+ var c=d.d;
+ [['home','Home page'],['collection','Collection page'],['product','Product page'],['cart','Cart page']].forEach(function(x){h+=pageBlock(x[0],x[1],c.pages[x[0]])});
+ if(aovLow())h+=aovBlock(c.aov||aovStatic(),!!c.aov);
+ if(c.notes&&c.notes.length)h+='<p class="small">'+c.notes.map(esc).join(' ')+'</p>';
+ return h+call('We read what is visible on your public pages. Things that need a logged-in store or analytics are marked as checks. We do not promise a specific uplift: measure each change before and after.')};
+function intelCard(){
+ var d=DEEP.intel;if(d.s==='wait')return loadingBox('Looking up what leading brands in your niche are doing...');
+ if(d.s==='failed'||!d.d||!d.d.leaders||!d.d.leaders.length)return '';
+ var h='<h3>What leading brands in your niche are doing</h3>';
+ if(d.d.headline)h+=call('<b>'+esc(d.d.headline)+'</b>',true);
+ h+='<p class="small">Every figure below comes with its source. Where we found no reliable figure, we show none.</p>';
+ d.d.leaders.forEach(function(l){
+  h+='<div class="dcard" style="margin-bottom:12px"><h4>'+esc(l.name)+'</h4><p>'+esc(l.why_leader)+'</p>'+
+  (l.facts.length?lis(l.facts.map(function(f){return esc(f.stat)+' (<a href="'+esc(f.source)+'" target="_blank" rel="noopener">source</a>)'})):'')+
+  (l.how_they_win.length?'<p><b>How they do it:</b></p>'+lis(l.how_they_win.map(esc)):'')+
+  (l.gap_for_you?'<p class="small"><b>What it means for '+esc(L.brand)+':</b> '+esc(l.gap_for_you)+'</p>':'')+'</div>'});
+ return h+call('Brands like these already run the playbook in this plan. Every month without it is a month they add customers and you stay where you are.',true)}
+var _pComp2=pComp;pComp=function(){return _pComp2().replace(/^(<h2>[^<]*<\/h2>)/,'$1'+forYou())+intelCard()};
+['pFocus','pPillars','pGrowth'].forEach(function(n){var o=window[n];window[n]=function(){var h=o();return h.replace(/^(<h2>[^<]*<\/h2>)/,'$1'+forYou(n==='pGrowth'?'':''))}});
+if(typeof pFunnels==='function'){var _pFun=pFunnels;pFunnels=function(){return _pFun().replace(/^(<h2>[^<]*<\/h2>)/,'$1'+forYou())}}
+var _pRet0=pRet;
+pRet=function(){
+ var d=DEEP.ret,base=_pRet0;
+ var h='<h2>Retention plan for '+esc(L.brand)+'</h2>'+forYou();
+ if(d.s==='wait')return h+loadingBox('Building your retention plan from your answers...')+'<h3>Meanwhile: the basics</h3>'+base().replace(/^<h2>[^<]*<\/h2>/,'');
+ if(d.s==='failed'||!d.d||!d.d.flows||!d.d.flows.length)return h+failBox()+base().replace(/^<h2>[^<]*<\/h2>/,'');
+ var r=d.d;
+ h+='<h3>What your answers tell us</h3>'+tbl(['Area','What we found','What to do'],r.diagnosis.map(function(x){return ['<b>'+esc(x.area)+'</b>',esc(x.finding),esc(x.fix)]}));
+ h+='<h3>Flows to set up</h3>'+tbl(['Flow','Trigger','Channel and timing','Message draft','Why it suits you'],r.flows.map(function(f){return ['<b>'+esc(f.name)+'</b>',esc(f.trigger),esc(f.channel)+'<br><span class="mini">'+esc(f.timing)+'</span>',esc(f.copy),esc(f.why)]}));
+ if(r.repeat_levers.length)h+='<h3>Bringing '+esc(L.brand)+' customers back</h3>'+tbl(['Idea','How'],r.repeat_levers.map(function(x){return ['<b>'+esc(x.idea)+'</b>',esc(x.how)]}));
+ if(r.kpis.length)h+='<h3>Numbers to track</h3>'+lis(r.kpis.map(esc));
+ h+='<h3>Consent and channel rules</h3>'+lis(['<b>WhatsApp:</b> business-initiated messages need opt-in and an approved template, and are billed by category and country.',IN()?'<b>SMS in India:</b> needs DLT registration and an opt-out. India’s data protection consent duties start in May 2027, so keep consent records from now.':'<b>Elsewhere:</b> check local law for your market, such as GDPR and PECR, or TCPA and CAN-SPAM.','Stop every flow the moment the person buys, and never message bought or scraped lists.']);
+ return h};
+function refreshDeep(){
+ if(!PANES||!PANES.length||$('#deckroot').hidden)return;
+ ['comp','cro','ret'].forEach(function(id){var el=$('#p-'+id);if(!el)return;for(var i=0;i<PANES.length;i++)if(PANES[i][0]===id){var y=window.scrollY;el.innerHTML=PANES[i][2]();if(CUR===id)window.scrollTo(0,y)}})}
+function loadDeep(parts){
+ var need=isD2C()?['cro','intel','ret']:['intel','ret'];
+ if(!isD2C())DEEP.cro={s:'ready',d:{applies:false}};
+ need.forEach(function(k){
+  if(parts&&parts[k]){DEEP[k]={s:'ready',d:parts[k]};return}
+  var tries=0;
+  (function go(){
+   api('/api/deep?token='+encodeURIComponent(TOKEN)+'&part='+k).then(function(r){
+    if(r.status==='ready'){DEEP[k]={s:'ready',d:r.data};refreshDeep()}
+    else if(r.status==='failed'){DEEP[k]={s:'failed'};refreshDeep()}
+    else if(++tries<30)setTimeout(go,r.status==='pending'?3000:5000);
+    else{DEEP[k]={s:'failed'};refreshDeep()}
+   }).catch(function(){if(++tries<30)setTimeout(go,6000);else{DEEP[k]={s:'failed'};refreshDeep()}})
+  })()})}
 
 /* booking */
 ctaDone=function(){return '<div class="call"><span class="pill-ok">Request received</span><p style="margin:8px 0 0">An expert from Emveto will message you on WhatsApp at '+esc(L.phone)+' to confirm a time.</p></div>'+(CFG.bookingUrl?'<p style="margin-top:10px"><a class="btn" style="display:inline-block;text-decoration:none" href="'+esc(CFG.bookingUrl)+'" target="_blank" rel="noopener">Pick a time now</a></p>':'')};

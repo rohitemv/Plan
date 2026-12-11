@@ -181,11 +181,19 @@ function pGrowth(){
  k+='<h3>Campaign structure</h3>'+(isD2C()?tbl(['Campaign','Share of budget','Job'],qualified()?[['Scaling (broad, proven creatives)','70%','Spend where results are proven'],['Creative testing','20%','Find new winning concepts'],['Retargeting','10%','Bring back viewers, cart and checkout abandoners']]:[['Creative testing','60%','Find the first winning concepts'],['Retargeting','30%','Bring back viewers, cart and checkout abandoners'],['Reserve','10%','Hold until orders arrive at a steady weekly rhythm']]):tbl(['Campaign','Share of budget','Job'],[['Lead generation (broad, proven creatives)','70%','Generate leads at your target cost'],['Creative testing','20%','Find new winning concepts'],['Retargeting','10%','Bring back viewers and past enquirers']]));
  k+='<h3>Next 30 days</h3>'+tbl(['Week','Focus','What happens'],wk30());
  k+='<h3>6-month roadmap</h3><div class="g2">'+mo.map(function(x,i){return '<div class="dcard"><span class="tag">'+MONTHS[i]+'</span><h4 style="margin-top:8px">'+x[0]+'</h4><ul class="notes" style="margin:6px 0 0">'+x[1].map(function(a){return '<li>'+a+'</li>'}).join('')+'</ul></div>'}).join('')+'</div>';
- k+='<h3>Budget and planning range</h3>'+(isD2C()?tbl(['Month','Ad budget','Planning ROAS','Planning revenue','Planning orders'],rows):tbl(['Month','Ad budget','Planning leads','Planning clients'],rows));
  k+=call('These are planning estimates, not guarantees. Budget only rises when tracking is clean and cost stays under your cap. '+(isD2C()?'':'Cost per lead and lead-to-client rates are category assumptions for '+esc(mktName())+'. ')+'Actual results depend on your '+(isD2C()?'product, price, offer and website.':'offer, follow-up speed and sales process.'),true);
  return k}
 
 /* ---------- commercials ---------- */
+function allServices(){
+ var q=function(){return IN()?'Quoted on scope after your call':'Quoted on scope'};
+ var rows=[['Meta and Google ads management','Campaign structure, creative testing, optimisation and reporting','In the packages above'],
+ ['UGC and ad creatives','Creator videos, UGC, static ads and carousels, briefed from your personas and hooks',IN()?'Unlimited creatives in Package 2 and above; stand-alone UGC '+q().toLowerCase():q()],
+ ['Shopify development','New store build, theme setup, product pages, checkout and speed fixes from the audit in this plan',IN()?q():'From $999'],
+ ['Social media management','Monthly content calendar, reels, carousels, posting and community replies',IN()?q():'$499 and $649 a month'],
+ ['Retention marketing','WhatsApp and email flows, broadcasts, CRM set-up',IN()?'In Package 3 and above':'In every slab'],
+ ['Website CRO and management','Fixes from your page-by-page audit, A/B tests, ongoing updates',IN()?'In Package 3 and above':'In every slab']];
+ return '<h3>All services</h3>'+tbl(['Service','What you get','Fee'],rows)+'<p class="small">Services with no fixed price are quoted once we know your scope. We will go through them on your strategy call.</p>'}
 function pComm(){
  var q=qualified(),h='<h2>Commercials</h2><p class="lede">If you would like Emveto to run this plan with you, here is how the work and fees are structured. Look through the commercials, then book your strategy call at the end.</p>';
  h+='<div class="xo" id="xo"><div class="xo-l"><span class="xo-tag">Limited time offer</span><div class="xo-big">1 MONTH FREE</div><p>Commit for 2 months and get the third month free. Confirm before the timer ends: we bill the retainer for 2 months and the third month is on us.</p></div><div class="xo-r"><div class="xo-lab">Offer ends in</div><div class="xo-clock">'+['Hours','Mins','Secs'].map(function(u){return '<div class="xo-u"><b>--</b><span>'+u+'</span></div>'}).join('')+'</div><div class="xo-end" id="xoend"></div></div></div>';
@@ -195,9 +203,9 @@ function pComm(){
   h+='<h3>Higher ad budget slabs</h3><div class="pg">'+[['₹3 to 7 lakh','₹60,000'],['₹7 to 10 lakh','₹78,000'],['₹10 to 15 lakh','₹95,000'],['₹15 to 25 lakh','₹1,20,000']].map(function(p){return '<div class="pbox"><span class="bt">'+p[0]+'</span><span class="bp">'+p[1]+'<small>/mo</small></span><span class="bd">All base services, creatives, retention marketing and website management.</span></div>'}).join('')+'</div>';
  }else{
   h+='<h3>Performance marketing by monthly ad budget</h3><div class="pg">'+[['$0 to 6,000','$599','Includes everything in the ₹50k package.',599],['$6,000 to 15,000','$899','Everything above, scaled to your budget.',899],['$15,000 to 30,000','$1,499','Everything above, scaled to your budget.',1499],['$30,000 to 50,000','$2,499','Everything above, scaled to your budget.',2499],['$50,000 to 100,000','$4,999','Everything above, scaled to your budget.',4999],['$100,000+','Custom','Scoped individually.',0]].map(function(p){return '<div class="pbox"><span class="bt">'+p[0]+'</span><span class="bp">'+p[1]+(p[3]?'<small>/mo</small>':'')+'</span><span class="bd">'+p[2]+'</span>'+(p[3]?'<span class="of">Pay for 2 months: $'+(p[3]*2).toLocaleString('en-US')+' for 3 months of work</span>':'')+'</div>'}).join('')+'</div>';
-  h+='<h3>Other services</h3>'+tbl(['Service','From'],[['Shopify development','$999'],['Social media management','$499 and $649 a month']]);
   h+='<p class="small">The offer applies to the monthly retainer only. Ad spend is paid to Meta and Google; tool and message charges are separate. Taxes extra.</p>'+sample('Sample: international prices follow the Portfolio International deck. Confirm the offer terms for international clients before launch.');
  }
+ h+=allServices();
  h+='<h3>Next steps</h3>'+tbl(['Step','What happens'],[['1','Book a strategy call with an expert to go through this plan with your real numbers.'],['2','If you decide to go ahead, we send an agreement.'],['3','Once it is signed, we raise an invoice.'],['4','Once the invoice is cleared, we add our team and run an onboarding meeting.'],['5','Within 3 days, we share the campaign plan, creative plan, website docs and retention plan, and start after you approve.']]);
  h+='<div id="cta" style="max-width:520px;margin-top:18px">'+(st.interested?ctaDone():'<button class="btn" id="int">Book A Free Growth Strategy With An Expert</button>'+(q?'':'<p class="small" style="margin-top:8px">Spending under '+(IN()?'₹60k':'$1,500')+' a month? You can still talk to us.</p>'))+'</div>';
  return h}
@@ -206,7 +214,7 @@ function ctaDone(){return '<div class="call"><span class="pill-ok">Request recei
 /* ---------- deck shell with sticky next CTA ---------- */
 function panes(){var a=[['about','About Emveto',pAbout],['vs','Emveto vs another agency',pVs],['comp','Competition analysis',pComp],['focus','Focus groups and ad angles',pFocus],['pillars','Content pillars',pPillars]];
  a.push(isD2C()?['cro','Website CRO',pCro]:['funnels','Funnels',pFunnels]);
- a.push(['ret','Retention marketing',pRet],['growth','Growth vision',pGrowth],['comm','Commercials',pComm]);return a}
+ a.push(['ret','Retention marketing',pRet],['growth','Growth vision',pGrowth],['media','Media plan',pMedia],['comm','Commercials',pComm]);return a}
 var PANES=[],timer=null;
 function openDeck(){
  root.hidden=true;$('#bar').hidden=true;var d=$('#deckroot');d.hidden=false;PANES=panes();
@@ -220,7 +228,7 @@ function openDeck(){
   var s2=document.createElement('section');s2.id='p-'+p[0];s2.hidden=true;s2.innerHTML=p[2]();app.appendChild(s2);
   b.onclick=function(){showPane(p[0])};
  });
- $('#nextcta').onclick=function(){var i=curPane(),id=PANES[i][0];if(id==='growth')showPane('comm');else if(id==='comm')bookAction();else if(i<PANES.length-1)showPane(PANES[i+1][0])};
+ $('#nextcta').onclick=function(){var i=curPane(),id=PANES[i][0];if(id==='comm')bookAction();else if(i<PANES.length-1)showPane(PANES[i+1][0])};
  var it=$('#int');if(it)it.onclick=bookAction;
  ['about','vs'].forEach(function(k){var t=$('#t-'+k);if(t&&!st['seen_'+k])t.classList.add('hot')});
  FIRST=true;showPane('comp');FIRST=false;startClock();
@@ -229,7 +237,7 @@ var CUR='comp',FIRST=false;
 function bookAction(){st.interested=true;ev('Lead intent','asked to book a strategy call');var c=$('#cta');if(c){c.innerHTML=ctaDone();c.scrollIntoView({block:'center',behavior:'smooth'})}}
 function curPane(){for(var i=0;i<PANES.length;i++)if(PANES[i][0]===CUR)return i;return 0}
 function showPane(id){CUR=id;PANES.forEach(function(p){$('#p-'+p[0]).hidden=p[0]!==id;$('#t-'+p[0]).setAttribute('aria-selected',p[0]===id)});
- var i=curPane(),nb=$('#nextcta');if(id==='growth'||id==='comm'){nb.hidden=false;nb.textContent='Book A Free Growth Strategy With An Expert';nb.classList.add('book')}else{nb.classList.remove('book');if(i<PANES.length-1){nb.hidden=false;nb.textContent=PANES[i+1][1]+' →'}else nb.hidden=true}
+ var i=curPane(),nb=$('#nextcta');if(id==='comm'){nb.hidden=false;nb.textContent='Book A Free Growth Strategy With An Expert';nb.classList.add('book')}else{nb.classList.remove('book');if(i<PANES.length-1){nb.hidden=false;nb.textContent=PANES[i+1][1]+' →'}else nb.hidden=true}
  if(id==='about'||id==='vs'){st['seen_'+id]=1;$('#t-'+id).classList.remove('hot')}
  window.scrollTo(0,0);if(id==='comm')ev('CommercialsViewed');var t=$('#t-'+id);if(t&&t.scrollIntoView&&!FIRST)t.scrollIntoView({block:'nearest',inline:'center'})}
 function startClock(){

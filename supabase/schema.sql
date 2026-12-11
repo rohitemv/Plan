@@ -15,6 +15,9 @@ create table if not exists leads (
   paid_at timestamptz,
   offer_deadline timestamptz,
   report jsonb,
+  report_cro jsonb,                          -- personalised website audit and order-value ideas
+  report_intel jsonb,                        -- leading brands in the niche, sourced facts only
+  report_ret jsonb,                          -- personalised retention plan
   report_status text default 'none',         -- none | pending | ready | failed
   events jsonb default '[]'::jsonb,
   scored_at timestamptz,                     -- when the score was shown
@@ -41,5 +44,8 @@ grant all on table public.leads to service_role;
 -- alter table leads add column if not exists stage_at timestamptz;
 -- alter table leads add column if not exists unsub boolean not null default false;
 -- alter table leads add column if not exists sent jsonb not null default '{}'::jsonb;
+-- alter table leads add column if not exists report_cro jsonb;
+-- alter table leads add column if not exists report_intel jsonb;
+-- alter table leads add column if not exists report_ret jsonb;
 -- create index if not exists leads_status_idx on leads(status, created_at);
 -- update leads set scored_at = created_at where scored_at is null and status in ('lead','paid');

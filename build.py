@@ -20,7 +20,7 @@ deck = rd('deck.js').replace('Payment received (prototype)', 'Payment received')
 deck = deck.replace('<p class="small">Prototype: no message is sent.</p>', '')
 
 out = (head + '\n<button class="nextcta" id="nextcta" hidden></button>\n<script>var CRO=' + rd('cro.json') + ';</script>\n'
-       '<script>\n' + rd('data.js') + '\n</script>\n<script>\n' + (R / 'lib' / 'contactcheck.js').read_text(encoding='utf-8') + '\n' + rd('flag.js') + '\n' + about + '\n</script>\n<script>\n' + engine + '\n</script>\n<script>\n' + deck + '\n</script>\n<script>\n' + rd('live.js') + '\n</script>\n</body>\n</html>\n')
+       '<script>\n' + rd('data.js') + '\n</script>\n<script>\n' + (R / 'lib' / 'contactcheck.js').read_text(encoding='utf-8') + '\n' + rd('flag.js') + '\n' + about + '\n</script>\n<script>\n' + engine + '\n</script>\n<script>\n' + deck + '\n' + rd('media.js') + '\n</script>\n<script>\n' + rd('live.js') + '\n</script>\n</body>\n</html>\n')
 (R / 'public').mkdir(exist_ok=True)
 (R / 'public' / 'index.html').write_text(out, encoding='utf-8')
 print('public/index.html', len(out), 'bytes')

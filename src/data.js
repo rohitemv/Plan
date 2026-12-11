@@ -182,16 +182,29 @@ def('price',{t:'c',q:'What is the typical price of what you sell?',o:bandsPrice,
 def('crm',{t:'c',q:function(){return V.ran===0?'Do you use a CRM to manage leads?':'Are you open to using a CRM?'},o:function(){return V.ran===0?['Yes, actively','Yes, but not well used','No']:['I already have one','Yes, open to it','Not sure','No']},m:'Helpful. Leads kept in one place are leads that turn into clients, so this shapes your follow-up plan.'});
 def('qualify',{t:'c',q:'How do you qualify leads today?',o:['Phone call by my team','WhatsApp chat','Form questions only','I do not qualify them'],m:'Qualifying fast is the difference between cheap leads and real clients, and your plan will cover it.'});
 def('comps',{ms:'No problem. You can add competitors later and we will complete that section.',t:'m',q:function(){return V.bt===0?'Which competitor brands do you look up to?':'Which competitors do you look up to?'},ph:'One per line, up to 3. Names or website links.',m:'Great picks. Knowing who you look up to helps us find the gap you can own.'});
+
+/* ---------- personalisation and retention questions ---------- */
+def('hero',{t:'t',kind:'text',q:function(){return V.bt===0?'Which products sell best? Name up to three.':'Which services or programmes do you sell most? Name up to three.'},ph:function(){return V.bt===0?'for example: green tea, mushroom coffee, hemp seeds':'for example: teeth whitening, aligners, check-ups'},skipTxt:'I would rather not say',m:'Lovely. Your plan will talk about your real products, not a generic category.'});
+def('cust',{t:'t',kind:'text',q:'Describe your best customer in one line.',ph:function(){return V.bt===0?'for example: working mothers in Bangalore who want healthier snacks':'for example: parents in Dubai looking for a gentle family dentist'},skipTxt:'I am not sure yet',m:'This is gold. Every group, hook and message in your plan can now be built around this person.'});
+def('rtools',{t:'c',q:'Which retention tools do you use today?',o:['WhatsApp tool (Interakt, WATI, AiSensy and others)','Email tool (Klaviyo, Mailchimp, Brevo and others)','Both WhatsApp and email','None yet'],m:'Good to know. Retention is the cheapest growth you can add, so this decides where we start.'});
+def('rflows',{t:'c',q:'Which automations are live today?',o:['None','Only order updates','Cart and checkout recovery','Cart recovery, post-purchase and win-back'],m:'Thanks. We will build on what you have and skip what is already working.'});
+def('rrate',{t:'c',q:'What share of your orders come from repeat customers?',o:['Under 10%','10–20%','20–35%','35% or more','I do not know'],m:'This is one of the most important numbers in your business. It sets how much you can safely spend to win a new customer.'});
+def('rcycle',{t:'c',q:'How soon does a happy customer need to buy again?',o:['Within a month','In 1–3 months','In 3–6 months','Rarely, it is more of an occasional or gift purchase'],m:'Perfect. This sets the timing of your reminders and win-back messages.'});
+def('rreview',{t:'c',q:'Do you collect reviews and photos from customers after delivery?',o:['Yes, every order','Sometimes','No'],m:'Reviews are the proof that lifts every ad and page, so your plan will include a simple way to collect them.'});
+def('rcod',{t:'c',q:'What share of your orders are cash on delivery?',o:['Under 20%','20–50%','More than 50%','We are prepaid only'],m:'Useful. COD changes confirmation, returns and cash-flow, and your plan will handle it.'});
+def('follow',{t:'c',q:'How fast do you follow up with a new lead?',o:['Within 5 minutes','Within an hour','Later the same day','The next day or later'],m:'Speed of reply is the biggest lever on lead quality, and your plan will show what to change.'});
+def('nurture',{t:'c',q:'What happens to leads who do not book or buy?',o:['Nothing, we move on','A few manual follow-ups','An automated follow-up sequence'],m:'Good. Most clients come from the second and third follow-up, so this is where we can add real value.'});
+def('past',{t:'c',q:'Do you stay in touch with past clients for referrals and repeat business?',o:['Yes, in a structured way','Occasionally','No'],m:'Past clients are your cheapest source of new clients, and your plan will include a simple way to use them.'});
 var BR={
- 'd2c-ran':['aov','revenue','budget','runner','challenge','creatives','ctypes','channels','tracking','repeat','breakeven','web','webopt','webdrop','target','comps'],
- 'd2c-new':['now','aov','budget','goal','cres','wres','serious','comps'],
- 'svc-ran':['funnel','price','crm','runner','budget','challenge','creatives','ctypes','tracking','qualify','target','comps'],
- 'svc-new':['now','funnel','price','budget','goal','cres','wres','crm','serious','comps'],
- 'coach-ran':['funnel','price','crm','runner','budget','challenge','creatives','ctypes','tracking','qualify','target','comps'],
- 'coach-new':['now','funnel','price','budget','goal','cres','wres','crm','serious','comps']
+ 'd2c-ran':['aov','revenue','budget','runner','challenge','creatives','ctypes','channels','tracking','repeat','breakeven','web','webopt','webdrop','rtools','rflows','rrate','rcycle','rreview','rcod','target','hero','cust','comps'],
+ 'd2c-new':['now','aov','budget','goal','cres','wres','rcycle','rtools','rcod','serious','hero','cust','comps'],
+ 'svc-ran':['funnel','price','crm','runner','budget','challenge','creatives','ctypes','tracking','qualify','follow','nurture','past','target','hero','cust','comps'],
+ 'svc-new':['now','funnel','price','budget','goal','cres','wres','crm','follow','nurture','serious','hero','cust','comps'],
+ 'coach-ran':['funnel','price','crm','runner','budget','challenge','creatives','ctypes','tracking','qualify','follow','nurture','past','target','hero','cust','comps'],
+ 'coach-new':['now','funnel','price','budget','goal','cres','wres','crm','follow','nurture','serious','hero','cust','comps']
 };
 function path(){if(V.bt==null||V.ran==null)return null;return ['d2c','svc','coach'][V.bt]+'-'+(V.ran===0?'ran':'new')}
 function isD2C(){return V.bt===0}
 function isRan(){return V.ran===0}
-function order(){var a=['bt','cat'];if(V.bt===2)a.push('offer');a.push('site','insta','market','ran');var p=path();var r=p?a.concat(BR[p]):a;if(V.ran===1&&V.now!=null&&V.now<nowOpts().length-1){var k=r.indexOf('now');r.splice(k+1,0,'nowfor','nownum')}return r}
+function order(){var a=['bt','cat'];if(V.bt===2)a.push('offer');a.push('site','insta','market','ran');var p=path();var r=p?a.concat(BR[p]):a;if(!IN())r=r.filter(function(k){return k!=='rcod'});if(V.ran===1&&V.now!=null&&V.now<nowOpts().length-1){var k=r.indexOf('now');r.splice(k+1,0,'nowfor','nownum')}return r}
 function lab(k){if(k==='nownum')return V.nownum==null?'':(V.bt===0?money(V.nownum):String(V.nownum));if(k==='budget')return V.budgetAmt?money(V.budgetAmt):'Not decided yet';var q=Q[k];var o=typeof q.o==='function'?q.o():q.o;return V[k]==null||!o?'':o[V[k]]}

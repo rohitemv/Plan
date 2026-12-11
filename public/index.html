@@ -420,18 +420,31 @@ def('price',{t:'c',q:'What is the typical price of what you sell?',o:bandsPrice,
 def('crm',{t:'c',q:function(){return V.ran===0?'Do you use a CRM to manage leads?':'Are you open to using a CRM?'},o:function(){return V.ran===0?['Yes, actively','Yes, but not well used','No']:['I already have one','Yes, open to it','Not sure','No']},m:'Helpful. Leads kept in one place are leads that turn into clients, so this shapes your follow-up plan.'});
 def('qualify',{t:'c',q:'How do you qualify leads today?',o:['Phone call by my team','WhatsApp chat','Form questions only','I do not qualify them'],m:'Qualifying fast is the difference between cheap leads and real clients, and your plan will cover it.'});
 def('comps',{ms:'No problem. You can add competitors later and we will complete that section.',t:'m',q:function(){return V.bt===0?'Which competitor brands do you look up to?':'Which competitors do you look up to?'},ph:'One per line, up to 3. Names or website links.',m:'Great picks. Knowing who you look up to helps us find the gap you can own.'});
+
+/* ---------- personalisation and retention questions ---------- */
+def('hero',{t:'t',kind:'text',q:function(){return V.bt===0?'Which products sell best? Name up to three.':'Which services or programmes do you sell most? Name up to three.'},ph:function(){return V.bt===0?'for example: green tea, mushroom coffee, hemp seeds':'for example: teeth whitening, aligners, check-ups'},skipTxt:'I would rather not say',m:'Lovely. Your plan will talk about your real products, not a generic category.'});
+def('cust',{t:'t',kind:'text',q:'Describe your best customer in one line.',ph:function(){return V.bt===0?'for example: working mothers in Bangalore who want healthier snacks':'for example: parents in Dubai looking for a gentle family dentist'},skipTxt:'I am not sure yet',m:'This is gold. Every group, hook and message in your plan can now be built around this person.'});
+def('rtools',{t:'c',q:'Which retention tools do you use today?',o:['WhatsApp tool (Interakt, WATI, AiSensy and others)','Email tool (Klaviyo, Mailchimp, Brevo and others)','Both WhatsApp and email','None yet'],m:'Good to know. Retention is the cheapest growth you can add, so this decides where we start.'});
+def('rflows',{t:'c',q:'Which automations are live today?',o:['None','Only order updates','Cart and checkout recovery','Cart recovery, post-purchase and win-back'],m:'Thanks. We will build on what you have and skip what is already working.'});
+def('rrate',{t:'c',q:'What share of your orders come from repeat customers?',o:['Under 10%','10–20%','20–35%','35% or more','I do not know'],m:'This is one of the most important numbers in your business. It sets how much you can safely spend to win a new customer.'});
+def('rcycle',{t:'c',q:'How soon does a happy customer need to buy again?',o:['Within a month','In 1–3 months','In 3–6 months','Rarely, it is more of an occasional or gift purchase'],m:'Perfect. This sets the timing of your reminders and win-back messages.'});
+def('rreview',{t:'c',q:'Do you collect reviews and photos from customers after delivery?',o:['Yes, every order','Sometimes','No'],m:'Reviews are the proof that lifts every ad and page, so your plan will include a simple way to collect them.'});
+def('rcod',{t:'c',q:'What share of your orders are cash on delivery?',o:['Under 20%','20–50%','More than 50%','We are prepaid only'],m:'Useful. COD changes confirmation, returns and cash-flow, and your plan will handle it.'});
+def('follow',{t:'c',q:'How fast do you follow up with a new lead?',o:['Within 5 minutes','Within an hour','Later the same day','The next day or later'],m:'Speed of reply is the biggest lever on lead quality, and your plan will show what to change.'});
+def('nurture',{t:'c',q:'What happens to leads who do not book or buy?',o:['Nothing, we move on','A few manual follow-ups','An automated follow-up sequence'],m:'Good. Most clients come from the second and third follow-up, so this is where we can add real value.'});
+def('past',{t:'c',q:'Do you stay in touch with past clients for referrals and repeat business?',o:['Yes, in a structured way','Occasionally','No'],m:'Past clients are your cheapest source of new clients, and your plan will include a simple way to use them.'});
 var BR={
- 'd2c-ran':['aov','revenue','budget','runner','challenge','creatives','ctypes','channels','tracking','repeat','breakeven','web','webopt','webdrop','target','comps'],
- 'd2c-new':['now','aov','budget','goal','cres','wres','serious','comps'],
- 'svc-ran':['funnel','price','crm','runner','budget','challenge','creatives','ctypes','tracking','qualify','target','comps'],
- 'svc-new':['now','funnel','price','budget','goal','cres','wres','crm','serious','comps'],
- 'coach-ran':['funnel','price','crm','runner','budget','challenge','creatives','ctypes','tracking','qualify','target','comps'],
- 'coach-new':['now','funnel','price','budget','goal','cres','wres','crm','serious','comps']
+ 'd2c-ran':['aov','revenue','budget','runner','challenge','creatives','ctypes','channels','tracking','repeat','breakeven','web','webopt','webdrop','rtools','rflows','rrate','rcycle','rreview','rcod','target','hero','cust','comps'],
+ 'd2c-new':['now','aov','budget','goal','cres','wres','rcycle','rtools','rcod','serious','hero','cust','comps'],
+ 'svc-ran':['funnel','price','crm','runner','budget','challenge','creatives','ctypes','tracking','qualify','follow','nurture','past','target','hero','cust','comps'],
+ 'svc-new':['now','funnel','price','budget','goal','cres','wres','crm','follow','nurture','serious','hero','cust','comps'],
+ 'coach-ran':['funnel','price','crm','runner','budget','challenge','creatives','ctypes','tracking','qualify','follow','nurture','past','target','hero','cust','comps'],
+ 'coach-new':['now','funnel','price','budget','goal','cres','wres','crm','follow','nurture','serious','hero','cust','comps']
 };
 function path(){if(V.bt==null||V.ran==null)return null;return ['d2c','svc','coach'][V.bt]+'-'+(V.ran===0?'ran':'new')}
 function isD2C(){return V.bt===0}
 function isRan(){return V.ran===0}
-function order(){var a=['bt','cat'];if(V.bt===2)a.push('offer');a.push('site','insta','market','ran');var p=path();var r=p?a.concat(BR[p]):a;if(V.ran===1&&V.now!=null&&V.now<nowOpts().length-1){var k=r.indexOf('now');r.splice(k+1,0,'nowfor','nownum')}return r}
+function order(){var a=['bt','cat'];if(V.bt===2)a.push('offer');a.push('site','insta','market','ran');var p=path();var r=p?a.concat(BR[p]):a;if(!IN())r=r.filter(function(k){return k!=='rcod'});if(V.ran===1&&V.now!=null&&V.now<nowOpts().length-1){var k=r.indexOf('now');r.splice(k+1,0,'nowfor','nownum')}return r}
 function lab(k){if(k==='nownum')return V.nownum==null?'':(V.bt===0?money(V.nownum):String(V.nownum));if(k==='budget')return V.budgetAmt?money(V.budgetAmt):'Not decided yet';var q=Q[k];var o=typeof q.o==='function'?q.o():q.o;return V[k]==null||!o?'':o[V[k]]}
 
 </script>
@@ -559,7 +572,7 @@ function question(i){
  var total=ord.length+(V.ran==null?9:0);setBar(((i+1)/(total+2))*100);
  var h='<div class="screen"><div class="nav2"><button class="link" id="back">'+(i?'← Back':'← Start')+'</button><span class="small">'+(V.ran==null?'Question '+(i+1):(i+1)+' of '+ord.length)+'</span></div><h2 class="q">'+esc(qt)+'</h2>';
  if(q.t==='c'){h+='<div class="opts">'+o.map(function(x,j){return '<button class="opt'+(V[id]===j?' sel':'')+'" data-j="'+j+'">'+esc(x)+'</button>'}).join('')+'</div><div class="sp" id="spx" hidden><input class="in" id="spi" type="text" placeholder="Please specify" autocomplete="off"><button class="btn" id="spb">Continue</button></div>'}
- else if(q.t==='t'){h+='<input class="in" id="tin" type="text" autocomplete="off" placeholder="'+esc(q.ph)+'" value="'+esc(V[id]||'')+'"><div class="err" id="err"></div><button class="btn" id="next">Continue</button>'+(q.skipTxt?'<button class="link" id="skip">'+esc(q.skipTxt)+'</button>':'')}
+ else if(q.t==='t'){h+='<input class="in" id="tin" type="text" autocomplete="off" maxlength="160" placeholder="'+esc(typeof q.ph==='function'?q.ph():q.ph)+'" value="'+esc(V[id]||'')+'"><div class="err" id="err"></div><button class="btn" id="next">Continue</button>'+(q.skipTxt?'<button class="link" id="skip">'+esc(q.skipTxt)+'</button>':'')}
  else if(q.t==='n'){var ph=typeof q.ph==='function'?q.ph():q.ph,sk=q.skip?q.skip():'',cur=q.get?q.get():V[id];h+='<input class="in" id="nin" type="text" inputmode="decimal" autocomplete="off" placeholder="'+esc(ph)+'" value="'+esc(cur||'')+'">'+(q.hint?'<p class="small" style="margin:8px 0 0">'+esc(q.hint())+'</p>':'')+'<div class="err" id="err"></div><button class="btn" id="next">Continue</button>'+(sk?'<button class="link" id="skip">'+esc(sk)+'</button>':'')}
  else if(q.t==='f'){h+='<div class="fld">'+q.fields.map(function(f,j){return '<div><label class="lbl" for="fl'+j+'">'+esc(f.l)+'</label><input class="in" id="fl'+j+'" type="text" inputmode="decimal" placeholder="'+esc(f.ph)+'" value="'+esc((V.web&&V.web[f.k])||'')+'"></div>'}).join('')+'</div><button class="btn" id="next">Continue</button><button class="link" id="skip">'+esc(q.skip)+'</button>'}
  else{h+='<textarea class="in" id="min" placeholder="'+esc(q.ph)+'">'+esc(L.comps.join('\n'))+'</textarea><button class="btn" id="next">Continue</button><button class="link" id="skip">Skip, I am not sure</button>'}
@@ -580,9 +593,10 @@ function question(i){
   }});
  }else if(q.t==='t'){
   $('#next').onclick=function(){var v=$('#tin').value.trim(),ok;
-   if(q.kind==='ig')ok=/^@?[A-Za-z0-9._]{2,30}$/.test(v)||/instagram\.com\/[A-Za-z0-9._]+/i.test(v);
+   if(q.kind==='text')ok=v.length>=2;
+   else if(q.kind==='ig')ok=/^@?[A-Za-z0-9._]{2,30}$/.test(v)||/instagram\.com\/[A-Za-z0-9._]+/i.test(v);
    else ok=/^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(\/\S*)?$/i.test(v);
-   if(!ok){$('#err').textContent=q.kind==='ig'?'Please enter your Instagram link or handle, like @yourbrand.':'Please enter your website, like yourbrand.com.';return}
+   if(!ok){$('#err').textContent=q.kind==='text'?'Please type a short answer, or skip this one.':q.kind==='ig'?'Please enter your Instagram link or handle, like @yourbrand.':'Please enter your website, like yourbrand.com.';return}
    V[id]=v;$('#next').disabled=true;done()};
   if(q.skipTxt)$('#skip').onclick=function(){V[id]='';$('#skip').disabled=true;done()};
  }else if(q.t==='n'){
@@ -899,11 +913,19 @@ function pGrowth(){
  k+='<h3>Campaign structure</h3>'+(isD2C()?tbl(['Campaign','Share of budget','Job'],qualified()?[['Scaling (broad, proven creatives)','70%','Spend where results are proven'],['Creative testing','20%','Find new winning concepts'],['Retargeting','10%','Bring back viewers, cart and checkout abandoners']]:[['Creative testing','60%','Find the first winning concepts'],['Retargeting','30%','Bring back viewers, cart and checkout abandoners'],['Reserve','10%','Hold until orders arrive at a steady weekly rhythm']]):tbl(['Campaign','Share of budget','Job'],[['Lead generation (broad, proven creatives)','70%','Generate leads at your target cost'],['Creative testing','20%','Find new winning concepts'],['Retargeting','10%','Bring back viewers and past enquirers']]));
  k+='<h3>Next 30 days</h3>'+tbl(['Week','Focus','What happens'],wk30());
  k+='<h3>6-month roadmap</h3><div class="g2">'+mo.map(function(x,i){return '<div class="dcard"><span class="tag">'+MONTHS[i]+'</span><h4 style="margin-top:8px">'+x[0]+'</h4><ul class="notes" style="margin:6px 0 0">'+x[1].map(function(a){return '<li>'+a+'</li>'}).join('')+'</ul></div>'}).join('')+'</div>';
- k+='<h3>Budget and planning range</h3>'+(isD2C()?tbl(['Month','Ad budget','Planning ROAS','Planning revenue','Planning orders'],rows):tbl(['Month','Ad budget','Planning leads','Planning clients'],rows));
  k+=call('These are planning estimates, not guarantees. Budget only rises when tracking is clean and cost stays under your cap. '+(isD2C()?'':'Cost per lead and lead-to-client rates are category assumptions for '+esc(mktName())+'. ')+'Actual results depend on your '+(isD2C()?'product, price, offer and website.':'offer, follow-up speed and sales process.'),true);
  return k}
 
 /* ---------- commercials ---------- */
+function allServices(){
+ var q=function(){return IN()?'Quoted on scope after your call':'Quoted on scope'};
+ var rows=[['Meta and Google ads management','Campaign structure, creative testing, optimisation and reporting','In the packages above'],
+ ['UGC and ad creatives','Creator videos, UGC, static ads and carousels, briefed from your personas and hooks',IN()?'Unlimited creatives in Package 2 and above; stand-alone UGC '+q().toLowerCase():q()],
+ ['Shopify development','New store build, theme setup, product pages, checkout and speed fixes from the audit in this plan',IN()?q():'From $999'],
+ ['Social media management','Monthly content calendar, reels, carousels, posting and community replies',IN()?q():'$499 and $649 a month'],
+ ['Retention marketing','WhatsApp and email flows, broadcasts, CRM set-up',IN()?'In Package 3 and above':'In every slab'],
+ ['Website CRO and management','Fixes from your page-by-page audit, A/B tests, ongoing updates',IN()?'In Package 3 and above':'In every slab']];
+ return '<h3>All services</h3>'+tbl(['Service','What you get','Fee'],rows)+'<p class="small">Services with no fixed price are quoted once we know your scope. We will go through them on your strategy call.</p>'}
 function pComm(){
  var q=qualified(),h='<h2>Commercials</h2><p class="lede">If you would like Emveto to run this plan with you, here is how the work and fees are structured. Look through the commercials, then book your strategy call at the end.</p>';
  h+='<div class="xo" id="xo"><div class="xo-l"><span class="xo-tag">Limited time offer</span><div class="xo-big">1 MONTH FREE</div><p>Commit for 2 months and get the third month free. Confirm before the timer ends: we bill the retainer for 2 months and the third month is on us.</p></div><div class="xo-r"><div class="xo-lab">Offer ends in</div><div class="xo-clock">'+['Hours','Mins','Secs'].map(function(u){return '<div class="xo-u"><b>--</b><span>'+u+'</span></div>'}).join('')+'</div><div class="xo-end" id="xoend"></div></div></div>';
@@ -913,9 +935,9 @@ function pComm(){
   h+='<h3>Higher ad budget slabs</h3><div class="pg">'+[['₹3 to 7 lakh','₹60,000'],['₹7 to 10 lakh','₹78,000'],['₹10 to 15 lakh','₹95,000'],['₹15 to 25 lakh','₹1,20,000']].map(function(p){return '<div class="pbox"><span class="bt">'+p[0]+'</span><span class="bp">'+p[1]+'<small>/mo</small></span><span class="bd">All base services, creatives, retention marketing and website management.</span></div>'}).join('')+'</div>';
  }else{
   h+='<h3>Performance marketing by monthly ad budget</h3><div class="pg">'+[['$0 to 6,000','$599','Includes everything in the ₹50k package.',599],['$6,000 to 15,000','$899','Everything above, scaled to your budget.',899],['$15,000 to 30,000','$1,499','Everything above, scaled to your budget.',1499],['$30,000 to 50,000','$2,499','Everything above, scaled to your budget.',2499],['$50,000 to 100,000','$4,999','Everything above, scaled to your budget.',4999],['$100,000+','Custom','Scoped individually.',0]].map(function(p){return '<div class="pbox"><span class="bt">'+p[0]+'</span><span class="bp">'+p[1]+(p[3]?'<small>/mo</small>':'')+'</span><span class="bd">'+p[2]+'</span>'+(p[3]?'<span class="of">Pay for 2 months: $'+(p[3]*2).toLocaleString('en-US')+' for 3 months of work</span>':'')+'</div>'}).join('')+'</div>';
-  h+='<h3>Other services</h3>'+tbl(['Service','From'],[['Shopify development','$999'],['Social media management','$499 and $649 a month']]);
   h+='<p class="small">The offer applies to the monthly retainer only. Ad spend is paid to Meta and Google; tool and message charges are separate. Taxes extra.</p>'+sample('Sample: international prices follow the Portfolio International deck. Confirm the offer terms for international clients before launch.');
  }
+ h+=allServices();
  h+='<h3>Next steps</h3>'+tbl(['Step','What happens'],[['1','Book a strategy call with an expert to go through this plan with your real numbers.'],['2','If you decide to go ahead, we send an agreement.'],['3','Once it is signed, we raise an invoice.'],['4','Once the invoice is cleared, we add our team and run an onboarding meeting.'],['5','Within 3 days, we share the campaign plan, creative plan, website docs and retention plan, and start after you approve.']]);
  h+='<div id="cta" style="max-width:520px;margin-top:18px">'+(st.interested?ctaDone():'<button class="btn" id="int">Book A Free Growth Strategy With An Expert</button>'+(q?'':'<p class="small" style="margin-top:8px">Spending under '+(IN()?'₹60k':'$1,500')+' a month? You can still talk to us.</p>'))+'</div>';
  return h}
@@ -924,7 +946,7 @@ function ctaDone(){return '<div class="call"><span class="pill-ok">Request recei
 /* ---------- deck shell with sticky next CTA ---------- */
 function panes(){var a=[['about','About Emveto',pAbout],['vs','Emveto vs another agency',pVs],['comp','Competition analysis',pComp],['focus','Focus groups and ad angles',pFocus],['pillars','Content pillars',pPillars]];
  a.push(isD2C()?['cro','Website CRO',pCro]:['funnels','Funnels',pFunnels]);
- a.push(['ret','Retention marketing',pRet],['growth','Growth vision',pGrowth],['comm','Commercials',pComm]);return a}
+ a.push(['ret','Retention marketing',pRet],['growth','Growth vision',pGrowth],['media','Media plan',pMedia],['comm','Commercials',pComm]);return a}
 var PANES=[],timer=null;
 function openDeck(){
  root.hidden=true;$('#bar').hidden=true;var d=$('#deckroot');d.hidden=false;PANES=panes();
@@ -938,7 +960,7 @@ function openDeck(){
   var s2=document.createElement('section');s2.id='p-'+p[0];s2.hidden=true;s2.innerHTML=p[2]();app.appendChild(s2);
   b.onclick=function(){showPane(p[0])};
  });
- $('#nextcta').onclick=function(){var i=curPane(),id=PANES[i][0];if(id==='growth')showPane('comm');else if(id==='comm')bookAction();else if(i<PANES.length-1)showPane(PANES[i+1][0])};
+ $('#nextcta').onclick=function(){var i=curPane(),id=PANES[i][0];if(id==='comm')bookAction();else if(i<PANES.length-1)showPane(PANES[i+1][0])};
  var it=$('#int');if(it)it.onclick=bookAction;
  ['about','vs'].forEach(function(k){var t=$('#t-'+k);if(t&&!st['seen_'+k])t.classList.add('hot')});
  FIRST=true;showPane('comp');FIRST=false;startClock();
@@ -947,7 +969,7 @@ var CUR='comp',FIRST=false;
 function bookAction(){st.interested=true;ev('Lead intent','asked to book a strategy call');var c=$('#cta');if(c){c.innerHTML=ctaDone();c.scrollIntoView({block:'center',behavior:'smooth'})}}
 function curPane(){for(var i=0;i<PANES.length;i++)if(PANES[i][0]===CUR)return i;return 0}
 function showPane(id){CUR=id;PANES.forEach(function(p){$('#p-'+p[0]).hidden=p[0]!==id;$('#t-'+p[0]).setAttribute('aria-selected',p[0]===id)});
- var i=curPane(),nb=$('#nextcta');if(id==='growth'||id==='comm'){nb.hidden=false;nb.textContent='Book A Free Growth Strategy With An Expert';nb.classList.add('book')}else{nb.classList.remove('book');if(i<PANES.length-1){nb.hidden=false;nb.textContent=PANES[i+1][1]+' →'}else nb.hidden=true}
+ var i=curPane(),nb=$('#nextcta');if(id==='comm'){nb.hidden=false;nb.textContent='Book A Free Growth Strategy With An Expert';nb.classList.add('book')}else{nb.classList.remove('book');if(i<PANES.length-1){nb.hidden=false;nb.textContent=PANES[i+1][1]+' →'}else nb.hidden=true}
  if(id==='about'||id==='vs'){st['seen_'+id]=1;$('#t-'+id).classList.remove('hot')}
  window.scrollTo(0,0);if(id==='comm')ev('CommercialsViewed');var t=$('#t-'+id);if(t&&t.scrollIntoView&&!FIRST)t.scrollIntoView({block:'nearest',inline:'center'})}
 function startClock(){
@@ -961,6 +983,48 @@ function startClock(){
  tick();if(timer)clearInterval(timer);timer=setInterval(tick,1000);
 }
 hook();
+
+/* ---------- media plan: 30-day table and 6-month projection, in Emveto's sheet format ---------- */
+function monthNames(){var d=new Date(),o=[];d=new Date(d.getFullYear(),d.getMonth()+1,1);for(var i=0;i<6;i++){o.push(d.toLocaleString('en-GB',{month:'long',year:'numeric'}));d=new Date(d.getFullYear(),d.getMonth()+1,1)}return o}
+function heroList(){var h=String(V.hero||'').split(/,|\band\b|\n|;|\+/).map(function(s){return s.trim()}).filter(function(s){return s.length>1});return h.slice(0,3)}
+function pct(n,t){return t?Math.round(n/t*100)+'%':'0%'}
+function mediaAud(){
+ var m=mktName(),ag=isD2C()?'25 to 44':'28 to 55';
+ return tbl(['Audience','Setting'],[['Location',esc(m)],['Age',ag+' (broad; creative does the targeting)'],['Gender','All, then narrow only if your buyers skew'],['Interests to test','Ideas to check inside Ads Manager for '+esc(catName())+(heroList().length?', around '+esc(heroList().join(', ')):'')],['Excluded','Existing customers (for prospecting), employees'],['Custom audiences','Site visitors, social engagers, video viewers, '+(isD2C()?'add-to-cart and checkout abandoners':'form and WhatsApp enquirers')]])}
+function d2cMedia(){
+ var s0=spendAt(0),small=s0<(IN()?100000:1500),aov=V.aov||priceMid(),base=(RLO()[0]+RHI()[0])/2;
+ var R=small?[['ASC (Advantage+ Sales) | Interest','Product Based Testing','Reels',.4,.94],['ASC | Interest','Founder, UGC, reviews and creator videos','Reels',.4,.96],['Retargeting | MOF and BOF','Urgency and reminders (true urgency only)','Offer carousel, static, catalogue',.2,1.15]]:
+ [['ASC (Advantage+ Sales) | Interest','Product Based Testing','Reels',.2,.94],['ASC | Interest','Founder, UGC, reviews and creator videos','Reels',.2,.96],['ASC | Broad','Offer','Reels, carousel, static',.2,1.02],['TOF | Interest','Personalised ads (excluding custom audiences)','Reels',.2,.93],['MOF and BOF | Retargeting','Urgency and reminders (true urgency only)','Offer carousel, static, catalogue',.2,1.15]];
+ var tS=0,tR=0,tO=0,rows=R.map(function(r){var sp=s0*r[3],rev=sp*base*r[4],o=rev/aov;tS+=sp;tR+=rev;tO+=o;return [esc(r[0]),esc(r[1]),esc(r[2]),money(sp/30),money(sp),(base*r[4]).toFixed(1)+'x',money(rev),Math.round(o),money(sp/Math.max(o,1))]});
+ rows.push(['<b>TOTAL</b>','','','<b>'+money(tS/30)+'</b>','<b>'+money(tS)+'</b>','<b>'+(tR/tS).toFixed(1)+'x</b>','<b>'+money(tR)+'</b>','<b>'+Math.round(tO)+'</b>','<b>'+money(tS/Math.max(tO,1))+'</b>']);
+ var h='<h3>Next 30 days: campaigns</h3><p class="small">Daily budget × 30 = monthly. Revenue is planning ROAS × spend. Orders are revenue divided by your average order value of '+money(aov)+'.</p>'+tbl(['Campaign','Ad set focus','Creative','Daily budget','Monthly budget','Planning ROAS','Planning revenue','Orders','CAC'],rows);
+ var hl=heroList();
+ if(hl.length){var sp=hl.length===1?[100]:hl.length===2?[70,30]:[60,20,20];h+='<h3>Budget split by product</h3>'+tbl(['Product','Share','Monthly budget','Why'],hl.map(function(p,i){return [esc(p),sp[i]+'%',money(tS*sp[i]/100),i===0?'Your lead product: most proven demand':'Tested after the lead product earns trust']}))}
+ return h+'<h3>Audience</h3>'+mediaAud();
+}
+function d2cSix(){
+ var M=monthNames(),aov=V.aov||priceMid(),rr=[0,.08,.10,.12,.15,.18],rows=[],sp,rev,o,rep,tot,prev=0;
+ for(var m=0;m<6;m++){sp=spendAt(m);if(m>=1&&m<=3)sp=Math.round(sp*1);var r=(RLO()[m]+RHI()[m])/2,a=aov*(m>=2?Math.pow(1.05,m-1):1);rev=sp*r;o=rev/a;rep=rev*rr[m];
+  rows.push([M[m],money(sp),money(rev),r.toFixed(1)+'x',Math.round(o),money(sp/Math.max(o,1)),money(a),Math.round(rr[m]*100)+'%',money(rep),money(rev+rep),((rev+rep)/sp).toFixed(1)+'x'])}
+ return '<h3>6-month projection</h3><p class="small">Budget rises only while tracking is clean and CAC stays under your cap. Order value rises 5% a month from month 3 through bundles and upsells. Repeat rates are planning assumptions, to be replaced with your real cohorts.</p>'+tbl(['Month','Amount spent','Revenue','ROAS','Orders','CAC','AOV','Repeat rate','Repeat sales','Total sales','Overall ROAS'],rows)}
+function leadMedia(){
+ var s0=spendAt(0),fk=funnelKey(),names=['Meta lead form → Bookings','Website form → Bookings','WhatsApp enquiry → Bookings'],ch=fk===1?1:fk===2?2:0,r=cplRange(),mid=(r[0]+r[1])/2,pk=PACK(),cm=(pk.conv[0]+pk.conv[1])/2;
+ var F=[[0,'Meta','Lead form → Bookings','Reels, static',.55,1,.12],[1,'Meta','Website form → Bookings','Reels, static',.55,1.15,.06],[2,'Meta','WhatsApp enquiry → Bookings','Reels, click to WhatsApp',.55,.9,.10]];
+ var sh=[ch===0?.5:.25,ch===1?.5:.25,ch===2?.5:.25];
+ var rows=[],tS=0,tL=0,tC=0;
+ F.forEach(function(f,i){var sp=s0*sh[i],cpl=mid*f[5],cpc=cpl*f[6],cl=sp/cpc,ld=sp/cpl,cu=ld*cm/100;tS+=sp;tL+=ld;tC+=cu;
+  rows.push([f[1],esc(mktName()),esc(f[2]+(i===ch?' (your chosen route)':'')),f[3],'Leads',money(sp/30),money(sp),mS(cpc),Math.round(cl),Math.round(f[6]*100)+'%',Math.round(ld),mS(cpl),cm.toFixed(1)+'%',cu<1?'under 1':cu.toFixed(1),money(sp/Math.max(cu,.5))])});
+ rows.push(['<b>TOTAL</b>','','','','','<b>'+money(tS/30)+'</b>','<b>'+money(tS)+'</b>','','','','<b>'+Math.round(tL)+'</b>','<b>'+mS(tS/tL)+'</b>','','<b>'+tC.toFixed(1)+'</b>','<b>'+money(tS/Math.max(tC,.5))+'</b>']);
+ return '<h3>Next 30 days: funnels</h3><p class="small">Cost per lead and lead-to-client rates are category assumptions for '+esc(mktName())+', not your results. Your chosen route gets half the budget. Replace the assumptions with your real numbers on the strategy call.</p>'+tbl(['Platform','Location','Funnel','Media type','KPI','Daily budget','Monthly budget','CPC','Clicks','Click to lead','Leads','Cost per lead','Lead to client','Clients','Cost per client'],rows)+'<h3>Audience</h3>'+mediaAud();
+}
+function leadSix(){
+ var M=monthNames(),r=cplRange(),pk=PACK(),rows=[];
+ for(var m=0;m<6;m++){var s=spendAt(m),lf=LF()[m],cpl=(r[0]+r[1])/2/lf,ld=s/cpl,cm=(pk.conv[0]+pk.conv[1])/2/100,cu=ld*cm;rows.push([M[m],money(s),Math.round(ld),mS(cpl),(cm*100).toFixed(1)+'%',cu<1?'under 1':cu.toFixed(1),money(s/Math.max(cu,.5))])}
+ return '<h3>6-month projection</h3><p class="small">Early months run at a higher cost per lead while the account learns. Budget rises only while cost per lead holds.</p>'+tbl(['Month','Amount spent','Leads','Cost per lead','Lead to client','Clients','Cost per client'],rows)}
+function pMedia(){
+ var h='<h2>Media plan for '+esc(L.brand)+'</h2><p class="lede">The first 30 days and the six months after, set out campaign by campaign. These are planning figures built from your budget, price and category, so you can see how the money is meant to move.</p>';
+ h+=isD2C()?d2cMedia()+d2cSix():leadMedia()+leadSix();
+ return h+call('Planning estimates, not guarantees. They are built from your answers and category assumptions, and are replaced with your real numbers once tracking is live.',true)}
 
 </script>
 <script>
@@ -982,7 +1046,7 @@ function initPixel(id){
  fbq('init',id);fbq('track','PageView');
 }
 
-function answerText(k){var q=Q[k];if(k==='site'||k==='insta')return V[k]||'Skipped';
+function answerText(k){var q=Q[k];if(k==='site'||k==='insta'||k==='hero'||k==='cust')return V[k]||'Skipped';
  if(k==='comps')return L.comps&&L.comps.length?L.comps.join(', '):'Skipped';
  if(k==='web'){var w=V.web||{},p=[];if(w.bounce)p.push('Bounce '+w.bounce+'%');if(w.atc)p.push('Add-to-cart '+w.atc+'%');if(w.dur)p.push('Session '+w.dur+'s');if(w.cr)p.push('Conversion '+w.cr+'%');return p.join(', ')||'Skipped'}
  if(k==='aov')return V.aov?money(V.aov):'';
@@ -1072,7 +1136,7 @@ function waitPaid(orderId){
 function applyReport(r,orderId){
  var a=r.answers||{};V=a.raw||{};
  L.name=r.contact.name;L.brand=r.contact.brand;L.phone=r.contact.phone;L.email=r.contact.email;L.comps=a.comps||[];
- AI=r.ai||null;st.paid=true;st.deadline=r.deadline?new Date(r.deadline).getTime():Date.now()+72*3600*1000;
+ AI=r.ai||null;st.paid=true;DEEP={cro:{s:'wait'},intel:{s:'wait'},ret:{s:'wait'}};loadDeep(r.parts);st.deadline=r.deadline?new Date(r.deadline).getTime():Date.now()+72*3600*1000;
  if(orderId)track('Purchase',{value:588.82,currency:'INR'},orderId);
  openDeck();
 }
@@ -1097,6 +1161,91 @@ var _pPillars=pPillars;pPillars=function(){
 var _pRet=pRet;pRet=function(){
  var h=_pRet();if(!AI)return h;
  return h+aiBox('Message drafts',tbl(['Flow','Channel','Draft'],AI.retention.map(function(m){return [esc(m.flow),esc(m.channel),esc(m.copy)]}))+'<p class="small">WhatsApp marketing messages need opt-in and an approved template before sending.</p>')};
+
+/* ---------- personalised parts: audit, competitor research, retention ---------- */
+var DEEP={cro:{s:'wait'},intel:{s:'wait'},ret:{s:'wait'}};
+function aovLow(){return isD2C()&&V.aov>0&&V.aov<(IN()?3000:40)}
+function firstHero(){var h=heroList();return h[0]||''}
+function forYou(extra){
+ var hl=heroList(),h=hl.length?'Built around <b>'+esc(hl.join(', '))+'</b>':'Built around your '+esc(catName())+' offer';
+ if(V.cust)h+=' and your best customer: <i>'+esc(V.cust)+'</i>';
+ return call('<b>For '+esc(L.brand)+':</b> '+h+'. '+(extra||''))}
+function loadingBox(t){return '<div class="call"><b>'+t+'</b><br><span class="small">This takes about a minute. The page fills in by itself, so you can read the other tabs meanwhile.</span></div>'}
+function failBox(){return call('We could not finish this part automatically. Our team has been told and will send it to you on WhatsApp.',true)}
+function bl(t,a,c){return '<div class="dcard"><h4>'+t+'</h4>'+(a&&a.length?lis(a.map(esc)):'<p class="small">Nothing to report.</p>')+'</div>'}
+function pageBlock(k,t,p){
+ var h='<h3>'+t+'</h3>';
+ if(!p)return h+'<p class="small">Not available.</p>';
+ if(!p.seen)h+=call('We could not read your '+t.toLowerCase()+' automatically'+(k==='cart'?' (a cart opens empty, so we judge only what a shopper can see)':'')+'. The points below are checks to run, not findings.',true);
+ return h+'<div class="g3">'+bl('Observation',p.observation)+bl('Opportunities',p.opportunities)+bl('Actionables',p.actionables)+'</div>'}
+function aovStatic(){
+ var a=V.aov,th=IN()?Math.ceil(a*1.3/100)*100:Math.ceil(a*1.3/5)*5,hl=heroList(),p=hl[0]||'your best seller',b=esc(L.brand);
+ return {shipping_threshold:'Your average order is '+money(a)+'. A free-shipping threshold of '+money(th)+' (about 30% above it) gives shoppers a reason to add one more item.',ideas:[
+ {title:'Bundle around '+p,how:'Build a "'+b+' starter set" that pairs '+p+(hl[1]?' with '+hl[1]:' with its natural companion')+' and price it a little under the separate total. Show the saving on the product page and in the cart.',why:'A bundle makes the larger basket feel like the sensible choice.'},
+ {title:'Free-shipping bar',how:'Add a cart bar: "Add '+money(th-a)+' more for free delivery". Threshold: '+money(th)+'.',why:'People add small items to clear a visible gap.'},
+ {title:'Quantity breaks',how:'Offer 2 for a slightly lower unit price and 3 for a lower one still, on '+p+'.',why:'Works best on products that are used up or gifted.'},
+ {title:'Add-on in the cart',how:'Show one low-priced item that goes with the cart contents, with one tap to add.',why:'Small add-ons convert at the moment of highest intent.'},
+ {title:'Post-purchase offer',how:'On the thank-you page, offer a related item at a bundle price for the next few minutes, only if the offer is real.',why:'The buyer has already paid, so the extra step is small.'},
+ {title:'Gift sets',how:'Package '+p+' as a gift set with a note card for occasions.',why:'Gift buyers spend more and do not compare prices as hard.'}]}}
+function aovBlock(aov,ai){
+ var h='<h3>Raise your order value</h3>'+call('Your average order value is <b>'+money(V.aov)+'</b>, under '+(IN()?'₹3,000':'$40')+'. At this level, ad costs eat most of the margin on a first order. These ideas raise what each order is worth, so every ad rupee goes further.'.replace(/ad rupee/,IN()?'ad rupee':'ad dollar'));
+ h+=call('<b>Free-shipping threshold:</b> '+esc(aov.shipping_threshold));
+ h+=tbl(['Idea','How to set it up','Why it works'],aov.ideas.map(function(i){return ['<b>'+esc(i.title)+'</b>',esc(i.how),esc(i.why)]}));
+ return h+(ai?'':'<p class="small">Based on your answers. The live audit refines these once it has read your store.</p>')}
+var _pCro=pCro;pCro=function(){
+ var d=DEEP.cro,h='<h2>Website CRO for '+esc(L.brand)+'</h2><p class="lede">We read '+esc(V.site||'your website')+' and matched it page by page against Emveto’s conversion checklist.</p>'+forYou();
+ if(d.s==='wait')return h+loadingBox('Reading your website and matching it to the checklist...')+(aovLow()?aovBlock(aovStatic(),false):'');
+ if(d.s==='failed'||!d.d||!d.d.applies)return h+failBox()+_pCro()+(aovLow()?aovBlock(aovStatic(),false):'');
+ var c=d.d;
+ [['home','Home page'],['collection','Collection page'],['product','Product page'],['cart','Cart page']].forEach(function(x){h+=pageBlock(x[0],x[1],c.pages[x[0]])});
+ if(aovLow())h+=aovBlock(c.aov||aovStatic(),!!c.aov);
+ if(c.notes&&c.notes.length)h+='<p class="small">'+c.notes.map(esc).join(' ')+'</p>';
+ return h+call('We read what is visible on your public pages. Things that need a logged-in store or analytics are marked as checks. We do not promise a specific uplift: measure each change before and after.')};
+function intelCard(){
+ var d=DEEP.intel;if(d.s==='wait')return loadingBox('Looking up what leading brands in your niche are doing...');
+ if(d.s==='failed'||!d.d||!d.d.leaders||!d.d.leaders.length)return '';
+ var h='<h3>What leading brands in your niche are doing</h3>';
+ if(d.d.headline)h+=call('<b>'+esc(d.d.headline)+'</b>',true);
+ h+='<p class="small">Every figure below comes with its source. Where we found no reliable figure, we show none.</p>';
+ d.d.leaders.forEach(function(l){
+  h+='<div class="dcard" style="margin-bottom:12px"><h4>'+esc(l.name)+'</h4><p>'+esc(l.why_leader)+'</p>'+
+  (l.facts.length?lis(l.facts.map(function(f){return esc(f.stat)+' (<a href="'+esc(f.source)+'" target="_blank" rel="noopener">source</a>)'})):'')+
+  (l.how_they_win.length?'<p><b>How they do it:</b></p>'+lis(l.how_they_win.map(esc)):'')+
+  (l.gap_for_you?'<p class="small"><b>What it means for '+esc(L.brand)+':</b> '+esc(l.gap_for_you)+'</p>':'')+'</div>'});
+ return h+call('Brands like these already run the playbook in this plan. Every month without it is a month they add customers and you stay where you are.',true)}
+var _pComp2=pComp;pComp=function(){return _pComp2().replace(/^(<h2>[^<]*<\/h2>)/,'$1'+forYou())+intelCard()};
+['pFocus','pPillars','pGrowth'].forEach(function(n){var o=window[n];window[n]=function(){var h=o();return h.replace(/^(<h2>[^<]*<\/h2>)/,'$1'+forYou(n==='pGrowth'?'':''))}});
+if(typeof pFunnels==='function'){var _pFun=pFunnels;pFunnels=function(){return _pFun().replace(/^(<h2>[^<]*<\/h2>)/,'$1'+forYou())}}
+var _pRet0=pRet;
+pRet=function(){
+ var d=DEEP.ret,base=_pRet0;
+ var h='<h2>Retention plan for '+esc(L.brand)+'</h2>'+forYou();
+ if(d.s==='wait')return h+loadingBox('Building your retention plan from your answers...')+'<h3>Meanwhile: the basics</h3>'+base().replace(/^<h2>[^<]*<\/h2>/,'');
+ if(d.s==='failed'||!d.d||!d.d.flows||!d.d.flows.length)return h+failBox()+base().replace(/^<h2>[^<]*<\/h2>/,'');
+ var r=d.d;
+ h+='<h3>What your answers tell us</h3>'+tbl(['Area','What we found','What to do'],r.diagnosis.map(function(x){return ['<b>'+esc(x.area)+'</b>',esc(x.finding),esc(x.fix)]}));
+ h+='<h3>Flows to set up</h3>'+tbl(['Flow','Trigger','Channel and timing','Message draft','Why it suits you'],r.flows.map(function(f){return ['<b>'+esc(f.name)+'</b>',esc(f.trigger),esc(f.channel)+'<br><span class="mini">'+esc(f.timing)+'</span>',esc(f.copy),esc(f.why)]}));
+ if(r.repeat_levers.length)h+='<h3>Bringing '+esc(L.brand)+' customers back</h3>'+tbl(['Idea','How'],r.repeat_levers.map(function(x){return ['<b>'+esc(x.idea)+'</b>',esc(x.how)]}));
+ if(r.kpis.length)h+='<h3>Numbers to track</h3>'+lis(r.kpis.map(esc));
+ h+='<h3>Consent and channel rules</h3>'+lis(['<b>WhatsApp:</b> business-initiated messages need opt-in and an approved template, and are billed by category and country.',IN()?'<b>SMS in India:</b> needs DLT registration and an opt-out. India’s data protection consent duties start in May 2027, so keep consent records from now.':'<b>Elsewhere:</b> check local law for your market, such as GDPR and PECR, or TCPA and CAN-SPAM.','Stop every flow the moment the person buys, and never message bought or scraped lists.']);
+ return h};
+function refreshDeep(){
+ if(!PANES||!PANES.length||$('#deckroot').hidden)return;
+ ['comp','cro','ret'].forEach(function(id){var el=$('#p-'+id);if(!el)return;for(var i=0;i<PANES.length;i++)if(PANES[i][0]===id){var y=window.scrollY;el.innerHTML=PANES[i][2]();if(CUR===id)window.scrollTo(0,y)}})}
+function loadDeep(parts){
+ var need=isD2C()?['cro','intel','ret']:['intel','ret'];
+ if(!isD2C())DEEP.cro={s:'ready',d:{applies:false}};
+ need.forEach(function(k){
+  if(parts&&parts[k]){DEEP[k]={s:'ready',d:parts[k]};return}
+  var tries=0;
+  (function go(){
+   api('/api/deep?token='+encodeURIComponent(TOKEN)+'&part='+k).then(function(r){
+    if(r.status==='ready'){DEEP[k]={s:'ready',d:r.data};refreshDeep()}
+    else if(r.status==='failed'){DEEP[k]={s:'failed'};refreshDeep()}
+    else if(++tries<30)setTimeout(go,r.status==='pending'?3000:5000);
+    else{DEEP[k]={s:'failed'};refreshDeep()}
+   }).catch(function(){if(++tries<30)setTimeout(go,6000);else{DEEP[k]={s:'failed'};refreshDeep()}})
+  })()})}
 
 /* booking */
 ctaDone=function(){return '<div class="call"><span class="pill-ok">Request received</span><p style="margin:8px 0 0">An expert from Emveto will message you on WhatsApp at '+esc(L.phone)+' to confirm a time.</p></div>'+(CFG.bookingUrl?'<p style="margin-top:10px"><a class="btn" style="display:inline-block;text-decoration:none" href="'+esc(CFG.bookingUrl)+'" target="_blank" rel="noopener">Pick a time now</a></p>':'')};
