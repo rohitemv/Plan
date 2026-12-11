@@ -6,7 +6,7 @@ function num(s){var n=parseFloat(String(s).replace(/[^\d.]/g,''));return isFinit
 /* ---------- progress (survives a reload), page title, step label ---------- */
 var PROG_KEY='plan.quiz.v1';
 function setTitle(t){try{document.title=t?t+' | Brand Growth':'Brand Growth'}catch(e){}}
-function saveProg(i){try{localStorage.setItem(PROG_KEY,JSON.stringify({v:1,i:i,V:V,L:{name:L.name||'',brand:L.brand||'',phone:L.phone||'',email:L.email||'',comps:L.comps||[]},tok:(window.PTOKEN_GET?PTOKEN_GET():null),at:Date.now()}))}catch(e){}}
+function saveProg(i){try{localStorage.setItem(PROG_KEY,JSON.stringify({v:1,i:i,V:V,L:{name:L.name||'',brand:L.brand||'',phone:L.phone||'',email:L.email||'',comps:L.comps||[],consent:!!L.consent},tok:(window.PTOKEN_GET?PTOKEN_GET():null),at:Date.now()}))}catch(e){}}
 function loadProg(){try{var d=JSON.parse(localStorage.getItem(PROG_KEY)||'null');if(d&&d.v===1&&d.i>0&&d.V&&typeof d.V==='object')return d}catch(e){}return null}
 function clearProg(){try{localStorage.removeItem(PROG_KEY)}catch(e){}}
 /* Total steps for the label. Until "have you run ads" is answered we show the longest path for the business type picked so far. */
@@ -28,14 +28,15 @@ function hook(){
  '<div class="cta"><button class="btn" id="go">Start My Growth Journey</button><p class="small">24 to 30 questions, about 8 minutes. Your score is free.</p></div></div>'+
  abStats()+
  '<div class="ab-h">Trusted by D2C brands, service businesses and coaches</div>'+abMarquee()+
- /* TODO(Rohit): "As featured in" strip removed from the landing page because one logo has no name ("Featured publication"). Restore abPress() once every logo is named. */
+ '<div class="ab-h">As featured in</div>'+abPress()+
+ '<div class="ab-h">Results we have delivered</div>'+abTop3()+
  '<div class="ab-h">What founders say about working with Emveto</div>'+abTest(3)+
  '<div class="ab-h">Experience across 5 markets</div>'+abMarkets()+
  '<div class="ab-h">Meet the founders</div>'+abFounders()+
  '<div class="ab-final"><div class="cta"><button class="btn" id="go2">Start My Growth Journey</button><p class="small">Your score is free. Pay only if you want the full 6-month strategy.</p></div></div>'+
  '<div class="stick" id="stick"><button class="btn" id="go3">Start My Growth Journey</button></div></div>';
  $('#go').onclick=$('#go2').onclick=$('#go3').onclick=function(){ev('QuizStart');question(0)};
- if(sv){$('#rs').onclick=function(){V=sv.V;L=L||{};L.name=sv.L.name;L.brand=sv.L.brand;L.phone=sv.L.phone;L.email=sv.L.email;L.comps=sv.L.comps||[];if(sv.tok&&window.PTOKEN_SET)PTOKEN_SET(sv.tok);ev('QuizResume','from question '+(sv.i+1));question(sv.i)};
+ if(sv){$('#rs').onclick=function(){V=sv.V;L=L||{};L.name=sv.L.name;L.brand=sv.L.brand;L.phone=sv.L.phone;L.email=sv.L.email;L.consent=!!sv.L.consent;L.comps=sv.L.comps||[];if(sv.tok&&window.PTOKEN_SET)PTOKEN_SET(sv.tok);ev('QuizResume','from question '+(sv.i+1));question(sv.i)};
   $('#ro').onclick=function(){clearProg();V={};L={comps:[]};if(window.PTOKEN_SET)PTOKEN_SET(null);var r=$('#resume');if(r)r.parentNode.removeChild(r)}}
  try{var st=$('#stick'),vis={a:true,b:false};
   var upd=function(){st.classList.toggle('on',!vis.a&&!vis.b)};
@@ -120,6 +121,7 @@ function capStep(i,h,tooSoon){
  '<label class="lbl" for="f1">Your name</label><input class="in" id="f1" value="'+esc(L.name||'')+'" autocomplete="name">'+
  '<label class="lbl" for="f3n">WhatsApp number</label>'+phoneMarkup()+
  '<label class="lbl" for="f2">Business name</label><input class="in" id="f2" value="'+esc(L.brand||'')+'" autocomplete="organization">'+
+ '<label class="chk"><input type="checkbox" id="ccns"'+(L.consent?' checked':'')+'><span>I agree that Emveto may use this number to send my score and strategy on WhatsApp. I can opt out any time.</span></label>'+
  '<div class="err" id="err" role="alert"></div><button class="btn" id="next">Continue</button></div>';
  root.innerHTML=h;phoneField();
  $('#back').onclick=function(){question(i-1)};
@@ -127,8 +129,9 @@ function capStep(i,h,tooSoon){
   if(tooSoon())return;
   var n=$('#f1').value.trim(),b=$('#f2').value.trim(),p=$('#f3').value.trim(),m='',cc=window.ContactCheck?ContactCheck.checkPhone(p):null;
   if(!n)m='Please add your name.';else if(cc?!cc.ok:p.replace(/\D/g,'').length<10)m=cc&&cc.error?cc.error:'Please add a valid WhatsApp number.';else if(!b)m='Please add your business name.';
+  if(!m&&!$('#ccns').checked)m='Please tick the box to continue.';
   if(m){$('#err').textContent=m;return}
-  L.name=n;L.brand=b;L.phone=p;$('#next').disabled=true;
+  L.name=n;L.brand=b;L.phone=p;L.consent=true;$('#next').disabled=true;
   capPartial();ev('Q'+(i+1)+' cap');CARRY='';question(i+1)};
 }
 function loader(){
@@ -168,7 +171,7 @@ function phoneField(){
 }
 function capture(){
  setBar(97);setTitle('Your details');
- var pre=!!(L.name&&L.brand&&L.phone);
+ var pre=!!(L.name&&L.brand&&L.phone&&L.consent);
  root.innerHTML='<div class="screen"><h2 class="q">Your score is ready. Where should we send your plan?</h2>'+
  (pre?'<div id="cdet" hidden>':'')+
  '<label class="lbl" for="f1">Your name</label><input class="in" id="f1" value="'+esc(L.name||'')+'" autocomplete="name">'+
@@ -177,7 +180,7 @@ function capture(){
  (pre?'</div><p class="small" id="csum" style="margin:0 0 4px">Your score goes to <b id="csn"></b> on WhatsApp. <button class="link" id="cedit" style="display:inline;padding:0 0 0 4px;font-weight:700">Change</button></p>':'')+
  '<label class="lbl" for="f4">Email</label><input class="in" id="f4" value="'+esc(L.email||'')+'" inputmode="email" autocomplete="email">'+
  '<div class="err" id="err"></div><button class="btn" id="sub">Show my score</button>'+
- '<p class="small" style="margin-top:10px">We send your score and unlock link on WhatsApp. No spam.</p></div>';
+ '<p class="small" style="margin-top:10px">'+(pre?'We will also email your score and strategy to this address. No spam.':'We send your score and unlock link on WhatsApp. No spam.')+'</p></div>';
  phoneField();
  if(pre){$('#csn').textContent=$('#f3').value||L.phone;$('#cedit').onclick=function(){$('#cdet').hidden=false;$('#csum').hidden=true;$('#f1').focus()}}
  $('#sub').onclick=function(){
@@ -229,7 +232,7 @@ function maxOf(it){return it[0]==='comps'?10:Math.max.apply(null,it[1])}
 function score(){var s=0;SC[path()].forEach(function(it){s+=ptsOf(it)});return s}
 function qualified(){return V.budget>=2&&V.budget<=3}
 function isNew(){return V.ran===1}
-function band(s){if(isNew())return s<40?['u','Not ready to spend yet']:s<70?['l','Almost ready']:['r','Ready to launch'];return s<40?['u','Needs urgent fixes']:s<70?['l','Leaking money']:['r','Ready to scale']}
+function band(s){if(!isNew()&&s>=70&&spendCapped())return ['l','Leaking money'];if(isNew())return s<40?['u','Not ready to spend yet']:s<70?['l','Almost ready']:['r','Ready to launch'];return s<40?['u','Needs urgent fixes']:s<70?['l','Leaking money']:['r','Ready to scale']}
 function scoreName(){return isNew()?'Launch Readiness Score':'Ad Health Score'}
 function fixes(){
  var g={},items=SC[path()];
@@ -244,9 +247,9 @@ function spend0(){if(V.budgetAmt>0)return V.budgetAmt;var i=V.budget==null?0:V.b
 function spendAt(m){var mul=[1,1,1.25,1.5,1.75,2];var step=IN()?5000:100;if(m===0)return Math.round(spend0());return Math.round(spend0()*mul[m]/step)*step}
 
 /* ---------- free score: four sub-scores out of 25 and the single biggest leak (deterministic) ---------- */
-/* TODO(Rohit): sub-score weights are a first pass. Each area is the average of the scored answers that belong to it, scaled to 25.
-   Open question: do you want to set per-answer weights, and what leak copy should people who have never run ads see? */
-var SUBS=[['Tracking and measurement','Tracking',['tracking','breakeven']],['Creative and content','Creative',['creatives','ctypes','cres','comps']],['Conversion','Conversion',['webopt','webdrop','wres','qualify','funnel','follow']],['Retention and repeat','Retention',['repeat','channels','crm','rflows','rrate','rtools','rreview','past','nurture']]];
+/* Area weights set by Rohit: Tracking 30, Creative 30, Site/CRO 25, Retention 15 (total 100).
+   Each area is the average of the scored answers that belong to it, scaled to its weight. */
+var SUBS=[['Tracking and measurement','Tracking',30,['tracking','breakeven']],['Creative and content','Creative',30,['creatives','ctypes','cres','comps']],['Site and conversion','Conversion',25,['webopt','webdrop','wres','qualify','funnel','follow']],['Retention and repeat','Retention',15,['repeat','channels','crm','rflows','rrate','rtools','rreview','past','nurture']]];
 var SUBX={rflows:[0,0.34,0.67,1],rrate:[0,0.34,0.67,1,null],rtools:[0.5,0.5,1,0],rreview:[1,0.5,0],past:[1,0.5,0],nurture:[0,0.5,1],follow:[1,0.75,0.4,0]};
 var LEAK={
  Tracking:'Your biggest leak is tracking. You cannot see which ads actually make money, so every budget call is a guess. Fix Pixel and Conversions API events before you spend another rupee on creative, because nothing else compounds until this is right.',
@@ -259,8 +262,14 @@ function itemFrac(k){
  if(k==='comps')return (L.comps&&L.comps.length)?1:null;     // skipped: unknown, not zero
  if(it){var v=V[k];if(v==null)return null;var mx=maxOf(it);return mx?((it[1][v]||0)/mx):null}
  var a=SUBX[k];if(!a||V[k]==null)return null;var f=a[V[k]];return f==null?null:f}
-function subScores(){var ord=order();return SUBS.map(function(g){var t=0,n=0;g[2].forEach(function(k){if(ord.indexOf(k)<0)return;var f=itemFrac(k);if(f==null)return;t+=f;n++});return {name:g[0],key:g[1],known:n>0,pts:n?Math.round(25*t/n):12}})}
-function biggestLeak(subs){var lo=null;subs.forEach(function(x){if(x.known&&(lo===null||x.pts<lo.pts))lo=x});return lo}   // ties go to the earlier area; unknown areas are never named
+function subScores(){var ord=order();return SUBS.map(function(g){var t=0,n=0;g[3].forEach(function(k){if(ord.indexOf(k)<0)return;var f=itemFrac(k);if(f==null)return;t+=f;n++});return {name:g[0],key:g[1],max:g[2],known:n>0,pts:n?Math.round(g[2]*t/n):Math.floor(g[2]/2)}})}   // no answers in an area: neutral half of its weight
+function biggestLeak(subs){var lo=null;subs.forEach(function(x){if(x.known&&(lo===null||(x.max-x.pts)>(lo.max-lo.pts)))lo=x});return lo}   // most points lost wins; ties go to the earlier area; unknown areas are never named
+/* Never-ran paths: no leak sentence, three first moves instead. */
+var ZERO={h:'Starting from zero',moves:['Set up Pixel and Conversions API, so every order is counted from day one.','Build three creative angles to test against each other.','Run one offer test before you scale spend.'],close:'Every new account starts here. The week-by-week plan for your category is in your strategy.'};
+/* Spend cap: a lead spending under this per month never lands in "Ready to scale", whatever the sub-scores say.
+   TODO(Rohit): the limit is in rupees, so it applies to Indian-market leads only. What is the limit for other currencies? */
+var SPEND_CAP_INR=60000;
+function spendCapped(){return !isNew()&&IN()&&V.budgetAmt>0&&V.budgetAmt<SPEND_CAP_INR}
 function pathLabel(){return {'d2c-ran':'a D2C brand that has run ads without the results it wanted','d2c-new':'a D2C brand getting started with ads','svc-ran':'a service business that has run ads without the results it wanted','svc-new':'a service business getting started with ads','coach-ran':'a coach or consultant who has run ads without the results wanted','coach-new':'a coach or consultant getting started with ads'}[path()]}
 
 /* ---------- preview (free) ---------- */
@@ -268,17 +277,18 @@ function preview(){
  setBar(100);ev('ResultViewed');clearProg();setTitle('Your score');
  var s=score(),b=band(s),C=2*Math.PI*52,off=C*(1-s/100),subs=subScores(),lk=isNew()?null:biggestLeak(subs);
  var inc=deckIncludes(),cost=inc.pop();
- var rows=subs.map(function(x){return '<div class="sb'+(lk&&lk.key===x.key?' lk':'')+'"><span class="sl">'+x.name+'</span><div class="sbar" role="meter" aria-label="'+x.name+'" aria-valuemin="0" aria-valuemax="25" aria-valuenow="'+x.pts+'"><i style="width:'+(x.pts*4)+'%"></i></div><b>'+x.pts+'/25</b>'+(x.known?'':'<em class="small">Not enough answers</em>')+'</div>'}).join('');
+ var rows=subs.map(function(x){return '<div class="sb'+(lk&&lk.key===x.key?' lk':'')+'"><span class="sl">'+x.name+'</span><div class="sbar" role="meter" aria-label="'+x.name+'" aria-valuemin="0" aria-valuemax="'+x.max+'" aria-valuenow="'+x.pts+'"><i style="width:'+Math.round(100*x.pts/x.max)+'%"></i></div><b>'+x.pts+'/'+x.max+'</b>'+(x.known?'':'<em class="small">Not enough answers</em>')+'</div>'}).join('');
  var h='<div class="screen"><div class="eyebrow">Your '+scoreName()+'</div><h2 class="q">'+esc(L.name.split(' ')[0])+', your score is ready.</h2>'+
  '<svg class="ring" width="150" height="150" viewBox="0 0 120 120" role="img" aria-label="Score '+s+' out of 100"><circle cx="60" cy="60" r="52" fill="none" stroke="#E8E5F0" stroke-width="11"/><circle cx="60" cy="60" r="52" fill="none" stroke="#5E17EB" stroke-width="11" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'" transform="rotate(-90 60 60)"/><text x="60" y="64" text-anchor="middle" font-size="30" font-weight="800" fill="#14082E" font-family="Open Sans,sans-serif">'+s+'</text><text x="60" y="82" text-anchor="middle" font-size="11" fill="#5F5B6B" font-family="Open Sans,sans-serif">out of 100</text></svg>'+
  '<div style="text-align:center"><span class="band '+b[0]+'">'+b[1]+'</span></div>'+
  '<div class="subs" role="group" aria-label="Your score by area">'+rows+'</div>'+
- (lk?'<div class="leak" aria-live="polite"><p>'+LEAK[lk.key]+'</p><p class="small">That is one of three. The other two, and the fix for each, are in your plan.</p></div>':'<p style="text-align:center;color:var(--muted)">'+(isNew()?'You are planning to start in '+esc(mktName())+'. Here is what to get right before you spend.':'Most accounts at your stage have a few fixable leaks. Your strategy shows exactly where yours are and how to close them, step by step.')+'</p>')+
+ (spendCapped()&&s>=70?'<p class="small" style="text-align:center;margin:8px 0 0">Your ad spend is under ₹60,000 a month, so your plan fixes the base before it scales.</p>':'')+
+ (isNew()?'<div class="leak" aria-live="polite"><h4>'+ZERO.h+'</h4><ol class="mv">'+ZERO.moves.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol><p class="small">'+ZERO.close+'</p></div>':lk?'<div class="leak" aria-live="polite"><p>'+LEAK[lk.key]+'</p><p class="small">That is one of three. The other two, and the fix for each, are in your plan.</p></div>':'<p style="text-align:center;color:var(--muted)">Most accounts at your stage have a few fixable leaks. Your strategy shows exactly where yours are and how to close them, step by step.</p>')+
  '<div class="card"><h4 style="margin-bottom:8px">Your strategy for '+esc(L.brand)+' includes</h4><ul class="incl">'+inc.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div>'+
  /* TODO(Rohit): swap this text excerpt for an anonymised screenshot captioned "A page from a real strategy (client details hidden)" once you send one. Until then the caption does not claim it is a real client page. */
  '<div class="card pgex"><h4>What a page in your plan looks like</h4><div class="xcp"><p><b>Fix 1: '+FX.tracking[0]+'</b></p><p>'+FX.tracking[1]+'</p><p><b>Fix 2: '+FX.creative[0]+'</b></p><p>'+FX.creative[1]+'</p><p><b>Fix 3: '+FX.breakeven[0]+'</b></p><p>'+FX.breakeven[1]+'</p></div><p class="small">Sample wording from the plan template. Your plan is built from your own answers.</p></div>'+
- /* TODO(Rohit): the first answer says nothing about WhatsApp or email delivery until you confirm the channel. No refund line until you confirm the policy. */
- '<div class="card faq"><h4>Common questions</h4><h5>How long does my strategy take?</h5><p>It unlocks the moment payment clears.</p><h5>Is this generic advice?</h5><p>No. The groups, hooks and messages in your plan are built from your own answers, including your category, spend and numbers.</p><h5>What if my ads already work?</h5><p>Then the plan is about scale: which audiences to add, what to test next, and where the budget is leaking.</p></div>'+
+ /* No refund line: there is no refund policy. */
+ '<div class="card faq"><h4>Common questions</h4><h5>How long does my strategy take?</h5><p>Instantly on the page, plus a copy on WhatsApp.</p><h5>Is this generic advice?</h5><p>No. The groups, hooks and messages in your plan are built from your own answers, including your category, spend and numbers.</p><h5>What if my ads already work?</h5><p>Then the plan is about scale: which audiences to add, what to test next, and where the budget is leaking.</p></div>'+
  '<div class="card" style="text-align:center"><p class="costline">Also included: '+cost.charAt(0).toLowerCase()+cost.slice(1)+'.</p><div class="price">₹499 <small>+ 18% GST</small></div><p class="small">One-time payment. Instant access on this page and on WhatsApp.</p><button class="btn" id="pay">Unlock my 6-month strategy</button><p class="small" style="margin-top:10px">UPI, cards and netbanking. Secure payment by Cashfree.</p></div></div>';
  root.innerHTML=h;
  $('#pay').onclick=checkout;

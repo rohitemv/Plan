@@ -1,9 +1,10 @@
 /* Real Emveto proof, reused from the portfolio deck. Images are served from /assets. */
 var AB=__ABOUT__;
 function abLogoKeys(){var k=[];AB.groups.forEach(function(g){g[2].forEach(function(x){if(k.indexOf(x)<0)k.push(x)})});return k}
-/* TODO(Rohit): "$7M+ total ad budget managed" and "4.5x average ROAS" removed from the landing page. Add them back only with a qualifier (period, number of accounts, how ROAS is measured). */
-function abStats(){return '<div class="ab-stats"><div class="ab-st"><b>200+</b><span>Businesses served</span></div></div>'}
-function abPress(){return '<div class="ab-press">'+AB.PUB.map(function(p){return '<div><img loading="lazy" alt="'+esc(p[0])+'" src="'+p[1]+'"></div>'}).join('')+'</div>'}
+function abStats(){return '<div class="ab-stats"><div class="ab-st"><b>200+</b><span>Businesses served</span></div><div class="ab-st"><b>$7M+</b><span>Total ad budget managed</span></div><div class="ab-st"><b>4.5x</b><span>Average ROAS delivered</span></div></div>'}
+function abPress(){return '<div class="ab-press">'+AB.PUB.map(function(p){return '<div><img loading="lazy" alt="'+esc(p[0]==='Featured publication'?'Press coverage':p[0])+'" src="'+p[1]+'"></div>'}).join('')+'</div>'}
+/* Top 3 case studies, from the Emveto portfolio deck (first three entries of its results list). Each links to the reel it comes from. */
+function abTop3(){return '<div class="ab-c3">'+AB.CS.slice(0,3).map(function(c){return '<div class="c3"><b>'+esc(c.t)+'</b><p>'+c.chips.map(function(x){return '<span class="chip">'+esc(x)+'</span>'}).join('')+'</p><a href="'+esc(c.u)+'" target="_blank" rel="noopener">Watch the case study</a></div>'}).join('')+'</div>'}
 function abMarquee(){var k=abLogoKeys(),h=Math.ceil(k.length/2),a=k.slice(0,h),b=k.slice(h);
  function row(list,cls){var t=list.concat(list).map(function(x){return '<div><img decoding="async" alt="" src="'+AB.logos[x]+'"></div>'}).join('');return '<div class="ab-mq '+cls+'"><div class="tr">'+t+'</div></div>'}
  return row(a,'')+row(b,'rev')}

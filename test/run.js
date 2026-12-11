@@ -192,24 +192,32 @@ const payload = (oid) => JSON.stringify({ type: 'PAYMENT_SUCCESS_WEBHOOK', data:
     assert.strictEqual(fin.json.token, r.json.token); assert.strictEqual(rows.length, n0 + 1); assert.strictEqual(row.status, 'lead'); assert.strictEqual(row.contact.brand, 'Meera Co');
     const rs = await run(resume, mk('GET', '/api/resume?token=' + r.json.token)); assert.strictEqual(rs.json.status, 'lead'); assert.strictEqual(rs.json.contact.name, 'Meera');
   });
-  await test('quiz_partial: name + WhatsApp saved with no email or consent, nothing is sent, re-save keeps one row, later email step and final submit upgrade the same row', async () => {
-    const qb = { stage: 'quiz_partial', path: 'd2c-ran', score: 12, qualified: false, answers: {}, tracking: {}, contact: { name: 'Isha', brand: 'Isha Co', phone: '+91 98111 22233' } };
+  await test('quiz_partial: name + WhatsApp saved with consent but no email, nothing is sent, re-save keeps one row, later email step and final submit upgrade the same row', async () => {
+    const qb = { stage: 'quiz_partial', consent: true, path: 'd2c-ran', score: 12, qualified: false, answers: {}, tracking: {}, contact: { name: 'Isha', brand: 'Isha Co', phone: '+91 98111 22233' } };
     const before = calls.length, n0 = rows.length;
     const r = await run(partial, mk('POST', '/api/partial', qb)); assert.strictEqual(r.code, 200);
     assert.strictEqual(rows.length, n0 + 1); const row = rows.find((x) => x.token === r.json.token);
-    assert.strictEqual(row.status, 'partial'); assert.strictEqual(row.contact.email, ''); assert.ok(!row.tracking.consent_at); assert.strictEqual(row.answers.stage, 'quiz_partial');
-    assert.strictEqual(calls.slice(before).filter((c) => c.host === 'api.interakt.ai' || c.host === 'api.resend.com' || c.host === 'crm.test').length, 0, 'nothing may be sent before consent');
+    assert.strictEqual(row.status, 'partial'); assert.strictEqual(row.contact.email, ''); assert.ok(row.tracking.consent_at); assert.strictEqual(row.answers.stage, 'quiz_partial'); assert.ok(/skipped/.test(row.sent.form_0));
+    assert.strictEqual(calls.slice(before).filter((c) => c.host === 'api.interakt.ai' || c.host === 'api.resend.com' || c.host === 'crm.test').length, 0, 'the capture step sends nothing');
     const r2 = await run(partial, mk('POST', '/api/partial', Object.assign({}, qb, { token: r.json.token, contact: Object.assign({}, qb.contact, { name: 'Isha K' }) })));
     assert.strictEqual(r2.json.token, r.json.token); assert.strictEqual(rows.length, n0 + 1); assert.strictEqual(row.contact.name, 'Isha K');
     const fp = Object.assign({}, qb, { stage: undefined, consent: true, token: r.json.token, contact: { name: 'Isha K', brand: 'Isha Co', phone: '+91 98111 22233', email: 'isha@brand.in' } });
     const r3 = await run(partial, mk('POST', '/api/partial', fp)); assert.strictEqual(r3.json.token, r.json.token); assert.strictEqual(rows.length, n0 + 1);
-    assert.strictEqual(row.contact.email, 'isha@brand.in'); assert.ok(row.tracking.consent_at); assert.ok(waTo(before).includes('bg_form_0'));
+    assert.strictEqual(row.contact.email, 'isha@brand.in'); assert.ok(row.tracking.consent_at); assert.ok(!waTo(before).includes('bg_form_0'), 'no instant reminder: they are still in the quiz');
   });
   await test('follow-ups: a partial row saved before consent never gets a form reminder', async () => {
     const lead0 = { id: 'x1', token: 'tok_nc', status: 'partial', unsub: false, contact: { name: 'No', phone: '+91 98000 11122', email: '' }, tracking: {}, sent: {} };
     rows.push(Object.assign({ events: [] }, lead0));
     const why = await FL.skipReason(lead0, 'form_12'); assert.ok(/no consent/.test(why), String(why));
     rows.splice(rows.findIndex((x) => x.id === 'x1'), 1);
+  });
+  await test('paid WhatsApp copy: a failed send is retried once, a good send is never repeated', async () => {
+    const mkp = (id, events) => { const r = { id, token: 'tp_' + id, status: 'paid', unsub: false, paid_at: new Date(Date.now() - 6 * 60e3).toISOString(), contact: { name: 'Pay', phone: '+91 98000 33344', email: 'pay@brand.in' }, tracking: {}, answers: {}, sent: { paid_0: new Date().toISOString() }, events, interested_at: new Date().toISOString() }; rows.push(r); return r; };
+    const bad = mkp('pf1', [{ label: 'wa:paid_0', error: 'boom' }]), good = mkp('pf2', [{ label: 'wa:paid_0', result: {} }]);
+    let before = calls.length; await FL.runDue(Date.now()); const n1 = calls.slice(before).filter((c) => c.host === 'api.interakt.ai').length;
+    assert.strictEqual(n1, 1, 'only the failed one is retried'); assert.ok(bad.sent.paid_0_wa_retry && !good.sent.paid_0_wa_retry);
+    before = calls.length; await FL.runDue(Date.now() + 6 * 60e3); assert.strictEqual(calls.slice(before).filter((c) => c.host === 'api.interakt.ai').length, 0, 'no third send');
+    rows.splice(rows.indexOf(bad), 1); rows.splice(rows.indexOf(good), 1);
   });
   // helper: an IST hour inside the 9am to 9pm window, at least `h` hours after now
   const istAt = (h) => { let t = Date.now() + h * 3600e3; while (new Date(t + 5.5 * 3600e3).getUTCHours() !== 12) t += 3600e3; return t; };

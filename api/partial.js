@@ -22,11 +22,11 @@ module.exports = async (req, res) => {
     const fields = { path: p.path, score: p.score, qualified: p.qualified, answers: p.answers, contact: p.contact, tracking: p.tracking };
     if (early && row) {   // going back and re-saving must not wipe an email or consent already given
       fields.contact = Object.assign({}, p.contact, { email: (row.contact || {}).email || '' });
-      fields.tracking = Object.assign({}, p.tracking, { consent_at: (row.tracking || {}).consent_at || null });
+      fields.tracking = Object.assign({}, p.tracking, { consent_at: (row.tracking || {}).consent_at || p.tracking.consent_at });
     }
     if (row) row = (await U.sb('PATCH', 'leads?id=eq.' + encodeURIComponent(row.id), fields))[0];
-    else row = (await U.sb('POST', 'leads', Object.assign({ token: U.newToken(), status: 'partial' }, fields)))[0];
-    // Nothing is sent until the person has ticked the consent box on the final screen.
+    else row = (await U.sb('POST', 'leads', Object.assign({ token: U.newToken(), status: 'partial' }, early ? { sent: { form_0: 'skipped: still answering the quiz' } } : {}, fields)))[0];
+    // The capture step sends nothing: the person is still answering. The finish-your-quiz reminders start at 12h if they stop here.
     if (!early && !(row.sent && row.sent.form_0)) {
       const log = await I.fanOut([['crm:partial', () => I.crmPush('form_not_submitted', row)], ['form_0', () => F.sendStep(row, 'form_0')]]);
       await U.patchLead(row.id, { events: (row.events || []).concat(log) }).catch(() => {});

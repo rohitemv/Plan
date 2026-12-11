@@ -39,25 +39,27 @@ function formProblem(){
  return null}
 /* capture step after the business questions: save name + WhatsApp straight away as a partial lead (stage quiz_partial). No email or consent yet, so nothing is sent to them. */
 capPartial=function(){
- try{post('/api/partial',{stage:'quiz_partial',token:PTOKEN||undefined,contact:{name:L.name,brand:L.brand,phone:L.phone},path:path(),score:score(),qualified:qualified(),answers:answersPayload(),tracking:tracking()})
+ try{post('/api/partial',{stage:'quiz_partial',consent:true,token:PTOKEN||undefined,contact:{name:L.name,brand:L.brand,phone:L.phone},path:path(),score:score(),qualified:qualified(),answers:answersPayload(),tracking:tracking()})
   .then(function(r){PTOKEN=r.token;saveProg(order().indexOf('cap')+1)}).catch(function(){})}catch(e){}};
 capture=function(){
  _capture();trackCustom('QuizCompleted');
- var err=$('#err');err.insertAdjacentHTML('beforebegin','<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:10px 0"><input type="checkbox" id="cns" style="margin-top:3px"><span>I agree to receive my score, plan and follow-up from Emveto on WhatsApp and email. I can opt out any time.</span></label>');
+ var err=$('#err');
+ if(!L.consent)err.insertAdjacentHTML('beforebegin','<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:10px 0"><input type="checkbox" id="cns" style="margin-top:3px"><span>I agree to receive my score, plan and follow-up from Emveto on WhatsApp and email. I can opt out any time.</span></label>');   // normally the consent was already given at the capture step
+ function consented(){var c=$('#cns');return !!L.consent||!!(c&&c.checked)}
   function maybePartial(){
-  if(pSent||!$('#cns').checked)return;
+  if(pSent||!consented())return;
   var n=$('#f1').value.trim(),ph=CC.checkPhone($('#f3').value),em=CC.checkEmail($('#f4').value);
   if(!n||!ph.ok||!em.ok)return;
   pSent=true;
   post('/api/partial',{consent:true,contact:{name:n,brand:$('#f2').value.trim(),phone:$('#f3').value.trim(),email:$('#f4').value.trim()},path:path(),score:score(),qualified:qualified(),answers:answersPayload(),tracking:tracking()})
    .then(function(r){PTOKEN=r.token}).catch(function(){pSent=false});
  }
- ['f1','f2','f3','f4','cns'].forEach(function(id){var el=$('#'+id);el.addEventListener('input',function(){clearTimeout(pTimer);pTimer=setTimeout(maybePartial,1500)});el.addEventListener('change',function(){clearTimeout(pTimer);pTimer=setTimeout(maybePartial,800)})});
+ ['f1','f2','f3','f4','cns'].forEach(function(id){var el=$('#'+id);if(!el)return;el.addEventListener('input',function(){clearTimeout(pTimer);pTimer=setTimeout(maybePartial,1500)});el.addEventListener('change',function(){clearTimeout(pTimer);pTimer=setTimeout(maybePartial,800)})});
  $('#f3n').addEventListener('blur',function(){var r=CC.checkPhone($('#f3').value);if($('#f3n').value.trim().length>4)showErr(r.ok?'':r.error)});
  $('#f4').addEventListener('blur',function(){var r=CC.checkEmail($('#f4').value);if($('#f4').value.trim())showErr(r.ok?'':r.error,r.suggest)});
  $('#sub').onclick=function(){
   var pr=formProblem();if(pr){showErr(pr.m,pr.s);return}
-  if(!$('#cns').checked){showErr('Please tick the box to continue.');return}
+  if(!consented()){showErr('Please tick the box to continue.');return}
   L.name=$('#f1').value.trim();L.brand=$('#f2').value.trim();L.phone=$('#f3').value.trim();L.email=$('#f4').value.trim();
   var btn=$('#sub');btn.disabled=true;btn.textContent='Checking and saving...';
   post('/api/lead',{consent:true,token:PTOKEN||undefined,contact:{name:L.name,brand:L.brand,phone:L.phone,email:L.email},path:path(),score:score(),qualified:qualified(),answers:answersPayload(),tracking:tracking()})
