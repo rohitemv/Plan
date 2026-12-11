@@ -1,10 +1,12 @@
 'use strict';
 const U = require('../lib/util');
+const T = require('../lib/track');
 
 // For the Emveto team (and the CRM, if it can call a webhook). Moves a person between follow-up flows.
 // POST /api/stage   header: x-admin-key: <ADMIN_KEY>   body: { "email" | "phone" | "token": "...", "stage": "call_done" | "booked" | "won" | "lost" | "unsub" | "clear", "note": "optional reason" }
 const STAGES = { call_done: 'call_done', booked: 'booked', won: 'won', lost: 'lost' };
 module.exports = async (req, res) => {
+  if (req.method === 'GET') return T.funnel(req, res);   // /api/funnel?key=<ADMIN_KEY> is rewritten here (Hobby plan allows 12 functions)
   if (req.method !== 'POST') return U.send(res, 405, { error: 'POST only' });
   const key = U.env('ADMIN_KEY'), given = String(req.headers['x-admin-key'] || '');
   if (!key || given.length !== key.length || !require('crypto').timingSafeEqual(Buffer.from(given), Buffer.from(key))) return U.send(res, 401, { error: 'unauthorised' });

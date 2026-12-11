@@ -24,5 +24,15 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/track",
+      "destination": "/api/intent"
+    },
+    {
+      "source": "/api/funnel",
+      "destination": "/api/stage"
+    }
   ]
 }
