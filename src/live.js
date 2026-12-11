@@ -153,7 +153,7 @@ function bl(t,a,c){return '<div class="dcard"><h4>'+t+'</h4>'+(a&&a.length?lis(a
 function pageBlock(k,t,p){
  var h='<h3>'+t+'</h3>';
  if(!p)return h+'<p class="small">Not available.</p>';
- if(!p.seen)h+=call('We could not read your '+t.toLowerCase()+' automatically'+(k==='cart'?' (a cart opens empty, so we judge only what a shopper can see)':'')+'. The points below are checks to run, not findings.',true);
+ if(!p.seen)return h+'<div class="dcard"><p class="small" style="margin:0 0 6px">'+(k==='cart'?'A cart opens empty, so we judge only what a shopper can see.':'We could not read this page automatically.')+' These are checks to run, not findings:</p>'+(p.actionables&&p.actionables.length?lis(p.actionables.slice(0,4).map(esc)):'<p class="small">Nothing to report.</p>')+'</div>';
  return h+'<div class="g3">'+bl('Observation',p.observation)+bl('Opportunities',p.opportunities)+bl('Actionables',p.actionables)+'</div>'}
 function aovStatic(){
  var a=V.aov,th=IN()?Math.ceil(a*1.3/100)*100:Math.ceil(a*1.3/5)*5,hl=heroList(),p=hl[0]||'your best seller',b=esc(L.brand);
@@ -174,6 +174,8 @@ var _pCro=pCro;pCro=function(){
  if(d.s==='wait')return h+loadingBox('Reading your website and matching it to the checklist...')+(aovLow()?aovBlock(aovStatic(),false):'');
  if(d.s==='failed'||!d.d||!d.d.applies)return h+failBox()+_pCro()+(aovLow()?aovBlock(aovStatic(),false):'');
  var c=d.d;
+ var miss=['collection','product'].filter(function(k){return c.pages[k]&&!c.pages[k].seen});
+ if(miss.length)h+=call('<b>We read '+(4-[c.pages.home,c.pages.collection,c.pages.product,c.pages.cart].filter(function(p){return p&&!p.seen}).length)+' of 4 pages.</b> We could not open your '+miss.join(' or ')+' page, so those sections are checks, not findings. Send us one '+miss.join(' and one ')+' link on WhatsApp and we will complete them.',true);
  [['home','Home page'],['collection','Collection page'],['product','Product page'],['cart','Cart page']].forEach(function(x){h+=pageBlock(x[0],x[1],c.pages[x[0]])});
  if(aovLow())h+=aovBlock(c.aov||aovStatic(),!!c.aov);
  if(c.notes&&c.notes.length)h+='<p class="small">'+c.notes.map(esc).join(' ')+'</p>';

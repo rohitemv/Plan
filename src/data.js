@@ -194,6 +194,7 @@ def('comps',{ms:'No problem. You can add competitors later and we will complete 
 
 /* ---------- personalisation and retention questions ---------- */
 def('hero',{t:'t',kind:'text',q:function(){return V.bt===0?'Which products sell best? Name up to three.':'Which services or programmes do you sell most? Name up to three.'},ph:heroPh,skipTxt:'I would rather not say',m:'Lovely. Your plan will talk about your real products, not a generic category.'});
+def('pagelinks',{t:'t',kind:'links',q:'Paste a link to your best-selling product, and one collection page if you have it.',ph:function(){return 'for example: yourbrand.com/products/best-seller'},hint:function(){return 'Optional. We read these pages to audit your store, so your plan is built on what shoppers really see.'},skipTxt:'Skip, I do not have links handy',m:'Thank you. Your store audit starts from these pages.'});
 def('cust',{t:'t',kind:'text',q:'Describe your best customer in one line.',ph:function(){return V.bt===0?'for example: working mothers in Bangalore who want healthier snacks':'for example: parents in Dubai looking for a gentle family dentist'},skipTxt:'I am not sure yet',m:'This is gold. Every group, hook and message in your plan can now be built around this person.'});
 def('rtools',{t:'c',q:'Which retention tools do you use today?',o:['WhatsApp tool (Interakt, WATI, AiSensy and others)','Email tool (Klaviyo, Mailchimp, Brevo and others)','Both WhatsApp and email','None yet'],m:'Good to know. Retention is the cheapest growth you can add, so this decides where we start.'});
 def('rflows',{t:'c',q:'Which automations are live today?',o:['None','Only order updates','Cart and checkout recovery','Cart recovery, post-purchase and win-back'],m:'Thanks. We will build on what you have and skip what is already working.'});
@@ -205,8 +206,8 @@ def('follow',{t:'c',q:'How fast do you follow up with a new lead?',o:['Within 5 
 def('nurture',{t:'c',q:'What happens to leads who do not book or buy?',o:['Nothing, we move on','A few manual follow-ups','An automated follow-up sequence'],m:'Good. Most clients come from the second and third follow-up, so this is where we can add real value.'});
 def('past',{t:'c',q:'Do you stay in touch with past clients for referrals and repeat business?',o:['Yes, in a structured way','Occasionally','No'],m:'Past clients are your cheapest source of new clients, and your plan will include a simple way to use them.'});
 var BR={
- 'd2c-ran':['aov','revenue','budget','runner','challenge','creatives','ctypes','channels','tracking','repeat','breakeven','web','webopt','webdrop','rtools','rflows','rrate','rcycle','rreview','rcod','target','hero','cust','comps'],
- 'd2c-new':['now','aov','budget','goal','cres','wres','rcycle','rtools','rcod','serious','hero','cust','comps'],
+ 'd2c-ran':['aov','revenue','budget','runner','challenge','creatives','ctypes','channels','tracking','repeat','breakeven','web','webopt','webdrop','rtools','rflows','rrate','rcycle','rreview','rcod','target','hero','pagelinks','cust','comps'],
+ 'd2c-new':['now','aov','budget','goal','cres','wres','rcycle','rtools','rcod','serious','hero','pagelinks','cust','comps'],
  'svc-ran':['funnel','price','revenue','crm','runner','budget','challenge','creatives','ctypes','tracking','qualify','follow','nurture','past','target','hero','cust','comps'],
  'svc-new':['now','funnel','price','budget','goal','cres','wres','crm','follow','nurture','serious','hero','cust','comps'],
  'coach-ran':['funnel','price','revenue','crm','runner','budget','challenge','creatives','ctypes','tracking','qualify','follow','nurture','past','target','hero','cust','comps'],

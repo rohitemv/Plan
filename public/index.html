@@ -519,6 +519,7 @@ def('comps',{ms:'No problem. You can add competitors later and we will complete 
 
 /* ---------- personalisation and retention questions ---------- */
 def('hero',{t:'t',kind:'text',q:function(){return V.bt===0?'Which products sell best? Name up to three.':'Which services or programmes do you sell most? Name up to three.'},ph:heroPh,skipTxt:'I would rather not say',m:'Lovely. Your plan will talk about your real products, not a generic category.'});
+def('pagelinks',{t:'t',kind:'links',q:'Paste a link to your best-selling product, and one collection page if you have it.',ph:function(){return 'for example: yourbrand.com/products/best-seller'},hint:function(){return 'Optional. We read these pages to audit your store, so your plan is built on what shoppers really see.'},skipTxt:'Skip, I do not have links handy',m:'Thank you. Your store audit starts from these pages.'});
 def('cust',{t:'t',kind:'text',q:'Describe your best customer in one line.',ph:function(){return V.bt===0?'for example: working mothers in Bangalore who want healthier snacks':'for example: parents in Dubai looking for a gentle family dentist'},skipTxt:'I am not sure yet',m:'This is gold. Every group, hook and message in your plan can now be built around this person.'});
 def('rtools',{t:'c',q:'Which retention tools do you use today?',o:['WhatsApp tool (Interakt, WATI, AiSensy and others)','Email tool (Klaviyo, Mailchimp, Brevo and others)','Both WhatsApp and email','None yet'],m:'Good to know. Retention is the cheapest growth you can add, so this decides where we start.'});
 def('rflows',{t:'c',q:'Which automations are live today?',o:['None','Only order updates','Cart and checkout recovery','Cart recovery, post-purchase and win-back'],m:'Thanks. We will build on what you have and skip what is already working.'});
@@ -530,8 +531,8 @@ def('follow',{t:'c',q:'How fast do you follow up with a new lead?',o:['Within 5 
 def('nurture',{t:'c',q:'What happens to leads who do not book or buy?',o:['Nothing, we move on','A few manual follow-ups','An automated follow-up sequence'],m:'Good. Most clients come from the second and third follow-up, so this is where we can add real value.'});
 def('past',{t:'c',q:'Do you stay in touch with past clients for referrals and repeat business?',o:['Yes, in a structured way','Occasionally','No'],m:'Past clients are your cheapest source of new clients, and your plan will include a simple way to use them.'});
 var BR={
- 'd2c-ran':['aov','revenue','budget','runner','challenge','creatives','ctypes','channels','tracking','repeat','breakeven','web','webopt','webdrop','rtools','rflows','rrate','rcycle','rreview','rcod','target','hero','cust','comps'],
- 'd2c-new':['now','aov','budget','goal','cres','wres','rcycle','rtools','rcod','serious','hero','cust','comps'],
+ 'd2c-ran':['aov','revenue','budget','runner','challenge','creatives','ctypes','channels','tracking','repeat','breakeven','web','webopt','webdrop','rtools','rflows','rrate','rcycle','rreview','rcod','target','hero','pagelinks','cust','comps'],
+ 'd2c-new':['now','aov','budget','goal','cres','wres','rcycle','rtools','rcod','serious','hero','pagelinks','cust','comps'],
  'svc-ran':['funnel','price','revenue','crm','runner','budget','challenge','creatives','ctypes','tracking','qualify','follow','nurture','past','target','hero','cust','comps'],
  'svc-new':['now','funnel','price','budget','goal','cres','wres','crm','follow','nurture','serious','hero','cust','comps'],
  'coach-ran':['funnel','price','revenue','crm','runner','budget','challenge','creatives','ctypes','tracking','qualify','follow','nurture','past','target','hero','cust','comps'],
@@ -708,7 +709,7 @@ function question(i){
  if(q.t==='c'){
   var picks=V[id+'all']||[],isSel=function(j){if(q.multi)return picks.indexOf(j)>-1;var dj=V[id+'d'];if(dj!=null)return dj===j;return V[id]===(q.vm?q.vm[j]:j)};
   h+='<div class="opts"'+(q.multi?' role="group" aria-label="Pick up to '+q.multi+'"':' role="radiogroup"')+'>'+o.map(function(x,j){var on=isSel(j);return '<button class="opt'+(on?' sel':'')+'" data-j="'+j+'" '+(q.multi?'aria-pressed="'+on+'"':'role="radio" aria-checked="'+on+'"')+'>'+esc(x)+'</button>'}).join('')+'</div><div class="sp" id="spx" hidden><input class="in" id="spi" type="text" placeholder="Please specify" autocomplete="off" value="'+esc(V[id+'x']||'')+'">'+(q.multi?'':'<button class="btn" id="spb">Continue</button>')+'</div>'+(q.multi?'<div class="err" id="err"></div><button class="btn" id="next">Continue</button>':'')}
- else if(q.t==='t'){h+='<input class="in" id="tin" type="text" autocomplete="off" maxlength="160" placeholder="'+esc(typeof q.ph==='function'?q.ph():q.ph)+'" value="'+esc(V[id]||'')+'"><div class="err" id="err"></div><button class="btn" id="next">Continue</button>'+(q.skipTxt?'<button class="link" id="skip">'+esc(q.skipTxt)+'</button>':'')}
+ else if(q.t==='t'){h+='<input class="in" id="tin" type="text" autocomplete="off" maxlength="'+(q.kind==='links'?400:160)+'" placeholder="'+esc(typeof q.ph==='function'?q.ph():q.ph)+'" value="'+esc(V[id]||'')+'"><div class="err" id="err"></div><button class="btn" id="next">Continue</button>'+(q.skipTxt?'<button class="link" id="skip">'+esc(q.skipTxt)+'</button>':'')}
  else if(q.t==='n'){var ph=typeof q.ph==='function'?q.ph():q.ph,sk=q.skip?q.skip():'',cur=q.get?q.get():V[id];h+='<input class="in" id="nin" type="text" inputmode="decimal" autocomplete="off" placeholder="'+esc(ph)+'" value="'+esc(cur||'')+'">'+(q.hint?'<p class="small" style="margin:8px 0 0">'+esc(q.hint())+'</p>':'')+'<div class="err" id="err"></div><button class="btn" id="next">Continue</button>'+(sk?'<button class="link" id="skip">'+esc(sk)+'</button>':'')}
  else if(q.t==='f'){h+='<div class="fld">'+q.fields.map(function(f,j){return '<div><label class="lbl" for="fl'+j+'">'+esc(f.l)+'</label><input class="in" id="fl'+j+'" type="text" inputmode="decimal" placeholder="'+esc(f.ph)+'" value="'+esc((V.web&&V.web[f.k])||'')+'"></div>'}).join('')+'</div><button class="btn" id="next">Continue</button><button class="link" id="skip">'+esc(q.skip)+'</button>'}
  else{h+='<textarea class="in" id="min" placeholder="'+esc(q.ph)+'">'+esc(L.comps.join('\n'))+'</textarea><button class="btn" id="next">Continue</button><button class="link" id="skip">Skip, I am not sure</button>'}
@@ -743,9 +744,10 @@ function question(i){
  }else if(q.t==='t'){
   $('#next').onclick=function(){if(tooSoon())return;var v=$('#tin').value.trim(),ok;
    if(q.kind==='text')ok=v.length>=2;
+   else if(q.kind==='links')ok=(v.match(/(?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,}\/?\S*/gi)||[]).length>0;
    else if(q.kind==='ig')ok=/^@?[A-Za-z0-9._]{2,30}$/.test(v)||/instagram\.com\/[A-Za-z0-9._]+/i.test(v);
    else ok=/^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(\/\S*)?$/i.test(v);
-   if(!ok){$('#err').textContent=q.kind==='text'?'Please type a short answer, or skip this one.':q.kind==='ig'?'Please enter your Instagram link or handle, like @yourbrand.':'Please enter your website, like yourbrand.com.';return}
+   if(!ok){$('#err').textContent=q.kind==='links'?'Please paste a link like yourbrand.com/products/name, or skip this one.':q.kind==='text'?'Please type a short answer, or skip this one.':q.kind==='ig'?'Please enter your Instagram link or handle, like @yourbrand.':'Please enter your website, like yourbrand.com.';return}
    V[id]=v;$('#next').disabled=true;done()};
   if(q.skipTxt)$('#skip').onclick=function(){if(tooSoon())return;V[id]='';$('#skip').disabled=true;done()};
  }else if(q.t==='n'){
@@ -1457,7 +1459,7 @@ function bl(t,a,c){return '<div class="dcard"><h4>'+t+'</h4>'+(a&&a.length?lis(a
 function pageBlock(k,t,p){
  var h='<h3>'+t+'</h3>';
  if(!p)return h+'<p class="small">Not available.</p>';
- if(!p.seen)h+=call('We could not read your '+t.toLowerCase()+' automatically'+(k==='cart'?' (a cart opens empty, so we judge only what a shopper can see)':'')+'. The points below are checks to run, not findings.',true);
+ if(!p.seen)return h+'<div class="dcard"><p class="small" style="margin:0 0 6px">'+(k==='cart'?'A cart opens empty, so we judge only what a shopper can see.':'We could not read this page automatically.')+' These are checks to run, not findings:</p>'+(p.actionables&&p.actionables.length?lis(p.actionables.slice(0,4).map(esc)):'<p class="small">Nothing to report.</p>')+'</div>';
  return h+'<div class="g3">'+bl('Observation',p.observation)+bl('Opportunities',p.opportunities)+bl('Actionables',p.actionables)+'</div>'}
 function aovStatic(){
  var a=V.aov,th=IN()?Math.ceil(a*1.3/100)*100:Math.ceil(a*1.3/5)*5,hl=heroList(),p=hl[0]||'your best seller',b=esc(L.brand);
@@ -1478,6 +1480,8 @@ var _pCro=pCro;pCro=function(){
  if(d.s==='wait')return h+loadingBox('Reading your website and matching it to the checklist...')+(aovLow()?aovBlock(aovStatic(),false):'');
  if(d.s==='failed'||!d.d||!d.d.applies)return h+failBox()+_pCro()+(aovLow()?aovBlock(aovStatic(),false):'');
  var c=d.d;
+ var miss=['collection','product'].filter(function(k){return c.pages[k]&&!c.pages[k].seen});
+ if(miss.length)h+=call('<b>We read '+(4-[c.pages.home,c.pages.collection,c.pages.product,c.pages.cart].filter(function(p){return p&&!p.seen}).length)+' of 4 pages.</b> We could not open your '+miss.join(' or ')+' page, so those sections are checks, not findings. Send us one '+miss.join(' and one ')+' link on WhatsApp and we will complete them.',true);
  [['home','Home page'],['collection','Collection page'],['product','Product page'],['cart','Cart page']].forEach(function(x){h+=pageBlock(x[0],x[1],c.pages[x[0]])});
  if(aovLow())h+=aovBlock(c.aov||aovStatic(),!!c.aov);
  if(c.notes&&c.notes.length)h+='<p class="small">'+c.notes.map(esc).join(' ')+'</p>';

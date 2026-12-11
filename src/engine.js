@@ -73,7 +73,7 @@ function question(i){
  if(q.t==='c'){
   var picks=V[id+'all']||[],isSel=function(j){if(q.multi)return picks.indexOf(j)>-1;var dj=V[id+'d'];if(dj!=null)return dj===j;return V[id]===(q.vm?q.vm[j]:j)};
   h+='<div class="opts"'+(q.multi?' role="group" aria-label="Pick up to '+q.multi+'"':' role="radiogroup"')+'>'+o.map(function(x,j){var on=isSel(j);return '<button class="opt'+(on?' sel':'')+'" data-j="'+j+'" '+(q.multi?'aria-pressed="'+on+'"':'role="radio" aria-checked="'+on+'"')+'>'+esc(x)+'</button>'}).join('')+'</div><div class="sp" id="spx" hidden><input class="in" id="spi" type="text" placeholder="Please specify" autocomplete="off" value="'+esc(V[id+'x']||'')+'">'+(q.multi?'':'<button class="btn" id="spb">Continue</button>')+'</div>'+(q.multi?'<div class="err" id="err"></div><button class="btn" id="next">Continue</button>':'')}
- else if(q.t==='t'){h+='<input class="in" id="tin" type="text" autocomplete="off" maxlength="160" placeholder="'+esc(typeof q.ph==='function'?q.ph():q.ph)+'" value="'+esc(V[id]||'')+'"><div class="err" id="err"></div><button class="btn" id="next">Continue</button>'+(q.skipTxt?'<button class="link" id="skip">'+esc(q.skipTxt)+'</button>':'')}
+ else if(q.t==='t'){h+='<input class="in" id="tin" type="text" autocomplete="off" maxlength="'+(q.kind==='links'?400:160)+'" placeholder="'+esc(typeof q.ph==='function'?q.ph():q.ph)+'" value="'+esc(V[id]||'')+'"><div class="err" id="err"></div><button class="btn" id="next">Continue</button>'+(q.skipTxt?'<button class="link" id="skip">'+esc(q.skipTxt)+'</button>':'')}
  else if(q.t==='n'){var ph=typeof q.ph==='function'?q.ph():q.ph,sk=q.skip?q.skip():'',cur=q.get?q.get():V[id];h+='<input class="in" id="nin" type="text" inputmode="decimal" autocomplete="off" placeholder="'+esc(ph)+'" value="'+esc(cur||'')+'">'+(q.hint?'<p class="small" style="margin:8px 0 0">'+esc(q.hint())+'</p>':'')+'<div class="err" id="err"></div><button class="btn" id="next">Continue</button>'+(sk?'<button class="link" id="skip">'+esc(sk)+'</button>':'')}
  else if(q.t==='f'){h+='<div class="fld">'+q.fields.map(function(f,j){return '<div><label class="lbl" for="fl'+j+'">'+esc(f.l)+'</label><input class="in" id="fl'+j+'" type="text" inputmode="decimal" placeholder="'+esc(f.ph)+'" value="'+esc((V.web&&V.web[f.k])||'')+'"></div>'}).join('')+'</div><button class="btn" id="next">Continue</button><button class="link" id="skip">'+esc(q.skip)+'</button>'}
  else{h+='<textarea class="in" id="min" placeholder="'+esc(q.ph)+'">'+esc(L.comps.join('\n'))+'</textarea><button class="btn" id="next">Continue</button><button class="link" id="skip">Skip, I am not sure</button>'}
@@ -108,9 +108,10 @@ function question(i){
  }else if(q.t==='t'){
   $('#next').onclick=function(){if(tooSoon())return;var v=$('#tin').value.trim(),ok;
    if(q.kind==='text')ok=v.length>=2;
+   else if(q.kind==='links')ok=(v.match(/(?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,}\/?\S*/gi)||[]).length>0;
    else if(q.kind==='ig')ok=/^@?[A-Za-z0-9._]{2,30}$/.test(v)||/instagram\.com\/[A-Za-z0-9._]+/i.test(v);
    else ok=/^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(\/\S*)?$/i.test(v);
-   if(!ok){$('#err').textContent=q.kind==='text'?'Please type a short answer, or skip this one.':q.kind==='ig'?'Please enter your Instagram link or handle, like @yourbrand.':'Please enter your website, like yourbrand.com.';return}
+   if(!ok){$('#err').textContent=q.kind==='links'?'Please paste a link like yourbrand.com/products/name, or skip this one.':q.kind==='text'?'Please type a short answer, or skip this one.':q.kind==='ig'?'Please enter your Instagram link or handle, like @yourbrand.':'Please enter your website, like yourbrand.com.';return}
    V[id]=v;$('#next').disabled=true;done()};
   if(q.skipTxt)$('#skip').onclick=function(){if(tooSoon())return;V[id]='';$('#skip').disabled=true;done()};
  }else if(q.t==='n'){
