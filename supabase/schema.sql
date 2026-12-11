@@ -21,3 +21,8 @@ create table if not exists leads (
 create index if not exists leads_order_idx on leads(order_id);
 -- The browser never talks to Supabase. Only the server uses the service role key.
 alter table leads enable row level security;
+
+-- Newer Supabase projects do not grant API roles access to new tables automatically.
+-- Only the server's secret key (service_role) gets access. Browser roles stay locked out.
+grant usage on schema public to service_role;
+grant all on table public.leads to service_role;
