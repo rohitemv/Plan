@@ -30,8 +30,8 @@ function hook(){
  '<p class="sub"><b>You already know something is leaking. This tells you where.</b> A free 100-point ad health score in about 8 minutes, then the exact fixes, built from your own spend, category and numbers.</p>'+
  '<div class="cta"><button class="btn" id="go">Start My Growth Journey</button><p class="small">24 to 30 questions, about 8 minutes. Your score is free.</p></div></div>'+
  abStats()+
- '<div class="ab-h">Trusted by D2C brands, service businesses and coaches</div>'+abMarquee()+
- '<div class="ab-h">As featured in</div>'+abPress()+
+ '<div class="ab-h ab-hs">Trusted by D2C brands, service businesses and coaches</div>'+abMarquee()+
+ '<div class="ab-h ab-hs">As featured in</div>'+abPress()+
  '<div class="ab-h">Results we have delivered</div>'+abTop3()+
  '<div class="ab-h">What founders say about working with Emveto</div>'+abTest(3)+
  '<div class="ab-h">Experience across 5 markets</div>'+abMarkets()+

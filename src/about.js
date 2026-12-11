@@ -7,7 +7,7 @@ function abPress(){return '<div class="ab-press">'+AB.PUB.map(function(p){return
 function abTop3(){return '<div class="ab-c3">'+AB.CS.slice(0,3).map(function(c){return '<div class="c3"><b>'+esc(c.t)+'</b><p>'+c.chips.map(function(x){return '<span class="chip">'+esc(x)+'</span>'}).join('')+'</p><a href="'+esc(c.u)+'" target="_blank" rel="noopener">Watch the case study</a></div>'}).join('')+'</div>'}
 function abMarquee(){var k=abLogoKeys(),h=Math.ceil(k.length/2),a=k.slice(0,h),b=k.slice(h);
  function row(list,cls){var t=list.concat(list).map(function(x){return '<div><img decoding="async" alt="" src="'+AB.logos[x]+'"></div>'}).join('');return '<div class="ab-mq '+cls+'"><div class="tr">'+t+'</div></div>'}
- return row(a,'')+row(b,'rev')}
+ return row(k,'one')}
 function abTest(n){var l=AB.TM.slice(0,n||AB.TM.length);return '<div class="ab-tm">'+l.map(function(t){return '<div class="tm"><p>“'+esc(t.q)+'”</p><div class="who"><img loading="lazy" alt="'+esc(t.n)+'" src="'+t.i+'"><span>'+esc(t.n)+'<small>'+esc(t.r)+'</small></span></div></div>'}).join('')+'</div>'}
 function abMarkets(){return '<div class="ab-mk">'+AB.MKT.map(function(m){return '<div>'+flagSvg(m[0])+'<span>'+esc(m[2])+'</span></div>'}).join('')+'</div>'}
 var FOUNDERS=[['Dharmik Shah, co-founder','Our clients trust us with their money, they trust us to be honest even when it’s hard, and they trust us to point them in the right direction, not just the easy one.'],['Rohit Mukherjee, co-founder','Our biggest strength comes down to three things: process, precision, and proactiveness. Process means we run on systems, not guesswork. Precision means we optimise at the product and metric level, not just the campaign.']];
