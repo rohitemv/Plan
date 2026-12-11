@@ -15,8 +15,14 @@ function hook(){
  '<div class="ab-h">What founders say about working with Emveto</div>'+abTest(3)+
  '<div class="ab-h">Experience across 5 markets</div>'+abMarkets()+
  '<div class="ab-h">Meet the founders</div>'+abFounders()+
- '<div class="ab-final"><div class="cta"><button class="btn" id="go2">Start My Growth Journey</button><p class="small">Your score is free. Pay only if you want the full 6-month strategy.</p></div></div></div>';
- $('#go').onclick=$('#go2').onclick=function(){ev('QuizStart');question(0)};
+ '<div class="ab-final"><div class="cta"><button class="btn" id="go2">Start My Growth Journey</button><p class="small">Your score is free. Pay only if you want the full 6-month strategy.</p></div></div>'+
+ '<div class="stick" id="stick"><button class="btn" id="go3">Start My Growth Journey</button></div></div>';
+ $('#go').onclick=$('#go2').onclick=$('#go3').onclick=function(){ev('QuizStart');question(0)};
+ try{var st=$('#stick'),vis={a:true,b:false};
+  var upd=function(){st.classList.toggle('on',!vis.a&&!vis.b)};
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){vis[e.target.id==='go'?'a':'b']=e.isIntersecting});upd()});
+  io.observe($('#go'));io.observe($('#go2'));
+ }catch(e){$('#stick').classList.add('on')}
 }
 var DEMOS=[
  {name:'1. D2C: ran ads, no results',v:{bt:0,cat:3,site:'sampleskincare.in',market:0,ran:0,aov:1200,revenue:2,budget:2,runner:1,challenge:2,creatives:1,ctypes:1,channels:1,tracking:1,repeat:2,breakeven:2,webopt:1,webdrop:3,target:1},web:{bounce:'62',atc:'3.1',dur:'74',cr:'1.2'},comps:['Competitor One','competitortwo.com']},
