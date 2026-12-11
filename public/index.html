@@ -101,6 +101,8 @@ button{font-family:inherit}
 /* the pulse animation uses transform, so centre the booking button without transform */
 .nextcta.book{left:14px;right:14px;transform:none;width:auto;max-width:440px;margin:0 auto;white-space:normal;text-align:center;line-height:1.25;padding:15px 22px}
 @media(max-width:480px){.nextcta.book{font-size:14.5px;padding:15px 12px;white-space:nowrap}}
+
+.dl{list-style:none;margin:6px 0 0;padding:0;text-align:left}.dl li{position:relative;padding:3px 0 3px 22px;font-size:13.5px;line-height:1.4}.dl li:before{content:'\2713';position:absolute;left:0;color:#17803d;font-weight:800}.dl li.no{color:#8a8498}.dl li.no:before{content:'\2715';color:#c0261c}
 .log{display:none}.ai{border:1px solid var(--line);border-left:4px solid var(--p);border-radius:12px;padding:6px 16px 12px;margin:22px 0;background:#faf8ff}
 </style>
 </head>
@@ -969,9 +971,14 @@ function pGrowth(){
  return k}
 
 /* ---------- commercials ---------- */
+var DL_BASE=['Meta and Google Ads management','Campaign set-up and execution','Ongoing optimisation','Performance reporting','Dedicated point of contact and a supervisor','Campaign plan within 3 days of onboarding'];
+var DL_CRE=['Unlimited ad creatives','Creative plan within 3 days of onboarding'];
+var DL_RET=['Retention marketing: WhatsApp and email flows, broadcasts, CRM set-up','Retention plan within 3 days of onboarding'];
+var DL_WEB=['Unlimited website management','Website documentation within 3 days of onboarding'];
+function dl(items,no){return '<ul class="dl">'+items.map(function(x){return '<li>'+x+'</li>'}).join('')+(no||[]).map(function(x){return '<li class="no">'+x+'</li>'}).join('')+'</ul>'}
 function allServices(){
  var rows=[['Meta and Google ads management','Campaign structure, creative testing, optimisation and reporting','In the packages above'],
- ['Shopify development','New store build, theme setup, product pages, checkout and speed fixes from the audit in this plan',IN()?'Packages start from ₹50,000':'Packages start from $1,000'],
+ ['Shopify development','New store build, theme setup, product pages, checkout and speed fixes from the audit in this plan',IN()?'Starting from ₹50,000':'Starting from $999'],
  ['Social media management','Monthly content calendar, reels, carousels, posting and community replies',IN()?'From ₹30,000 a month. Plans below.':'$499 and $649 a month'],
  ['Retention marketing','WhatsApp and email flows, broadcasts, CRM set-up',IN()?'In Package 3 and above':'In every slab'],
  ['Website CRO and management','Fixes from your page-by-page audit, A/B tests, ongoing updates',IN()?'In Package 3 and above':'In every slab']];
@@ -987,11 +994,11 @@ function pComm(){
  var q=qualified(),h='<h2>Commercials</h2><p class="lede">If you would like Emveto to run this plan with you, here is how the work and fees are structured. Look through the commercials, then book your strategy call at the end.</p>';
  h+='<div class="xo" id="xo"><div class="xo-l"><span class="xo-tag">Limited time offer</span><div class="xo-big">1 MONTH FREE</div><p>Commit for 2 months and get the third month free. Confirm before the timer ends: we bill the retainer for 2 months and the third month is on us.</p></div><div class="xo-r"><div class="xo-lab">Offer ends in</div><div class="xo-clock">'+['Hours','Mins','Secs'].map(function(u){return '<div class="xo-u"><b>--</b><span>'+u+'</span></div>'}).join('')+'</div><div class="xo-end" id="xoend"></div></div></div>';
  if(IN()){
-  h+='<h3>Performance marketing: ₹0 to 3 lakh ad budget</h3><div class="pg">'+[['Package 1','₹25,000','Meta and Google Ads management, reporting, campaign execution and optimisation, dedicated POC and supervisor. Creatives are not included.',25000],['Package 2','₹40,000','Everything in Package 1, plus unlimited creatives.',40000],['Package 3','₹50,000','Everything in Package 1, plus unlimited creatives, retention marketing and unlimited website management.',50000]].map(function(p){return '<div class="pbox"><span class="bt">'+p[0]+'</span><span class="bp">'+p[1]+'<small>/mo</small></span><span class="bd">'+p[2]+'</span><span class="of">Pay for 2 months: '+inr(p[3]*2)+' for 3 months of work</span></div>'}).join('')+'</div>';
+  h+='<h3>Performance marketing: ₹0 to 3 lakh ad budget</h3><div class="pg">'+[['Package 1','₹25,000',dl(DL_BASE,['Creatives, retention marketing and website management are not included']),25000],['Package 2','₹40,000',dl(DL_BASE.concat(DL_CRE),['Retention marketing and website management are not included']),40000],['Package 3','₹50,000',dl(DL_BASE.concat(DL_CRE,DL_RET,DL_WEB)),50000]].map(function(p){return '<div class="pbox"><span class="bt">'+p[0]+'</span><span class="bp">'+p[1]+'<small>/mo</small></span><span class="bd">'+p[2]+'</span><span class="of">Pay for 2 months: '+inr(p[3]*2)+' for 3 months of work</span></div>'}).join('')+'</div>';
   h+='<p class="small">The offer applies to the monthly retainer only. Ad spend is paid to Meta and Google; WhatsApp tool and message charges are separate. GST extra.</p>'+sample('Sample: package prices follow the SAMVAD deck. Confirm the final prices before launch.');
-  h+='<h3>Higher ad budget slabs</h3><div class="pg">'+[['₹3 to 7 lakh','₹60,000'],['₹7 to 10 lakh','₹78,000'],['₹10 to 15 lakh','₹95,000'],['₹15 to 25 lakh','₹1,20,000']].map(function(p){return '<div class="pbox"><span class="bt">'+p[0]+'</span><span class="bp">'+p[1]+'<small>/mo</small></span><span class="bd">All base services, creatives, retention marketing and website management.</span></div>'}).join('')+'</div>';
+  h+='<h3>Higher ad budget slabs</h3><p class="small">Every slab includes all of the following, scaled to your ad budget.</p><div class="pg">'+[['₹3 to 7 lakh','₹60,000'],['₹7 to 10 lakh','₹78,000'],['₹10 to 15 lakh','₹95,000'],['₹15 to 25 lakh','₹1,20,000']].map(function(p){return '<div class="pbox"><span class="bt">'+p[0]+'</span><span class="bp">'+p[1]+'<small>/mo</small></span><span class="bd">'+dl(DL_BASE.concat(DL_CRE,DL_RET,DL_WEB))+'</span></div>'}).join('')+'</div>';
  }else{
-  h+='<h3>Performance marketing by monthly ad budget</h3><div class="pg">'+[['$0 to 6,000','$599','Includes everything in the ₹50k package.',599],['$6,000 to 15,000','$899','Everything above, scaled to your budget.',899],['$15,000 to 30,000','$1,499','Everything above, scaled to your budget.',1499],['$30,000 to 50,000','$2,499','Everything above, scaled to your budget.',2499],['$50,000 to 100,000','$4,999','Everything above, scaled to your budget.',4999],['$100,000+','Custom','Scoped individually.',0]].map(function(p){return '<div class="pbox"><span class="bt">'+p[0]+'</span><span class="bp">'+p[1]+(p[3]?'<small>/mo</small>':'')+'</span><span class="bd">'+p[2]+'</span>'+(p[3]?'<span class="of">Pay for 2 months: $'+(p[3]*2).toLocaleString('en-US')+' for 3 months of work</span>':'')+'</div>'}).join('')+'</div>';
+  h+='<h3>Performance marketing by monthly ad budget</h3><p class="small">Every slab includes all of the following, scaled to your ad budget.</p><div class="pg">'+[['$0 to 6,000','$599',599],['$6,000 to 15,000','$899',899],['$15,000 to 30,000','$1,499',1499],['$30,000 to 50,000','$2,499',2499],['$50,000 to 100,000','$4,999',4999],['$100,000+','Custom',0]].map(function(p){return '<div class="pbox"><span class="bt">'+p[0]+'</span><span class="bp">'+p[1]+(p[3]?'<small>/mo</small>':'')+'</span><span class="bd">'+(p[2]?dl(DL_BASE.concat(DL_CRE,DL_RET,DL_WEB)):'Scoped individually, with everything in the slabs above.')+'</span>'+(p[2]?'<span class="of">Pay for 2 months: $'+(p[2]*2).toLocaleString('en-US')+' for 3 months of work</span>':'')+'</div>'}).join('')+'</div>';
   h+='<p class="small">The offer applies to the monthly retainer only. Ad spend is paid to Meta and Google; tool and message charges are separate. Taxes extra.</p>'+sample('Sample: international prices follow the Portfolio International deck. Confirm the offer terms for international clients before launch.');
  }
  h+=allServices();
