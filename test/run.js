@@ -93,7 +93,7 @@ const payload = (oid) => JSON.stringify({ type: 'PAYMENT_SUCCESS_WEBHOOK', data:
     assert.strictEqual((await run(hook, mk('POST', '/w', raw, { 'x-webhook-signature': sign(raw, ts), 'x-webhook-timestamp': ts }))).code, 401);
   });
   await test('webhook: wrong amount from Cashfree is not fulfilled', async () => {
-    cfAmount = 499; const raw = payload(oid), ts = String(Date.now());
+    cfAmount = 588.82; const raw = payload(oid), ts = String(Date.now());
     await run(hook, mk('POST', '/w', raw, { 'x-webhook-signature': sign(raw, ts), 'x-webhook-timestamp': ts })); assert.strictEqual(rows[0].status, 'lead'); cfAmount = 499;
   });
   await test('webhook: unpaid status from Cashfree is not fulfilled', async () => {
