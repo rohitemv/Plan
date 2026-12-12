@@ -9,7 +9,7 @@ Object.assign(process.env, {
 });
 
 // ---------- fakes ----------
-const rows = []; const calls = []; let cfStatus = 'PAID', cfAmount = 588.82, claudeFail = false;
+const rows = []; const calls = []; let cfStatus = 'PAID', cfAmount = 499, claudeFail = false;
 global.fetch = async (url, opt = {}) => {
   const u = new URL(url); const body = opt.body ? JSON.parse(opt.body) : undefined;
   calls.push({ host: u.host, path: u.pathname, method: opt.method || 'GET', body, headers: opt.headers });
@@ -56,11 +56,11 @@ const payload = (oid) => JSON.stringify({ type: 'PAYMENT_SUCCESS_WEBHOOK', data:
   const body = { consent: true, contact: { name: 'Asha Rao', brand: 'Sample', phone: '+91 98123 45678', email: 'a@b.co' }, path: 'd2c-ran', score: 62, qualified: true, answers: { site: 'example.com', comps: ['Rival'], labels: { bt: 'D2C' }, marketLabel: 'India', catLabel: 'Skincare', raw: { bt: 0 } }, tracking: { fbp: 'fb.1', utm: { utm_source: 'meta' } } };
   let token, oid;
 
-  await test('amounts: 499 + 18% GST = 588.82', () => { assert.strictEqual(I.GST, 89.82); assert.strictEqual(I.TOTAL, 588.82); });
+  await test('amounts: 499 total includes 18% GST', () => { assert.strictEqual(I.PRICE, 422.88); assert.strictEqual(I.GST, 76.12); assert.strictEqual(I.TOTAL, 499); });
   await test('test amount: ₹1 override is used and verified, out-of-range is ignored', async () => {
     process.env.TEST_ORDER_AMOUNT = '1'; assert.strictEqual(I.orderAmount(), 1);
-    process.env.TEST_ORDER_AMOUNT = '500'; assert.strictEqual(I.orderAmount(), 588.82);
-    delete process.env.TEST_ORDER_AMOUNT; assert.strictEqual(I.orderAmount(), 588.82);
+    process.env.TEST_ORDER_AMOUNT = '500'; assert.strictEqual(I.orderAmount(), 499);
+    delete process.env.TEST_ORDER_AMOUNT; assert.strictEqual(I.orderAmount(), 499);
   });
   await test('lead: rejects bad email and unknown path', async () => {
     assert.strictEqual((await run(lead, mk('POST', '/api/lead', Object.assign({}, body, { contact: { ...body.contact, email: 'nope' } })))).code, 400);
@@ -77,9 +77,9 @@ const payload = (oid) => JSON.stringify({ type: 'PAYMENT_SUCCESS_WEBHOOK', data:
   await test('report before payment: pending, no report data', async () => {
     const r = await run(report, mk('GET', '/api/report?token=' + token)); assert.deepStrictEqual(r.json, { status: 'pending' });
   });
-  await test('create-order: Cashfree gets 588.82 INR, return + notify urls', async () => {
+  await test('create-order: Cashfree gets 499 INR, return + notify urls', async () => {
     const r = await run(order, mk('POST', '/api/create-order', { token })); assert.strictEqual(r.code, 200); oid = r.json.orderId;
-    const c = calls.find((x) => x.host === 'sandbox.cashfree.com' && x.method === 'POST'); assert.strictEqual(c.body.order_amount, 588.82); assert.strictEqual(c.body.order_currency, 'INR');
+    const c = calls.find((x) => x.host === 'sandbox.cashfree.com' && x.method === 'POST'); assert.strictEqual(c.body.order_amount, 499); assert.strictEqual(c.body.order_currency, 'INR');
     assert.strictEqual(c.body.order_meta.notify_url, 'https://bg.test/api/webhook-cashfree'); assert.strictEqual(r.json.paymentSessionId, 'sess_123');
     assert.strictEqual(c.headers['x-client-secret'], 'TEST_secret');
   });
@@ -94,7 +94,7 @@ const payload = (oid) => JSON.stringify({ type: 'PAYMENT_SUCCESS_WEBHOOK', data:
   });
   await test('webhook: wrong amount from Cashfree is not fulfilled', async () => {
     cfAmount = 499; const raw = payload(oid), ts = String(Date.now());
-    await run(hook, mk('POST', '/w', raw, { 'x-webhook-signature': sign(raw, ts), 'x-webhook-timestamp': ts })); assert.strictEqual(rows[0].status, 'lead'); cfAmount = 588.82;
+    await run(hook, mk('POST', '/w', raw, { 'x-webhook-signature': sign(raw, ts), 'x-webhook-timestamp': ts })); assert.strictEqual(rows[0].status, 'lead'); cfAmount = 499;
   });
   await test('webhook: unpaid status from Cashfree is not fulfilled', async () => {
     cfStatus = 'ACTIVE'; const raw = payload(oid), ts = String(Date.now());
@@ -106,7 +106,7 @@ const payload = (oid) => JSON.stringify({ type: 'PAYMENT_SUCCESS_WEBHOOK', data:
     const row = rows[0]; assert.strictEqual(row.status, 'paid'); assert.strictEqual(row.report_status, 'ready'); assert.strictEqual(row.cf_payment_id, '112233');
     const hrs = (new Date(row.offer_deadline) - new Date(row.paid_at)) / 3600e3; assert.ok(Math.abs(hrs - 72) < 0.01);
     const p = calls.filter((c) => c.host === 'graph.facebook.com' && c.body.data[0].event_name === 'Purchase'); assert.strictEqual(p.length, 1);
-    assert.strictEqual(p[0].body.data[0].event_id, oid); assert.strictEqual(p[0].body.data[0].custom_data.value, 588.82);
+    assert.strictEqual(p[0].body.data[0].event_id, oid); assert.strictEqual(p[0].body.data[0].custom_data.value, 499);
     assert.strictEqual(row.report.concepts[0].stage, 'Top', 'bad stage is clamped'); assert.strictEqual(row.report.retention[0].channel, 'WhatsApp', 'bad channel is clamped');
   });
   await test('webhook replay: no second Purchase, no second report', async () => {

@@ -1,13 +1,13 @@
 # Brand Growth: live quiz funnel
 
-Meta ad → quiz → free score → pay ₹499 + 18% GST (Cashfree) → strategy deck unlocks → commercials → book a call.
+Meta ad → quiz → free score → pay ₹499 including GST (Cashfree) → strategy deck unlocks → commercials → book a call.
 
 ## How it fits together
 | Piece | Where | Job |
 |---|---|---|
 | Quiz + deck | `public/index.html` (built from `src/`) | Questions, score, rules-based deck, paywall |
 | `api/lead` | Vercel function | Saves answers and contact (with consent), pushes to CRM, Meta `Lead`, Interakt message 1 |
-| `api/create-order` | Vercel function | Creates a Cashfree order for ₹588.82 |
+| `api/create-order` | Vercel function | Creates a Cashfree order for ₹499 |
 | `api/webhook-cashfree` | Vercel function | Checks Cashfree's signature, re-checks the order with Cashfree, marks paid once, sets the 72-hour deadline, sends Meta `Purchase`, writes the report |
 | `api/report` | Vercel function | Returns the strategy data only when paid. Also confirms with Cashfree if the webhook is late |
 | `api/intent` | Vercel function | Records "book a call" for sales |

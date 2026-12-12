@@ -954,10 +954,10 @@ function preview(){
  var lv=document.createElement('div');lv.className='sr';lv.setAttribute('role','status');lv.setAttribute('aria-live','polite');root.appendChild(lv);setTimeout(function(){lv.textContent='Your '+scoreName()+' is '+s+' out of 100. '+b[1]+'.'},400);
 }
 function checkout(){
- ev('InitiateCheckout','value 499 + GST');
- var gst=499*0.18,tot=499+gst;
+ ev('InitiateCheckout','value 499 incl. GST');
+ var base=Math.round(499/1.18*100)/100,gst=Math.round((499-base)*100)/100,tot=499;
  $('#sheet').innerHTML='<h3 style="margin-bottom:4px">Checkout</h3><p class="small">Prototype only: no real payment happens. The live version opens Cashfree here.</p>'+
- '<div class="sum"><span>6-month growth strategy</span><span>₹499.00</span></div><div class="sum"><span>GST (18%)</span><span>₹'+gst.toFixed(2)+'</span></div><div class="sum t"><span>Total</span><span>₹'+tot.toFixed(2)+'</span></div>'+
+ '<div class="sum"><span>6-month growth strategy</span><span>₹'+base.toFixed(2)+'</span></div><div class="sum"><span>GST (18%, included)</span><span>₹'+gst.toFixed(2)+'</span></div><div class="sum t"><span>Total</span><span>₹'+tot.toFixed(2)+'</span></div>'+
  '<button class="btn" id="ok" style="margin-top:14px">Simulate successful payment</button><button class="btn2" id="cx">Cancel</button>';
  $('#modal').setAttribute('aria-label','Checkout');$('#modal').classList.add('on');
  $('#cx').onclick=function(){$('#modal').classList.remove('on')};
@@ -1377,10 +1377,10 @@ capture=function(){
 /* checkout: Cashfree */
 function loadCashfree(){return new Promise(function(ok,no){if(window.Cashfree)return ok();var s=document.createElement('script');s.src='https://sdk.cashfree.com/js/v3/cashfree.js';s.onload=ok;s.onerror=function(){no(new Error('Could not load the payment window. Please try again.'))};document.head.appendChild(s)})}
 checkout=function(){
- track('InitiateCheckout',{value:588.82,currency:'INR'});
- var gst=499*0.18,tot=499+gst;
+ track('InitiateCheckout',{value:499,currency:'INR'});
+ var base=Math.round(499/1.18*100)/100,gst=Math.round((499-base)*100)/100,tot=499;
  $('#sheet').innerHTML='<h3 style="margin-bottom:4px">Checkout</h3><p class="small">Secure payment by Cashfree. Your strategy unlocks as soon as the payment is confirmed.</p>'+
- '<div class="sum"><span>6-month growth strategy</span><span>₹499.00</span></div><div class="sum"><span>GST (18%)</span><span>₹'+gst.toFixed(2)+'</span></div><div class="sum t"><span>Total</span><span>₹'+tot.toFixed(2)+'</span></div>'+
+ '<div class="sum"><span>6-month growth strategy</span><span>₹'+base.toFixed(2)+'</span></div><div class="sum"><span>GST (18%, included)</span><span>₹'+gst.toFixed(2)+'</span></div><div class="sum t"><span>Total</span><span>₹'+tot.toFixed(2)+'</span></div>'+
  '<p class="small" style="margin:10px 0 0">You get: your personalised 6-month strategy, unlocked on this page as soon as payment is confirmed, plus a copy on WhatsApp and email.</p><div class="err" id="perr" role="alert"></div><button class="btn" id="ok" style="margin-top:14px">Pay ₹'+tot.toFixed(2)+'</button><button class="btn2" id="cx">Cancel</button>'+(legalLine(['terms','refund','privacy'])?'<p class="legal">'+legalLine(['terms','refund','privacy'])+'</p>':'');
  $('#modal').setAttribute('aria-label','Checkout');$('#modal').classList.add('on');
  $('#cx').onclick=function(){$('#modal').classList.remove('on')};
@@ -1419,7 +1419,7 @@ function applyReport(r,orderId){
  var a=r.answers||{};V=a.raw||{};
  L.name=r.contact.name;L.brand=r.contact.brand;L.phone=r.contact.phone;L.email=r.contact.email;L.comps=a.comps||[];
  AI=r.ai||null;st.paid=true;DEEP={cro:{s:'wait'},intel:{s:'wait'},ret:{s:'wait'}};loadDeep(r.parts);st.deadline=r.deadline?new Date(r.deadline).getTime():Date.now()+72*3600*1000;
- if(orderId){track('Purchase',{value:588.82,currency:'INR'},orderId);stepBeacon('evt:payment_success',930)}
+ if(orderId){track('Purchase',{value:499,currency:'INR'},orderId);stepBeacon('evt:payment_success',930)}
  openDeck();
  if(r.teamPreview)root.insertAdjacentHTML('afterbegin','<div class="qnote" style="margin:10px"><b>Team preview.</b> This person has not paid yet. This is the strategy they will get after paying. Nothing here is sent to them.</div>');
 }
@@ -1591,7 +1591,7 @@ function PAYFAQ(){return '<div class="card faq" style="margin-top:14px"><h4>Befo
 function lockPanel(i){var t=LOCKS()[i];
  return '<h3 style="margin:0 0 6px">'+esc(t[0])+'</h3><p>'+t[1]+'</p><div class="lockbox"><span class="locktag"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><rect x="1" y="6" width="10" height="7" rx="2" fill="#5E17EB"/><path d="M3 6V4a3 3 0 0 1 6 0v2" fill="none" stroke="#5E17EB" stroke-width="1.6"/></svg> Locked</span>'+
   '<div class="bars" aria-hidden="true"><i></i><i></i><i class="s"></i><i></i><i></i><i class="s"></i></div></div>'+
-  '<div class="unl"><b>Unlock your full 6-month strategy</b><div class="price">₹499 <small>+ 18% GST</small></div><p class="small" style="margin:0 0 10px">One payment of ₹588.82. All '+LOCKS().length+' sections above, built from your answers.</p><ol class="stp"><li>Pay securely by UPI, card or netbanking.</li><li>Your strategy opens on this page straight away.</li><li>A copy goes to your WhatsApp and email within 15 minutes, and you can book a strategy call from inside the plan.</li></ol><button class="btn" type="button" data-unlock="1">Unlock my strategy for ₹588.82</button><p class="small" style="margin:10px 0 0">Includes what Emveto would cost, if you want expert help. Secure payment by Cashfree.</p></div>'+PAYFAQ()}
+  '<div class="unl"><b>Unlock your full 6-month strategy</b><div class="price">₹499 <small>including GST</small></div><p class="small" style="margin:0 0 10px">One payment of ₹499. All '+LOCKS().length+' sections above, built from your answers.</p><ol class="stp"><li>Pay securely by UPI, card or netbanking.</li><li>Your strategy opens on this page straight away.</li><li>A copy goes to your WhatsApp and email within 15 minutes, and you can book a strategy call from inside the plan.</li></ol><button class="btn" type="button" data-unlock="1">Unlock my strategy for ₹588.82</button><p class="small" style="margin:10px 0 0">Includes what Emveto would cost, if you want expert help. Secure payment by Cashfree.</p></div>'+PAYFAQ()}
 previewCard=function(){
  var tabs=LOCKS().map(function(t,i){return '<button class="ptab" type="button" role="tab" aria-selected="false" data-lk="'+i+'"><svg width="10" height="12" viewBox="0 0 12 14" aria-hidden="true"><rect x="1" y="6" width="10" height="7" rx="2" fill="currentColor"/><path d="M3 6V4a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg> '+esc(t[0])+'</button>'}).join('');
  return '<div class="card prev"><div class="eyebrow">Now the solution</div><h3>Part 1 of your strategy: competition analysis</h3><p class="small" style="margin:0 0 8px">Free. The rest of your strategy follows below.</p>'+

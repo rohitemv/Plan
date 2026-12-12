@@ -318,10 +318,10 @@ function preview(){
  var lv=document.createElement('div');lv.className='sr';lv.setAttribute('role','status');lv.setAttribute('aria-live','polite');root.appendChild(lv);setTimeout(function(){lv.textContent='Your '+scoreName()+' is '+s+' out of 100. '+b[1]+'.'},400);
 }
 function checkout(){
- ev('InitiateCheckout','value 499 + GST');
- var gst=499*0.18,tot=499+gst;
+ ev('InitiateCheckout','value 499 incl. GST');
+ var base=Math.round(499/1.18*100)/100,gst=Math.round((499-base)*100)/100,tot=499;
  $('#sheet').innerHTML='<h3 style="margin-bottom:4px">Checkout</h3><p class="small">Prototype only: no real payment happens. The live version opens Cashfree here.</p>'+
- '<div class="sum"><span>6-month growth strategy</span><span>₹499.00</span></div><div class="sum"><span>GST (18%)</span><span>₹'+gst.toFixed(2)+'</span></div><div class="sum t"><span>Total</span><span>₹'+tot.toFixed(2)+'</span></div>'+
+ '<div class="sum"><span>6-month growth strategy</span><span>₹'+base.toFixed(2)+'</span></div><div class="sum"><span>GST (18%, included)</span><span>₹'+gst.toFixed(2)+'</span></div><div class="sum t"><span>Total</span><span>₹'+tot.toFixed(2)+'</span></div>'+
  '<button class="btn" id="ok" style="margin-top:14px">Simulate successful payment</button><button class="btn2" id="cx">Cancel</button>';
  $('#modal').setAttribute('aria-label','Checkout');$('#modal').classList.add('on');
  $('#cx').onclick=function(){$('#modal').classList.remove('on')};
