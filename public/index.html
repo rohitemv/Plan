@@ -885,7 +885,7 @@ SC['svc-new']=[['budget',[8,14,18,20,6],'budget'],['goal',[12,13,15,5],'goal'],[
 SC['coach-new']=SC['svc-new'];
 function ptsOf(it){if(it[0]==='comps')return L.comps.length?10:0;var a=it[1],v=V[it[0]];return (v==null?0:(a[v]||0))}
 function maxOf(it){return it[0]==='comps'?10:Math.max.apply(null,it[1])}
-function score(){var s=0;SC[path()].forEach(function(it){s+=ptsOf(it)});return s}
+function score(){var s=0;subScores().forEach(function(x){s+=x.pts});return s}   // the total is the sum of the four area scores shown on the page, so the numbers always add up
 function qualified(){return V.budget>=2&&V.budget<=3}
 function isNew(){return V.ran===1}
 function band(s){if(!isNew()&&s>=70&&spendCapped())return ['l','Leaking money'];if(isNew())return s<40?['u','Not ready to spend yet']:s<70?['l','Almost ready']:['r','Ready to launch'];return s<40?['u','Needs urgent fixes']:s<70?['l','Leaking money']:['r','Ready to scale']}
@@ -942,7 +942,7 @@ function preview(){
  setBar(100);ev('ResultViewed');clearProg();setTitle('Your score');
  var s=score(),b=band(s),C=2*Math.PI*52,off=C*(1-s/100),subs=subScores(),lk=isNew()?null:biggestLeak(subs);
  var inc=deckIncludes(),cost=inc.pop();
- var rows=subs.map(function(x){return '<div class="sb'+(lk&&lk.key===x.key?' lk':'')+'"><span class="sl">'+x.name+'</span><div class="sbar" role="meter" aria-label="'+x.name+'" aria-valuemin="0" aria-valuemax="'+x.max+'" aria-valuenow="'+x.pts+'"><i style="width:'+Math.round(100*x.pts/x.max)+'%"></i></div><b>'+x.pts+'/'+x.max+'</b>'+(x.known?'':'<em class="small">Not enough answers</em>')+'</div>'}).join('');
+ var rows=subs.map(function(x){return '<div class="sb'+(lk&&lk.key===x.key?' lk':'')+'"><span class="sl">'+x.name+'</span><div class="sbar" role="meter" aria-label="'+x.name+'" aria-valuemin="0" aria-valuemax="'+x.max+'" aria-valuenow="'+x.pts+'"><i style="width:'+Math.round(100*x.pts/x.max)+'%"></i></div><b>'+x.pts+'/'+x.max+'</b>'+(x.known?'':'<em class="small">Not enough answers, counted as half</em>')+'</div>'}).join('');
  var h='<div class="screen"><div class="eyebrow">Your '+scoreName()+'</div><h2 class="q">'+esc(L.name.split(' ')[0])+', your score is ready.</h2>'+
  '<svg class="ring" width="150" height="150" viewBox="0 0 120 120" role="img" aria-label="Score '+s+' out of 100"><circle cx="60" cy="60" r="52" fill="none" stroke="#E8E5F0" stroke-width="11"/><circle cx="60" cy="60" r="52" fill="none" stroke="#5E17EB" stroke-width="11" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'" transform="rotate(-90 60 60)"/><text x="60" y="64" text-anchor="middle" font-size="30" font-weight="800" fill="#14082E" font-family="Open Sans,sans-serif">'+s+'</text><text x="60" y="82" text-anchor="middle" font-size="11" fill="#5F5B6B" font-family="Open Sans,sans-serif">out of 100</text></svg>'+
  '<div style="text-align:center"><span class="band '+b[0]+'">'+b[1]+'</span></div>'+
@@ -1581,10 +1581,17 @@ function compInner(){
  return h}
 function gapBox(){return '<h3>The gap to own</h3>'+call('In '+esc(catName())+', the opening is usually <b>'+esc(PACK().gap)+'</b>. Build your ads and pages around what the competitors you named do not show.')}
 function paintComp(){var el=$('#pvc');if(el)el.innerHTML=compInner()}
+function PAYFAQ(){return '<div class="card faq" style="margin-top:14px"><h4>Before you decide</h4>'+
+ '<h5>What exactly do I get?</h5><p>Every locked section in the tabs above, built from your own answers: focus groups and ad angles, content pillars, your website or funnel audit, retention marketing, a 6-month growth vision and a media plan.</p>'+
+ '<h5>Is it generic advice?</h5><p>No. It uses your category, spend, order value, products, best customer and the competitors you named.</p>'+
+ '<h5>When do I get it?</h5><p>It opens on this page as soon as you pay. A copy also goes to your WhatsApp and email.</p>'+
+ '<h5>What if my ads already work?</h5><p>Then the plan focuses on scale: what to test next, where budget leaks and which audiences to add.</p>'+
+ '<h5>Is payment secure?</h5><p>Yes. Payments go through Cashfree by UPI, card or netbanking. We never see your card details.</p>'+
+ '<h5>Can I talk to someone first?</h5><p>Yes. You can book a strategy call with Emveto from inside the plan.</p></div>'}
 function lockPanel(i){var t=LOCKS()[i];
  return '<h3 style="margin:0 0 6px">'+esc(t[0])+'</h3><p>'+t[1]+'</p><div class="lockbox"><span class="locktag"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><rect x="1" y="6" width="10" height="7" rx="2" fill="#5E17EB"/><path d="M3 6V4a3 3 0 0 1 6 0v2" fill="none" stroke="#5E17EB" stroke-width="1.6"/></svg> Locked</span>'+
   '<div class="bars" aria-hidden="true"><i></i><i></i><i class="s"></i><i></i><i></i><i class="s"></i></div></div>'+
-  '<div class="unl"><b>Unlock your full 6-month strategy</b><div class="price">₹499 <small>+ 18% GST</small></div><p class="small" style="margin:0 0 10px">One payment of ₹588.82. All '+LOCKS().length+' sections above, built from your answers.</p><ol class="stp"><li>Pay securely by UPI, card or netbanking.</li><li>Your strategy opens on this page straight away.</li><li>A copy goes to your WhatsApp and email within 15 minutes, and you can book a strategy call from inside the plan.</li></ol><button class="btn" type="button" data-unlock="1">Unlock my strategy for ₹588.82</button><p class="small" style="margin:10px 0 0">Includes what Emveto would cost, if you want expert help. Secure payment by Cashfree.</p></div>'}
+  '<div class="unl"><b>Unlock your full 6-month strategy</b><div class="price">₹499 <small>+ 18% GST</small></div><p class="small" style="margin:0 0 10px">One payment of ₹588.82. All '+LOCKS().length+' sections above, built from your answers.</p><ol class="stp"><li>Pay securely by UPI, card or netbanking.</li><li>Your strategy opens on this page straight away.</li><li>A copy goes to your WhatsApp and email within 15 minutes, and you can book a strategy call from inside the plan.</li></ol><button class="btn" type="button" data-unlock="1">Unlock my strategy for ₹588.82</button><p class="small" style="margin:10px 0 0">Includes what Emveto would cost, if you want expert help. Secure payment by Cashfree.</p></div>'+PAYFAQ()}
 previewCard=function(){
  var tabs=LOCKS().map(function(t,i){return '<button class="ptab" type="button" role="tab" aria-selected="false" data-lk="'+i+'"><svg width="10" height="12" viewBox="0 0 12 14" aria-hidden="true"><rect x="1" y="6" width="10" height="7" rx="2" fill="currentColor"/><path d="M3 6V4a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg> '+esc(t[0])+'</button>'}).join('');
  return '<div class="card prev"><div class="eyebrow">Now the solution</div><h3>Part 1 of your strategy: competition analysis</h3><p class="small" style="margin:0 0 8px">Free. The rest of your strategy follows below.</p>'+

@@ -249,7 +249,7 @@ SC['svc-new']=[['budget',[8,14,18,20,6],'budget'],['goal',[12,13,15,5],'goal'],[
 SC['coach-new']=SC['svc-new'];
 function ptsOf(it){if(it[0]==='comps')return L.comps.length?10:0;var a=it[1],v=V[it[0]];return (v==null?0:(a[v]||0))}
 function maxOf(it){return it[0]==='comps'?10:Math.max.apply(null,it[1])}
-function score(){var s=0;SC[path()].forEach(function(it){s+=ptsOf(it)});return s}
+function score(){var s=0;subScores().forEach(function(x){s+=x.pts});return s}   // the total is the sum of the four area scores shown on the page, so the numbers always add up
 function qualified(){return V.budget>=2&&V.budget<=3}
 function isNew(){return V.ran===1}
 function band(s){if(!isNew()&&s>=70&&spendCapped())return ['l','Leaking money'];if(isNew())return s<40?['u','Not ready to spend yet']:s<70?['l','Almost ready']:['r','Ready to launch'];return s<40?['u','Needs urgent fixes']:s<70?['l','Leaking money']:['r','Ready to scale']}
@@ -306,7 +306,7 @@ function preview(){
  setBar(100);ev('ResultViewed');clearProg();setTitle('Your score');
  var s=score(),b=band(s),C=2*Math.PI*52,off=C*(1-s/100),subs=subScores(),lk=isNew()?null:biggestLeak(subs);
  var inc=deckIncludes(),cost=inc.pop();
- var rows=subs.map(function(x){return '<div class="sb'+(lk&&lk.key===x.key?' lk':'')+'"><span class="sl">'+x.name+'</span><div class="sbar" role="meter" aria-label="'+x.name+'" aria-valuemin="0" aria-valuemax="'+x.max+'" aria-valuenow="'+x.pts+'"><i style="width:'+Math.round(100*x.pts/x.max)+'%"></i></div><b>'+x.pts+'/'+x.max+'</b>'+(x.known?'':'<em class="small">Not enough answers</em>')+'</div>'}).join('');
+ var rows=subs.map(function(x){return '<div class="sb'+(lk&&lk.key===x.key?' lk':'')+'"><span class="sl">'+x.name+'</span><div class="sbar" role="meter" aria-label="'+x.name+'" aria-valuemin="0" aria-valuemax="'+x.max+'" aria-valuenow="'+x.pts+'"><i style="width:'+Math.round(100*x.pts/x.max)+'%"></i></div><b>'+x.pts+'/'+x.max+'</b>'+(x.known?'':'<em class="small">Not enough answers, counted as half</em>')+'</div>'}).join('');
  var h='<div class="screen"><div class="eyebrow">Your '+scoreName()+'</div><h2 class="q">'+esc(L.name.split(' ')[0])+', your score is ready.</h2>'+
  '<svg class="ring" width="150" height="150" viewBox="0 0 120 120" role="img" aria-label="Score '+s+' out of 100"><circle cx="60" cy="60" r="52" fill="none" stroke="#E8E5F0" stroke-width="11"/><circle cx="60" cy="60" r="52" fill="none" stroke="#5E17EB" stroke-width="11" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'" transform="rotate(-90 60 60)"/><text x="60" y="64" text-anchor="middle" font-size="30" font-weight="800" fill="#14082E" font-family="Open Sans,sans-serif">'+s+'</text><text x="60" y="82" text-anchor="middle" font-size="11" fill="#5F5B6B" font-family="Open Sans,sans-serif">out of 100</text></svg>'+
  '<div style="text-align:center"><span class="band '+b[0]+'">'+b[1]+'</span></div>'+
