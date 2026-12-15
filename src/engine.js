@@ -115,10 +115,10 @@ function question(i){
    V[id]=v;$('#next').disabled=true;done()};
   if(q.skipTxt)$('#skip').onclick=function(){if(tooSoon())return;V[id]='';$('#skip').disabled=true;done()};
  }else if(q.t==='n'){
-  $('#next').onclick=function(){if(tooSoon())return;var n=(q.parse||num)($('#nin').value);if(!(n>0)){$('#err').textContent='Please enter a number greater than zero.';return}
+  $('#next').onclick=function(){if(tooSoon())return;var n=(q.parse||num)($('#nin').value);if(!(n>0)){$('#err').textContent=q.err||'Please enter a number greater than zero.';return}
    if(q.set&&n<(IN()?1000:50)){$('#err').textContent='Please enter the full monthly amount, for example '+(IN()?'45000':'1200')+'.';return}
    if(q.set)q.set(n);else V[id]=n;$('#next').disabled=true;done()};
-  if(sk)$('#skip').onclick=function(){if(tooSoon())return;V.budgetAmt=null;V.budget=4;$('#skip').disabled=true;done()};
+  if(sk)$('#skip').onclick=function(){if(tooSoon())return;if(q.onSkip)q.onSkip();else{V.budgetAmt=null;V.budget=4}$('#skip').disabled=true;done()};
  }else if(q.t==='f'){
   function webGo(){var w={};q.fields.forEach(function(f,j){var x=$('#fl'+j).value.trim();if(x)w[f.k]=x});
    if(!Object.keys(w).length){skipPop('Skip your website numbers?','Your strategy includes an analysis of your website numbers. If you skip this, that analysis will be left blank.','Add my numbers',function(){$('#fl0').focus()},function(){V.web={};$('#next').disabled=true;$('#skip').disabled=true;done(true)});return}

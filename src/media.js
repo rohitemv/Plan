@@ -16,11 +16,57 @@ function d2cMedia(){
  if(hl.length){var sp=hl.length===1?[100]:hl.length===2?[70,30]:[60,20,20];h+='<h3>Budget split by product</h3>'+tbl(['Product','Share','Monthly budget','Why'],hl.map(function(p,i){return [esc(p),sp[i]+'%',money(tS*sp[i]/100),i===0?'Your lead product: most proven demand':'Tested after the lead product earns trust']}))}
  return h+'<h3>Audience</h3>'+mediaAud();
 }
+/* ---------- unit economics: break-even ROAS, CAC and profit and loss ---------- */
+function FIN(){return {cogs:(V.cogs>0?V.cogs:40)/100,given:V.cogs>0,ship:IN()?50:6,pg:.02,rto:.03,rtoCost:IN()?100:10}}
+function netU(a){var f=FIN();return a-a*f.cogs-f.ship-a*f.pg-f.rto*f.rtoCost}
+function beR(a){var n=netU(a);return n>0?a/n:null}
+function xr(v){return v==null?'not reachable':v.toFixed(2)+'x'}
+function sgn(n){return (n<0?'−':'+')+money(Math.abs(n))}
+function simSix(kR,kRep){
+ var aov=V.aov||priceMid(),rr=[0,.08,.10,.12,.15,.18],o=[],cum=0;
+ for(var m=0;m<6;m++){var sp=spendAt(m),r=(RLO()[m]+RHI()[m])/2*kR,a=aov*(m>=2?Math.pow(1.05,m-1):1),rev=sp*r,ord=rev/a,rp=rev*rr[m]*kRep,rord=rp/a,net=netU(a),pr=(ord+rord)*net-sp;cum+=pr;
+  o.push({m:m,sp:sp,a:a,r:r,rev:rev,ord:ord,cac:sp/Math.max(ord,1),rr:rr[m]*kRep,rep:rp,or:(rev+rp)/sp,be:beR(a),pr:pr,cum:cum,net:net})}
+ return o}
+function firstProfit(S){for(var i=0;i<S.length;i++)if(S[i].pr>0)return monthNames()[i];return 'Not within 6 months'}
+function lowest(S){var lo=0;S.forEach(function(x){if(x.cum<lo)lo=x.cum});return lo}
+function pnChart(title,sub,labels,vals){
+ var w=640,h=250,l=64,r=10,t=20,b=34,mx=Math.max.apply(null,vals.concat([1])),mn=Math.min.apply(null,vals.concat([-1])),rng=mx-mn,Y=function(v){return t+(h-t-b)*(mx-v)/rng},bw=(w-l-r)/vals.length*.58,X=function(i){return l+(w-l-r)*(i+.5)/vals.length};
+ var k=function(v){var a=Math.abs(v);return (v<0?'−':'')+(IN()?(a>=1e5?(a/1e5).toFixed(1)+'L':Math.round(a/1000)+'k'):(a>=1000?(a/1000).toFixed(1)+'k':Math.round(a)))};
+ var bars=vals.map(function(v,i){var y=Y(Math.max(v,0)),hh=Math.abs(Y(v)-Y(0));return '<rect x="'+(X(i)-bw/2)+'" y="'+y+'" width="'+bw+'" height="'+Math.max(hh,1)+'" rx="4" fill="'+(v<0?'#B5533C':'#1F8A4C')+'"/><text x="'+X(i)+'" y="'+(v<0?Y(v)+14:Y(v)-5)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#14082E">'+k(v)+'</text><text x="'+X(i)+'" y="'+(h-10)+'" text-anchor="middle" font-size="11" fill="#5F5B6B">'+labels[i]+'</text>'}).join('');
+ return '<div class="card"><h4>'+title+'</h4><p class="small" style="margin:0 0 6px">'+sub+'</p><svg viewBox="0 0 '+w+' '+h+'" style="width:100%;height:auto" role="img" aria-label="'+esc(title)+'"><line x1="'+l+'" x2="'+(w-r)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="#CFC8E6"/>'+bars+'</svg></div>'}
+function bePlan(){
+ var f=FIN(),aov=V.aov||priceMid(),S=simSix(1,1),A=[aov,S[2].a,S[5].a],LB=['today','month 3 plan','month 6 plan'];
+ var row=function(l,fn){return [l].concat(A.map(fn))};
+ var h='<h3>Break-even ROAS and CAC</h3><p class="small">Break-even is the point where an order pays for its product, delivery, fees and the ad that brought it. Below it, every order loses money.</p>'+
+ tbl(['Per order, before ads'].concat(A.map(function(a,i){return money(a)+' AOV ('+LB[i]+')'})),[
+  row('Order value',function(a){return money(a)}),
+  row('Product cost (COGS) at '+Math.round(f.cogs*100)+'%'+(f.given?'':' (typical figure)'),function(a){return '−'+money(a*f.cogs)}),
+  row('Shipping (assumed '+money(f.ship)+')',function(a){return '−'+money(f.ship)}),
+  row('Payment fees at 2% (assumed)',function(a){return '−'+money(a*f.pg)}),
+  row('Returns: 3% × '+money(f.rtoCost)+' (assumed)',function(a){return '−'+money(f.rto*f.rtoCost)}),
+  row('<b>Net before ads = break-even CAC</b>',function(a){return '<b>'+money(netU(a))+'</b>'}),
+  row('<b>Break-even ROAS</b> = AOV ÷ net before ads',function(a){return '<b>'+xr(beR(a))+'</b>'})
+ ])+'<p class="small">'+(f.given?'COGS is the figure you gave us. ':'You did not give a COGS figure, so we used 40% as a typical starting point. ')+'Shipping, payment fees and returns are our assumptions. Replace them with your actuals and the plan updates.</p>';
+ var plan=S[0],gap=plan.r<(plan.be||0);
+ h+=call('<b>What this means.</b> At your current order value, break-even ROAS is <b>'+xr(beR(aov))+'</b>, which means you can spend at most <b>'+money(netU(aov))+'</b> you can spend to win one customer. Month 1 is planned at '+plan.r.toFixed(1)+'x'+(plan.be?(gap?', below break-even, so it is a learning month that loses money.':', above break-even.'):'.')+' The gap closes with lower CAC, a higher order value and repeat orders.');
+ return h}
 function d2cSix(){
- var M=monthNames(),aov=V.aov||priceMid(),rr=[0,.08,.10,.12,.15,.18],rows=[],sp,rev,o,rep,tot,prev=0;
- for(var m=0;m<6;m++){sp=spendAt(m);if(m>=1&&m<=3)sp=Math.round(sp*1);var r=(RLO()[m]+RHI()[m])/2,a=aov*(m>=2?Math.pow(1.05,m-1):1);rev=sp*r;o=rev/a;rep=rev*rr[m];
-  rows.push([M[m],money(sp),money(rev),r.toFixed(1)+'x',Math.round(o),money(sp/Math.max(o,1)),money(a),Math.round(rr[m]*100)+'%',money(rep),money(rev+rep),((rev+rep)/sp).toFixed(1)+'x'])}
- return '<h3>6-month projection</h3><p class="small">Budget rises only while tracking is clean and CAC stays under your cap. Order value rises 5% a month from month 3 through bundles and upsells. Repeat rates are planning assumptions, to be replaced with your real cohorts.</p>'+tbl(['Month','Amount spent','Revenue','ROAS','Orders','CAC','AOV','Repeat rate','Repeat sales','Total sales','Overall ROAS'],rows)}
+ var M=monthNames(),S=simSix(1,1),rows=S.map(function(x,i){return [M[i],money(x.sp),money(x.cac),money(x.a),Math.round(x.ord),money(x.rev),x.r.toFixed(1)+'x',Math.round(x.rr*100)+'%',money(x.rep),'<b>'+x.or.toFixed(1)+'x</b>',xr(x.be),'<b>'+sgn(x.pr)+'</b>',sgn(x.cum)]});
+ var lossN=S.filter(function(x){return x.pr<0}).length,lo=lowest(S);
+ var h='<h3>6-month projection with profit and loss</h3><p class="small">Budget rises only while tracking is clean and CAC stays under your cap. Order value rises 5% a month from month 3 through bundles and upsells. Profit = (orders + repeat orders) × net before ads − ad spend, before agency fees and tools. Repeat orders carry no ad cost. Repeat rates are planning assumptions, to be replaced with your real cohorts.</p>'+
+ tbl(['Month','Ad spend','CAC','AOV','Orders','Ad revenue','Ad ROAS','Repeat rate','Repeat revenue','Overall ROAS','Break-even ROAS','Profit or loss','Cumulative'],rows)+
+ '<div class="grid2">'+pnChart('Profit or loss by month','After ad spend',M.map(function(x){return x.split(' ')[0].slice(0,3)}),S.map(function(x){return x.pr}))+pnChart('Cumulative result','Where the investment bottoms out',M.map(function(x){return x.split(' ')[0].slice(0,3)}),S.map(function(x){return x.cum}))+'</div>';
+ h+=call('<b>What the numbers say.</b> '+(lossN?'Months 1 to '+lossN+' lose money. ':'Every month is profitable before fees. ')+'The first profitable month is <b>'+firstProfit(S)+'</b>. The deepest cumulative position is <b>'+(lo<0?sgn(lo):'never below zero')+'</b>, and by month 6 the cumulative result is <b>'+sgn(S[5].cum)+'</b>. This is before agency fees, tools and your overheads.');
+ var C=simSix(.8,.7),T=simSix(1.15,1.2);
+ h+='<h3>Three scenarios</h3>'+tbl(['','Conservative','Expected','Stretch'],[
+  ['What changes','ROAS 20% lower, repeat 30% lower','As above','ROAS 15% higher, repeat 20% higher'],
+  ['Month 1 ad ROAS',C[0].r.toFixed(1)+'x',S[0].r.toFixed(1)+'x',T[0].r.toFixed(1)+'x'],
+  ['Month 6 overall ROAS',C[5].or.toFixed(1)+'x',S[5].or.toFixed(1)+'x',T[5].or.toFixed(1)+'x'],
+  ['First profitable month',firstProfit(C),firstProfit(S),firstProfit(T)],
+  ['Deepest cumulative loss',lowest(C)<0?money(Math.abs(lowest(C))):'None',lo<0?money(Math.abs(lo)):'None',lowest(T)<0?money(Math.abs(lowest(T))):'None'],
+  ['Cumulative at month 6',sgn(C[5].cum),sgn(S[5].cum),sgn(T[5].cum)]
+ ])+'<h3>What has to be true</h3>'+tbl(['Lever','Needed by month 5','How we watch it'],[['Blended CAC','About '+money(S[4].cac)+' or lower','Weekly, by campaign'],['Order value','About '+money(S[4].a)+' or higher','Share of orders with a bundle'],['Repeat purchase rate','About 15%, rising to 18%','Cohorts by first-order month'],['Overall ROAS','Above '+xr(S[4].be),'Weekly, against break-even']],'Decision gate in month 3: if blended CAC is still above '+money(S[1].be?S[1].a/S[1].be:netU(S[1].a))+' (your break-even CAC), re-plan the creative and the offer before adding spend.');
+ return h}
 function leadMedia(){
  var s0=spendAt(0),fk=funnelKey(),names=['Meta lead form → Bookings','Website form → Bookings','WhatsApp enquiry → Bookings'],ch=fk===1?1:fk===2?2:0,r=cplRange(),mid=(r[0]+r[1])/2,pk=PACK(),cm=(pk.conv[0]+pk.conv[1])/2;
  var F=[[0,'Meta','Lead form → Bookings','Reels, static',.55,1,.12],[1,'Meta','Website form → Bookings','Reels, static',.55,1.15,.06],[2,'Meta','WhatsApp enquiry → Bookings','Reels, click to WhatsApp',.55,.9,.10]];
@@ -41,5 +87,5 @@ function pMedia(){
  if(r0>0&&sp0>0){var ao=V.aov||priceMid(),rows0=[['Monthly revenue today',money(r0)],['Ad budget in your plan, month 1',money(sp0)],['Revenue for every '+(IN()?'₹1':'$1')+' of ad budget',(r0/sp0).toFixed(1)+'x (blended: includes sales that did not come from ads)']];
   if(isD2C()&&ao>0)rows0.push(['Orders a month at your order value',String(Math.round(r0/ao))]);
   h+='<h3>Where you start</h3><p class="small">The revenue you gave us. It anchors the ROAS and CAC planning below, which are estimates until your ad account numbers replace them.</p>'+tbl(['Measure','Value'],rows0)}
- h+=isD2C()?d2cMedia()+d2cSix():leadMedia()+leadSix();
+ h+=isD2C()?bePlan()+d2cMedia()+d2cSix():leadMedia()+leadSix();
  return h+call('Planning estimates, not guarantees. They are built from your answers and category assumptions, and are replaced with your real numbers once tracking is live.',true)}
