@@ -661,6 +661,9 @@ function stepLabel(i){var t=stepTotal(),s='Question '+(i+1)+' of '+t;
 var CARRY='';   // the short acknowledgement from the last answer, shown at the top of the next question so the tap never waits
 
 /* ---------- screens ---------- */
+/* LANDING: set to true to bring the landing page back. The page code is kept, only hidden. */
+var SHOW_LANDING=false;
+function firstScreen(){SHOW_LANDING?hook():startQuiz()}
 /* the site opens straight on the first question; a visitor with saved progress carries on from there */
 function startQuiz(){
  var sv=loadProg();
@@ -712,7 +715,7 @@ function question(i){
  var lbl=stepLabel(i);setTitle(lbl.split(' · ')[0]);var pbr=$('#bar');if(pbr)pbr.setAttribute('aria-valuetext',lbl);
  var carry=q.t==='cap'?'':CARRY;CARRY='';
  var born=Date.now(),tooSoon=function(){return Date.now()-born<350};   // ignore a second tap that lands on the new screen
- var h='<div class="screen"><div class="nav2">'+(i?'<button class="link" id="back">← Back</button>':'')+'<span class="small steplbl">'+esc(lbl)+'</span></div>'+(carry?'<div class="carry" role="status"><span class="ck">✓</span>'+esc(carry)+'</div>':'')+'<h2 class="q">'+esc(qt)+'</h2>'+(q.hint&&q.t!=='n'?'<p class="small qhint">'+esc(typeof q.hint==='function'?q.hint():q.hint)+'</p>':'');
+ var h='<div class="screen"><div class="nav2">'+(i||SHOW_LANDING?'<button class="link" id="back">'+(i?'← Back':'← Start')+'</button>':'')+'<span class="small steplbl">'+esc(lbl)+'</span></div>'+(carry?'<div class="carry" role="status"><span class="ck">✓</span>'+esc(carry)+'</div>':'')+'<h2 class="q">'+esc(qt)+'</h2>'+(q.hint&&q.t!=='n'?'<p class="small qhint">'+esc(typeof q.hint==='function'?q.hint():q.hint)+'</p>':'');
  if(q.t==='cap')return capStep(i,h,tooSoon);
  if(q.t==='c'){
   var picks=V[id+'all']||[],isSel=function(j){if(q.multi)return picks.indexOf(j)>-1;var dj=V[id+'d'];if(dj!=null)return dj===j;return V[id]===(q.vm?q.vm[j]:j)};
@@ -723,7 +726,7 @@ function question(i){
  else{h+='<textarea class="in" id="min" placeholder="'+esc(q.ph)+'">'+esc(L.comps.join('\n'))+'</textarea><button class="btn" id="next">Continue</button><button class="link" id="skip">Skip, I am not sure</button>'}
  h+='</div>';
  root.innerHTML=h;
- if($('#back'))$('#back').onclick=function(){question(i-1)};
+ if($('#back'))$('#back').onclick=function(){i?question(i-1):hook()};
  function advance(){ev('Q'+(i+1)+' '+id);question(i+1)}
  function mirror(sk){var rem=V.ran==null?-1:order().length-i-1,nud=rem>1?' Just '+rem+' more to go.':rem===1?' One last question to go.':rem===0?' That was the last one. Your score is next.':'';var t=((sk&&q.ms)?q.ms:(typeof q.m==='function'?q.m():q.m))||'';return t?t+nud:''}
  function done(sk){CARRY=mirror(sk);advance()}
@@ -1262,7 +1265,7 @@ function startClock(){
  }
  tick();if(timer)clearInterval(timer);timer=setInterval(tick,1000);
 }
-startQuiz();
+firstScreen();
 
 /* ---------- media plan: 30-day table and 6-month projection, in Emveto's sheet format ---------- */
 function monthNames(){var d=new Date(),o=[];d=new Date(d.getFullYear(),d.getMonth()+1,1);for(var i=0;i<6;i++){o.push(d.toLocaleString('en-GB',{month:'long',year:'numeric'}));d=new Date(d.getFullYear(),d.getMonth()+1,1)}return o}
@@ -1961,7 +1964,7 @@ function resumeFrom(t,n){
    saveToken(t);PTOKEN=t;pSent=true;root.hidden=false;
    if(d.status==='lead')preview();else capture();
   });
- }).catch(function(){if(n<3)return setTimeout(function(){resumeFrom(t,n+1)},2500);startQuiz()});   // a slow or failed call must not drop a paying customer on the landing page
+ }).catch(function(){if(n<3)return setTimeout(function(){resumeFrom(t,n+1)},2500);firstScreen()});   // a slow or failed call must not drop a paying customer on the landing page
 }
 
 /* start: resume after a payment redirect or a returning visit */

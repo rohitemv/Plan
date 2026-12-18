@@ -340,7 +340,7 @@ function resumeFrom(t,n){
    saveToken(t);PTOKEN=t;pSent=true;root.hidden=false;
    if(d.status==='lead')preview();else capture();
   });
- }).catch(function(){if(n<3)return setTimeout(function(){resumeFrom(t,n+1)},2500);startQuiz()});   // a slow or failed call must not drop a paying customer on the landing page
+ }).catch(function(){if(n<3)return setTimeout(function(){resumeFrom(t,n+1)},2500);firstScreen()});   // a slow or failed call must not drop a paying customer on the landing page
 }
 
 /* start: resume after a payment redirect or a returning visit */
