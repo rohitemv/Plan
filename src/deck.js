@@ -261,4 +261,4 @@ function startClock(){
  }
  tick();if(timer)clearInterval(timer);timer=setInterval(tick,1000);
 }
-hook();
+startQuiz();

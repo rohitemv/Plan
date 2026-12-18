@@ -340,7 +340,7 @@ function resumeFrom(t,n){
    saveToken(t);PTOKEN=t;pSent=true;root.hidden=false;
    if(d.status==='lead')preview();else capture();
   });
- }).catch(function(){if(n<3)return setTimeout(function(){resumeFrom(t,n+1)},2500);hook()});   // a slow or failed call must not drop a paying customer on the landing page
+ }).catch(function(){if(n<3)return setTimeout(function(){resumeFrom(t,n+1)},2500);startQuiz()});   // a slow or failed call must not drop a paying customer on the landing page
 }
 
 /* start: resume after a payment redirect or a returning visit */
@@ -359,6 +359,7 @@ function stepBeacon(step,idx){try{var b=JSON.stringify({sid:SID,step:step,idx:id
 (function(){
  var _h=hook,_q=question,_c=capture,_p=preview,_k=checkout;
  hook=function(){stepBeacon('landing',-1);return _h.apply(this,arguments)};
+ var _sq=startQuiz;startQuiz=function(){stepBeacon('landing',-1);return _sq.apply(this,arguments)};
  question=function(i){var id=order()[i];if(id)stepBeacon('q:'+id,i);return _q.apply(this,arguments)};
  capture=function(){stepBeacon('contact',900);return _c.apply(this,arguments)};
  preview=function(){stepBeacon('result',910);stepBeacon('evt:score_view',911);var r=_p.apply(this,arguments);
