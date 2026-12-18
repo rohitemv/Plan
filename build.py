@@ -24,3 +24,8 @@ out = (head + '\n<button class="nextcta" id="nextcta" hidden></button>\n<script>
 (R / 'public').mkdir(exist_ok=True)
 (R / 'public' / 'index.html').write_text(out, encoding='utf-8')
 print('public/index.html', len(out), 'bytes')
+import subprocess
+try:
+    print(subprocess.run(['node', str(R / 'scripts' / 'qnames.js')], capture_output=True, text=True, timeout=30).stdout.strip())
+except Exception as e:
+    print('qnames skipped:', e)
