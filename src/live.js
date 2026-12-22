@@ -329,6 +329,7 @@ bookAction=function(){
  if(CFG.bookingUrl){try{window.open(CFG.bookingUrl,'_blank','noopener')}catch(e){}}
 };
 
+var BOOT_PLAIN=false;
 /* reminder links: continue where the person stopped */
 function resumeFrom(t,n){
  n=n||0;
@@ -349,6 +350,7 @@ function resumeFrom(t,n){
  var p=new URLSearchParams(location.search),t=p.get('t'),o=p.get('o');
  if(!t){try{t=localStorage.getItem('bg_token')}catch(e){}if(t&&!p.get('resume')){t=null}}
  if(t){if(o||p.get('resume')){saveToken(t);waitPaid(o||null)}else resumeFrom(t)}
+ else BOOT_PLAIN=true;   // the first screen is drawn after the analytics wrappers below, so the visit and question 1 are counted
 })();
 
 /* ---------- drop-off analytics: anonymous step beacons (see api/track.js and api/funnel.js) ---------- */
@@ -366,4 +368,5 @@ function stepBeacon(step,idx){try{var b=JSON.stringify({sid:SID,step:step,idx:id
   try{bindPreview();if(DEEP.intel.s==='wait')startFreeIntel()}catch(e){}
   return r};
  checkout=function(){stepBeacon('checkout',920);stepBeacon('evt:checkout_open',921);return _k.apply(this,arguments)};
+ if(BOOT_PLAIN)firstScreen();
 })();

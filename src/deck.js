@@ -261,4 +261,4 @@ function startClock(){
  }
  tick();if(timer)clearInterval(timer);timer=setInterval(tick,1000);
 }
-firstScreen();
+/* the first screen is drawn at the end of live.js, once the analytics wrappers exist */
